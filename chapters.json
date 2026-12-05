@@ -3754,7 +3754,7 @@
     "name": "Boring Battlecry"
    },
    "source_query": "from:BoringBattlecry -is:retweet",
-   "updated": "2026-12-03",
+   "updated": "2026-12-05",
    "non_fic_article_titles": [],
    "arcs": [
     {
@@ -3796,6 +3796,10 @@
     {
      "id": "in-merlin-s-name",
      "title": "In Merlin's Name"
+    },
+    {
+     "id": "bloody-wednesday",
+     "title": "Bloody Wednesday"
     }
    ],
    "chapters": [
@@ -4058,9 +4062,22 @@
      "article_url": "https://x.com/i/article/2128320085815144448",
      "cover_url": "https://pbs.twimg.com/media/HYlQfzGWMAA6bLQ.jpg",
      "arc": "in-merlin-s-name"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129297795303481384"
+     ],
+     "date": "2026-12-05",
+     "title": "Bloody Wednesday",
+     "article_title": "Bloody Wednesday",
+     "article_id": "2129295309238841344",
+     "article_url": "https://x.com/i/article/2129295309238841344",
+     "cover_url": "https://pbs.twimg.com/media/HYzHd4UXcAAdCzk.jpg",
+     "arc": "bloody-wednesday"
     }
    ],
-   "newest_post_id": "2128321373676154992",
+   "newest_post_id": "2129298285500187129",
    "posts_cache": {
     "2115502100440617297": {
      "created_at": "2026-10-28T17:52:59.000Z",
@@ -4181,7 +4198,103 @@
      "article_title": "In Merlin's Name",
      "article_id": "2128320085815144448",
      "cover_url": "https://pbs.twimg.com/media/HYlQfzGWMAA6bLQ.jpg"
+    },
+    "2129297795303481384": {
+     "created_at": "2026-12-05T19:32:09.000Z",
+     "article_title": "Bloody Wednesday",
+     "article_id": "2129295309238841344",
+     "cover_url": "https://pbs.twimg.com/media/HYzHd4UXcAAdCzk.jpg"
     }
+   },
+   "skipped": {
+    "2128322305881461088": "not an X Article",
+    "2128327854891135126": "not an X Article",
+    "2128332657654415621": "not an X Article",
+    "2128360743888388597": "not an X Article",
+    "2128366522980839715": "not an X Article",
+    "2128367043594653888": "not an X Article",
+    "2128368034909962664": "not an X Article",
+    "2128368402867916921": "not an X Article",
+    "2128369323207197167": "not an X Article",
+    "2128370199053185382": "not an X Article",
+    "2128370423847112894": "not an X Article",
+    "2128371075662709104": "not an X Article",
+    "2128382905407635928": "not an X Article",
+    "2128388277023433058": "not an X Article",
+    "2128408111224623520": "not an X Article",
+    "2128493710266499209": "not an X Article",
+    "2128500200989966735": "not an X Article",
+    "2128500278328492510": "not an X Article",
+    "2128502389464265001": "not an X Article",
+    "2128508372995756466": "not an X Article",
+    "2128510209681436796": "not an X Article",
+    "2128517435687051661": "not an X Article",
+    "2128517755099861223": "not an X Article",
+    "2128518353384046878": "not an X Article",
+    "2128525373092630874": "not an X Article",
+    "2128528464131023015": "not an X Article",
+    "2128544166565261427": "not an X Article",
+    "2128547048391618997": "not an X Article",
+    "2128588518616420722": "not an X Article",
+    "2128595438999650431": "not an X Article",
+    "2128602892953387453": "not an X Article",
+    "2128610341705970059": "not an X Article",
+    "2128610612972589395": "not an X Article",
+    "2128619069314077061": "not an X Article",
+    "2128634315185537048": "not an X Article",
+    "2128637209486176503": "not an X Article",
+    "2128646245476421984": "not an X Article",
+    "2128652996829470993": "not an X Article",
+    "2128654195750527104": "not an X Article",
+    "2128658649774203019": "not an X Article",
+    "2128660924030443950": "not an X Article",
+    "2128670332630466845": "not an X Article",
+    "2128670457394246136": "not an X Article",
+    "2128672855282131175": "not an X Article",
+    "2128776368066580569": "not an X Article",
+    "2128776971358253063": "not an X Article",
+    "2128778317218152832": "not an X Article",
+    "2128778484826984607": "not an X Article",
+    "2128778716733919710": "not an X Article",
+    "2128779255375163846": "not an X Article",
+    "2128779580513403343": "not an X Article",
+    "2128783082660544652": "not an X Article",
+    "2128783706227646677": "not an X Article",
+    "2128797433542922734": "not an X Article",
+    "2128908904046137645": "not an X Article",
+    "2128923261690118394": "not an X Article",
+    "2128929883451691038": "not an X Article",
+    "2128938721919775152": "not an X Article",
+    "2128943365555138934": "not an X Article",
+    "2128944012321005934": "not an X Article",
+    "2128954461439824109": "not an X Article",
+    "2128958497144619508": "not an X Article",
+    "2128960780427026752": "not an X Article",
+    "2128961206925046233": "not an X Article",
+    "2128964001216495632": "not an X Article",
+    "2128964142656573519": "not an X Article",
+    "2128969925255745654": "not an X Article",
+    "2128972414688403818": "not an X Article",
+    "2128972863990624307": "not an X Article",
+    "2128975536240341273": "not an X Article",
+    "2128977628325425278": "not an X Article",
+    "2128982748761145706": "not an X Article",
+    "2128985810750083388": "not an X Article",
+    "2128985975804383534": "not an X Article",
+    "2128986378260124078": "not an X Article",
+    "2128988103054618659": "not an X Article",
+    "2129009759064113431": "not an X Article",
+    "2129011760946614399": "not an X Article",
+    "2129012636796715273": "not an X Article",
+    "2129081002387440010": "not an X Article",
+    "2129081054778511594": "not an X Article",
+    "2129244905956618486": "not an X Article",
+    "2129254055696568525": "not an X Article",
+    "2129254820884488425": "not an X Article",
+    "2129257264854847989": "not an X Article",
+    "2129258086024261715": "not an X Article",
+    "2129260678091317714": "not an X Article",
+    "2129298285500187129": "not an X Article"
    }
   },
   {

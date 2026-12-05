@@ -5645,11 +5645,11 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry is missing from the preview alt')
     if battle.get('non_fic_article_titles') not in ([], None):
         sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
-    if battle.get('newest_post_id') != '2128321373676154992':
-        sys.exit('self-test: BoringBattlecry newest_post_id is not the latest article')
+    if battle.get('newest_post_id') != '2129298285500187129':
+        sys.exit('self-test: BoringBattlecry newest_post_id is not the newest post')
     battle_rows = battle.get('chapters') or []
-    if len(battle_rows) != 20:
-        sys.exit('self-test: expected 20 BoringBattlecry articles, got %d' % len(battle_rows))
+    if len(battle_rows) != 21:
+        sys.exit('self-test: expected 21 BoringBattlecry articles, got %d' % len(battle_rows))
     battle_expect = [
         ('Missed Opportunity', '2115502100440617297', '2115492698559741952', 'Missed Opportunity'),
         ('Properly', '2116213114936971646', '2116211264095461376', 'Properly'),
@@ -5672,12 +5672,15 @@ def self_test(d):
         ('An Ordinary Sunday - Epilogue', '2127341490556780637', '2127340797745909760', 'An Average Sunday'),
         ("In Merlin's Name", '2128321373676154992', '2128320085815144448', "In Merlin's Name"),
     ]
+    live_expect = battle_expect + [
+        ('Bloody Wednesday', '2129297795303481384', '2129295309238841344', 'Bloody Wednesday'),
+    ]
     arc_title = {a.get('id'): a.get('title') for a in battle.get('arcs') or []}
     got_battle = [
         (ch.get('title'), (ch.get('post_ids') or [None])[0], ch.get('article_id'),
          arc_title.get(ch.get('arc')))
         for ch in battle_rows]
-    if got_battle != battle_expect:
+    if got_battle != live_expect:
         sys.exit('self-test: BoringBattlecry reading order or sections are wrong')
     section_counts = []
     for arc in battle.get('arcs') or []:
@@ -5688,7 +5691,7 @@ def self_test(d):
         ('Missed Opportunity', 1), ('Properly', 2), ('I will be home by six', 1),
         ('Yearning is a two way street', 1), ('Unfinished Story', 1), ('Stay a while', 2),
         ('The long way home', 1), ('Settling in', 3), ('An Average Sunday', 7),
-        ("In Merlin's Name", 1),
+        ("In Merlin's Name", 1), ('Bloody Wednesday', 1),
     ]
     if section_counts != expect_sections:
         sys.exit('self-test: BoringBattlecry sections are %s' % (section_counts,))
@@ -5709,12 +5712,12 @@ def self_test(d):
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_battle):
         sys.exit('self-test: BoringBattlecry still has a holding arc')
     _nav, battle_html, battle_shown = listing_html(battle)
-    if battle_shown != 20:
-        sys.exit('self-test: BoringBattlecry page did not render 20 articles')
+    if battle_shown != 21:
+        sys.exit('self-test: BoringBattlecry page did not render 21 articles')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'not yet placed'):
         if banned.lower() in battle_html.lower():
             sys.exit('self-test: BoringBattlecry page contains %s' % banned)
-    if battle_html.count('Read the article on X') != 20 or battle_html.count('Announcement post') != 20:
+    if battle_html.count('Read the article on X') != 21 or battle_html.count('Announcement post') != 21:
         sys.exit('self-test: BoringBattlecry cards are missing article or announcement links')
     sunday_at = battle_html.find('An Average Sunday - Part VI: Home at last')
     epilogue_at = battle_html.find('An Ordinary Sunday - Epilogue')
@@ -5727,6 +5730,10 @@ def self_test(d):
         sys.exit('self-test: Settling in is not its own section')
     if 'id="boringbattlecrys-malfoid-stories-unfinished-story"' not in battle_html:
         sys.exit('self-test: Unfinished Story is not its own section')
+    if 'id="boringbattlecrys-malfoid-stories-bloody-wednesday"' not in battle_html:
+        sys.exit('self-test: Bloody Wednesday is not its own section')
+    if battle_html.find('Bloody Wednesday') < battle_html.find("In Merlin"):
+        sys.exit('self-test: Bloody Wednesday is not after In Merlin\'s Name')
     if 'boringbattlecrys-malfoid-stories/' not in home_hash_script(d['series']):
         sys.exit('self-test: home hash script lost BoringBattlecry')
     for title, name in (
