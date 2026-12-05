@@ -1075,6 +1075,71 @@
    }
   ]
  },
+ "2129261809450328520": {
+  "part": "1",
+  "subsection": "muggle-at-the-wedding",
+  "text_source": "note_tweet",
+  "heading": "The Muggle at the Wedding - Part 1",
+  "body_offset": 34,
+  "text": "The Muggle at the Wedding - Part 1 \n\nThe Daily Prophet\n10 May 1999\nBATTLE OF HOGWARTS EXCLUSIVE:\nPANSY PARKINSON, THE GIRL WHO CALLED FOR POTTER'S HEAD\nBy Reginald Quillfeather, correspondent\nAs part of our investigation into the details of the Battle of Hogwarts, in which the self-styled \"Lord Voldemort\" was defeated, the Daily Prophet has uncovered a disturbing story on how the battle began - with a possible scandal for the upcoming Potter/Malfoy pairing.\nAs is already well-known, the battle began on the evening of the second of May of last year when Voldemort arrived at Hogwarts with an army of Death Eaters, giants and Dementors and demanded that Harry Potter be released to him.\nTHAT is all well-known. What is NOT well-known is what happened in the famous castle after that dreadful moment.\nThe Prophet has confirmed through multiple eyewitnesses that the entire student body was gathered in the fabled Great Hall when the dreadful voice of Voldemort rang out, demanding Potter's blood. And at that moment, one student arose from the Slytherin table. Her name\nis Pansy Parkinson, seventh year at the time.\nIn front of the whole school, Parkinson pointed to Harry Potter and urged the school to seize the hero and hand him over to the bloody tyrant.\n\"She said 'He's right there,'\" says Ronald Weasley, friend of Harry Potter and Auror in training. \"She said, 'Potter's there! Someone grab him!\"\n\"None of us were surprised,\" confirmed Ravenclaw student Terry Boot. \"It was a typical Slytherin move, and Parkinson was friends with the worst of that lot.\"\n\"She didn't speak for all of us,\" reports Blaise Zabini, a Slytherin student in Parkinson's year. \"She spoke up on her own. None of us wanted to hand Potter over. We didn't know what to do.\"\nNevertheless, Parkinson's words instantly turned the whole student body not only against her, but her entire house. All the Slytherins present were escorted out of the castle under guard, despite protests from many of them.\n\"I do not blame Miss Parkinson,\" states Minerva McGonagall, Hogwarts Headmistress, who led the embattled students and staff against the Death Eater horde on that dark night of May 2. \"It was regrettable, yes. But she was terrified, and underage. In such circumstances one might say anything. Not all of us are heroes.  I believe we should forget this incident and let bygones be bygones.\"\nThere are two at least, who agree with McGonagall: Harry Potter and Draceana Malfoy. The famous pair are to be wed this upcoming Saturday, and the Prophet has received reports that Parkinson - an old school friend of Malfoy's - has not only been invited to the wedding, but may even be a bridesmaid.\nWhile we commend Potter and Malfoy on this noble act, others may want to exercise caution around Parkinson, as will be revealed in our next edition of HOGWARTS BATTLE EXCLUSIVE, to be released this Wednesday.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2129261809450328520"
+  ],
+  "entities_urls": [
+   {
+    "start": 278,
+    "end": 301,
+    "url": "https://t.co/ndPIebULiX",
+    "expanded_url": "https://x.com/jardiniernormie/status/2129261809450328520/video/1",
+    "display_url": "pic.x.com/ndPIebULiX",
+    "media_key": "13_2129261763178733568"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "video",
+    "media_key": "13_2129261763178733568",
+    "alt_text": "",
+    "width": 752,
+    "height": 416,
+    "source_url": "https://video.twimg.com/amplify_video/2129261763178733568/vid/avc1/752x416/ikzRcFb3ykVWmrCd.mp4?tag=29",
+    "downloaded_from": "https://video.twimg.com/amplify_video/2129261763178733568/vid/avc1/752x416/ikzRcFb3ykVWmrCd.mp4?tag=29",
+    "file": "media/part-muggle-at-the-wedding-1-1.mp4",
+    "repo_path": "silver-and-mud/media/part-muggle-at-the-wedding-1-1.mp4",
+    "duration_ms": 6041,
+    "variants": [
+     {
+      "content_type": "application/x-mpegURL",
+      "url": "https://video.twimg.com/amplify_video/2129261763178733568/pl/vrWoZBS3wOcscuMR.m3u8?tag=29"
+     },
+     {
+      "content_type": "video/mp4",
+      "url": "https://video.twimg.com/amplify_video/2129261763178733568/vid/avc1/488x270/ngBVV5hZgyeYMxTp.mp4?tag=29",
+      "bit_rate": 256000
+     },
+     {
+      "content_type": "video/mp4",
+      "url": "https://video.twimg.com/amplify_video/2129261763178733568/vid/avc1/752x416/ikzRcFb3ykVWmrCd.mp4?tag=29",
+      "bit_rate": 832000
+     }
+    ],
+    "poster": {
+     "source_url": "https://pbs.twimg.com/amplify_video_thumb/2129261763178733568/img/79NOPRmw53bjcsot.jpg",
+     "width": 752,
+     "height": 416,
+     "file": "media/part-muggle-at-the-wedding-1-1-poster.jpg",
+     "repo_path": "silver-and-mud/media/part-muggle-at-the-wedding-1-1-poster.jpg",
+     "bytes": 80544,
+     "sha256": "4e591a654d691352800216991f9379ad079bce62d72bda5715989b80bde1d99b"
+    },
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2129261809450328520/video/1",
+    "bytes": 286001,
+    "sha256": "389303e1b937f4400efc0c1976a82d0bd524c55920edd551a4840000b5632a85"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,

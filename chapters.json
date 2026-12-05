@@ -364,6 +364,19 @@
      "blurb": "In part order, including Part 4.5."
     }
    ],
+   "subsections": [
+    {
+     "id": "letters",
+     "title": "Letters to My Cousin",
+     "heading": "Letters to my cousin"
+    },
+    {
+     "id": "muggle-at-the-wedding",
+     "title": "The Muggle at the Wedding",
+     "heading": "The Muggle at the Wedding",
+     "path": "muggle-at-the-wedding"
+    }
+   ],
    "chapters": [
     {
      "arc": "parts",
@@ -611,6 +624,17 @@
      "date": "2026-12-05",
      "title": "Part 23",
      "summary": "Posted 2026-12-05."
+    },
+    {
+     "arc": "parts",
+     "part": "1",
+     "post_ids": [
+      "2129261809450328520"
+     ],
+     "date": "2026-12-05",
+     "title": "Part 1",
+     "subsection": "muggle-at-the-wedding",
+     "summary": "Posted 2026-12-05. Includes a video."
     }
    ],
    "excluded": {},
@@ -1071,9 +1095,14 @@
     },
     "2129236257188519950": {
      "created_at": "2026-12-05T15:27:37.000Z"
+    },
+    "2129261809450328520": {
+     "created_at": "2026-12-05T17:09:09.000Z",
+     "part": "1",
+     "caption": "The Muggle at the Wedding - Part 1"
     }
    },
-   "newest_post_id": "2129236257188519950",
+   "newest_post_id": "2129261809450328520",
    "updated": "2026-12-05"
   },
   {

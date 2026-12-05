@@ -53,6 +53,14 @@ Usage:
       such as 4.5) are added to Silver and Mud in part order without needs_review, using the
       latest edit id. A bare "Part N" is not a part. Quote posts are kept.
       A later edit replaces that part and does not set needs_review.
+      A series may list subsections. Each subsection has a heading, and a post
+      that starts with that heading and "Part N" (same dash, spacing, and
+      decimal rules) is a part of that subsection. "The Muggle at the Wedding
+      - Part N" is the subsection after the letters. Its pages live under
+      the subsection path. Letters URLs stay put. A later part of the same
+      heading is inserted in part order inside the subsection and does not
+      set needs_review. Reading order runs through the letters, then each
+      later subsection.
       For the extracted series, the letter text and media are written to the
       sidecar (note_tweet when present, otherwise text). A later edit replaces
       that part's text and media. The quoted post is not stored as a letter.
@@ -171,9 +179,12 @@ INDEX_DATE_RE = re.compile(
     re.I)
 # Heading only. The series title is required, so a bare "Part N" is not a part.
 # The match itself is the caption; the rest of the post is the letter and is not stored.
+# A subsection heading in chapters.json uses the same shape: the heading words,
+# then an optional hyphen, en dash, em dash, or colon, then "Part N".
 PART_RE = re.compile(
     r"^\s*letters\s+to\s+my\s+cousin\b\s*[-–—:]*\s*part\s+(\d+(?:\.\d+)?)\b",
     re.I)
+PART_SEP_RE = r"\s*[-–—:]*\s*part\s+(\d+(?:\.\d+)?)\b"
 # Flirt, and any later Year/Chapter #Malfoid serial. The word "Flirt" is not
 # in the public heading. Optional author notes and a rule may sit above Year.
 # Chapter 1 is a Year line and a rule, with no Chapter line. A missing blank
@@ -552,14 +563,106 @@ def latest_edit_id(p):
     return max(edit_ids_of(p), key=lambda s: int(s))
 
 
-def letter_heading(p):
-    """Return (part, caption) when the post starts with a Letters heading.
+def series_subsections(series):
+    """Declared part headings, in reading order. The first one is the default."""
+    if not series:
+        return []
+    out = []
+    for sub in series.get('subsections') or []:
+        if not isinstance(sub, dict):
+            continue
+        sid = str(sub.get('id') or '')
+        if re.match(r'^[a-z0-9-]+$', sid):
+            out.append(sub)
+    return out
+
+
+def compile_subsection_heading(heading):
+    """Same heading shape as Letters: words, a dash or colon, then Part N."""
+    words = [w for w in re.split(r'\s+', (heading or '').strip()) if w]
+    if not words:
+        return None
+    body = r'\s+'.join(re.escape(w) for w in words)
+    return re.compile(r'^\s*' + body + r'\b' + PART_SEP_RE, re.I)
+
+
+def letter_patterns(series):
+    found = []
+    for sub in series_subsections(series):
+        cre = compile_subsection_heading(sub.get('heading') or '')
+        if cre:
+            found.append((cre, sub))
+    if found:
+        return found
+    return [(PART_RE, None)]
+
+
+def match_letter_heading(text, series=None):
+    """Return (part, caption, end offset, subsection or None).
+
+    caption is the heading only. The offset is the start of the body.
+    A series with subsections tries each heading in listed order. With no
+    subsections, only the Letters heading matches, so a bare "Part N" is not
+    a part.
+    """
+    raw = text or ''
+    for cre, sub in letter_patterns(series):
+        m = cre.match(raw)
+        base = 0
+        if not m:
+            stripped = raw.strip()
+            m = cre.match(stripped)
+            if not m:
+                continue
+            base = raw.find(stripped)
+            if base < 0:
+                base = 0
+        caption = re.sub(r'\s+', ' ', m.group(0)).strip()
+        return m.group(1), caption, base + m.end(), sub
+    return None, None, None, None
+
+
+def letter_heading(p, series=None):
+    """Return (part, caption) when the post starts with a known part heading.
     caption is the heading only, never the letter body."""
-    m = PART_RE.match(full_text(p).strip())
-    if not m:
-        return None, None
-    caption = re.sub(r'\s+', ' ', m.group(0)).strip()
-    return m.group(1), caption
+    part, caption, _offset, _sub = match_letter_heading(full_text(p), series)
+    return part, caption
+
+
+def chapter_subsection(series, ch):
+    """The subsection this chapter belongs to. Missing means the first one."""
+    subs = series_subsections(series)
+    if not subs:
+        return None
+    sid = ch.get('subsection') or subs[0]['id']
+    for sub in subs:
+        if sub['id'] == sid:
+            return sub
+    return subs[0]
+
+
+def subsection_rank(series, entry):
+    subs = series_subsections(series)
+    if not subs:
+        return 0
+    sub = chapter_subsection(series, entry)
+    for i, s in enumerate(subs):
+        if sub and s['id'] == sub['id']:
+            return i
+    return len(subs)
+
+
+def same_part_subsection(series, ch, subsection):
+    """Part numbers restart in each subsection. Letters stay the default."""
+    subs = series_subsections(series)
+    if not subs and not (subsection or (ch or {}).get('subsection')):
+        return True
+    if isinstance(subsection, dict):
+        want = subsection.get('id')
+    else:
+        want = subsection or (subs[0]['id'] if subs else None)
+    got = (ch or {}).get('subsection') or (subs[0]['id'] if subs else None)
+    return got == want
 
 
 def stored_chapter(raw):
@@ -926,22 +1029,23 @@ def letter_source_text(p):
     return text, 'text', stripped
 
 
-def part_from_text(text):
-    raw = text or ''
-    m = PART_RE.match(raw)
-    if not m:
-        # letter_heading strips first. NBSP is stripped there and is not \\s.
-        stripped = raw.strip()
-        m = PART_RE.match(stripped)
-        if not m:
-            return None, None, None
-        start = raw.find(stripped)
-        if start < 0:
-            start = 0
-        caption = re.sub(r'\s+', ' ', m.group(0)).strip()
-        return m.group(1), caption, start + m.end()
-    caption = re.sub(r'\s+', ' ', m.group(0)).strip()
-    return m.group(1), caption, m.end()
+def part_from_text(text, series=None):
+    # match_letter_heading strips first. NBSP is stripped there and is not \\s.
+    part, caption, offset, _sub = match_letter_heading(text, series)
+    return part, caption, offset
+
+
+def media_part_label(part, subsection):
+    """File label for one part. A later subsection must not reuse part-1-1.jpg."""
+    label = str(part).replace('.', '-') if part else ''
+    path = ''
+    if isinstance(subsection, dict):
+        path = subsection.get('path') or ''
+    if path and not re.match(r'^[a-z0-9-]+$', path):
+        sys.exit('unsafe subsection path: %s' % path)
+    if path and label:
+        return '%s-%s' % (path, label)
+    return label or None
 
 
 def photo_download_url(url):
@@ -1026,7 +1130,7 @@ def media_items_from_post(series, p, media_map, part, post_id):
 
 
 def order_letter_record(rec):
-    keys = ('year', 'chapter', 'part', 'text_source', 'heading', 'body_offset', 'text',
+    keys = ('year', 'chapter', 'part', 'subsection', 'text_source', 'heading', 'body_offset', 'text',
             'quoted_post_id', 'edit_history_post_ids', 'entities_urls',
             'stripped_trailing_links', 'media')
     out = {}
@@ -1044,10 +1148,11 @@ def order_letter_record(rec):
 
 def build_letter_record(series, p, media_map, part=None):
     text, source, stripped = letter_source_text(p)
-    found, _caption, offset = part_from_text(text)
+    found, _caption, offset, sub = match_letter_heading(text, series)
     if part is None:
         part = found
     latest = latest_edit_id(p)
+    label = media_part_label(part, sub)
     rec = {
         'text_source': source,
         'heading': _caption,
@@ -1056,9 +1161,11 @@ def build_letter_record(series, p, media_map, part=None):
         'quoted_post_id': ref_map(p).get('quoted'),
         'edit_history_post_ids': edit_ids_of(p),
         'entities_urls': entities_of(p),
-        'media': media_items_from_post(series, p, media_map, part, latest)}
+        'media': media_items_from_post(series, p, media_map, label, latest)}
     if part:
         rec['part'] = str(part)
+    if sub and sub.get('path'):
+        rec['subsection'] = sub['id']
     if stripped:
         rec['stripped_trailing_links'] = stripped
     return order_letter_record(rec)
@@ -1099,11 +1206,13 @@ def sidecar_sort_key(item):
     pid, rec = item
     rec = rec or {}
     if rec.get('year') is not None and rec.get('chapter') is not None:
-        return (0, (int(rec['year']),) + sort_key({'chapter': rec['chapter']}), pid)
+        return (0, 0, '', (int(rec['year']),) + sort_key({'chapter': rec['chapter']}), pid)
     part = rec.get('part')
     if part:
-        return (0, tuple(int(x) for x in str(part).split('.')), pid)
-    return (1, (10 ** 9,), pid)
+        sub = rec.get('subsection') or ''
+        rank = 1 if sub else 0
+        return (0, rank, sub, tuple(int(x) for x in str(part).split('.')), pid)
+    return (1, 0, '', (10 ** 9,), pid)
 
 
 def load_sidecar(series):
@@ -1592,10 +1701,9 @@ def guess_series(d, p):
         for s in d['series']:
             if ingest_mode(s) == 'article':
                 return s
-    if letter_heading(p)[0]:
-        for s in d['series']:
-            if ingest_mode(s) == 'letter':
-                return s
+    for s in d['series']:
+        if ingest_mode(s) == 'letter' and letter_heading(p, s)[0]:
+            return s
     if year_heading(p)[0] is not None:
         for s in d['series']:
             if ingest_mode(s) == 'year':
@@ -1613,7 +1721,7 @@ def cache_post(series, pid, p, extra):
     rec = {'created_at': p.get('created_at')}
     mode = ingest_mode(series)
     if mode == 'letter':
-        part, caption = letter_heading(p)
+        part, caption = letter_heading(p, series)
         if part:
             rec['part'] = part
         if caption:
@@ -2588,14 +2696,17 @@ def ingest_years(series, rows):
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
-def find_part(series, part):
+def find_part(series, part, subsection=None):
     want = tuple(int(x) for x in str(part).split('.'))
     for ch in series['chapters']:
         raw = ch.get('part', ch.get('chapter'))
         if raw is None:
             continue
-        if tuple(int(x) for x in str(raw).split('.')) == want:
-            return ch
+        if tuple(int(x) for x in str(raw).split('.')) != want:
+            continue
+        if not same_part_subsection(series, ch, subsection):
+            continue
+        return ch
     return None
 
 
@@ -2609,7 +2720,7 @@ def ingest_letters(series, rows):
         pid = str(p['id'])
         latest = latest_edit_id(p)
         touch_newest(series, pid, latest)
-        part, caption = letter_heading(p)
+        part, caption, _offset, sub = match_letter_heading(full_text(p), series)
         if latest in seen:
             if pid not in seen:
                 why = 'earlier edit of part %s' % part if part else 'earlier edit'
@@ -2637,13 +2748,15 @@ def ingest_letters(series, rows):
             elif 'replied_to' in refs:
                 why = 'reply'
             elif 'quoted' in refs:
-                why = 'quote post (not a Letters part)'
+                why = ('quote post (not a series part)' if series_subsections(series)
+                       else 'quote post (not a Letters part)')
             else:
-                why = 'not a Letters to My Cousin part'
+                why = ('not a series part' if series_subsections(series)
+                       else 'not a Letters to My Cousin part')
             series.setdefault('skipped', {})[latest] = why
             skipped.append((latest, why, ''))
             continue
-        existing = find_part(series, part)
+        existing = find_part(series, part, sub)
         date = (p.get('created_at') or '')[:10]
         if existing:
             old = existing['post_ids'][0]
@@ -2669,6 +2782,9 @@ def ingest_letters(series, rows):
             'post_ids': [latest],
             'date': date,
             'title': 'Part %s' % part}
+        if sub and sub.get('path'):
+            entry['subsection'] = sub['id']
+        entry.pop('needs_review', None)
         if extracted:
             rec = build_letter_record(series, p, media, part=part)
             side[latest] = rec
@@ -2688,13 +2804,18 @@ def ingest_letters(series, rows):
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
+def entry_order_key(series, entry):
+    """Letters stay ahead of a later subsection that reuses part numbers."""
+    return (subsection_rank(series, entry), sort_key(entry))
+
+
 def insert_entry(series, entry):
-    n = sort_key(entry)
+    n = entry_order_key(series, entry)
     if entry.get('part') is None and entry.get('chapter') is None:
         series['chapters'].append(entry)
         return
     for i, ch in enumerate(series['chapters']):
-        if sort_key(ch) > n:
+        if entry_order_key(series, ch) > n:
             series['chapters'].insert(i, entry)
             return
     series['chapters'].append(entry)
@@ -2747,6 +2868,11 @@ def chapter_anchor_label(series, ch, label):
             return label
         kind = 'p' if ch.get('part') is not None else 'c'
         return '%s-%s-%s' % (yn, kind, label)
+    if ingest_mode(series) == 'letter':
+        sub = chapter_subsection(series, ch)
+        if sub and sub.get('path'):
+            return '%s-%s' % (sub['id'], label)
+        return label
     if ingest_mode(series) != 'year':
         return label
     if yn is None:
@@ -2806,6 +2932,8 @@ def count_label(series):
         return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
     if ingest_mode(series) == 'letter':
+        if len(series_subsections(series)) > 1:
+            return '%d parts' % n
         if len(labels) > 1:
             dotted = [x for x in labels if '.' in x]
             extra = (', including %s' % ', '.join(dotted)) if dotted else ''
@@ -2891,7 +3019,16 @@ def entry_slug(series, ch, label):
         if yn is None:
             return 'chapter-%s' % piece
         return 'year-%d/chapter-%s' % (yn, piece)
-    if mode == 'letter' or ch.get('part') is not None:
+    if mode == 'letter':
+        sub = chapter_subsection(series, ch)
+        path = (sub or {}).get('path') or ''
+        slug = 'part-%s' % piece
+        if path:
+            if not re.match(r'^[a-z0-9-]+$', path):
+                sys.exit('unsafe subsection path: %s' % path)
+            return path + '/' + slug
+        return slug
+    if ch.get('part') is not None:
         return 'part-%s' % piece
     return 'entry-%s' % piece
 
@@ -2907,13 +3044,21 @@ def entry_depth(slug):
     return slug.count('/') + 1
 
 
-def entry_neighbor_name(series, other):
+def entry_neighbor_name(series, other, current=None):
     lab = label_of(other)
     if series.get('kind') == 'comic':
         return other.get('title') or lab
     if ingest_mode(series) == 'year':
         return 'Chapter %s' % lab
-    return 'Part %s' % lab
+    name = 'Part %s' % lab
+    if current is not None and ingest_mode(series) == 'letter':
+        cur = chapter_subsection(series, current)
+        oth = chapter_subsection(series, other)
+        cur_id = (cur or {}).get('id')
+        oth_id = (oth or {}).get('id')
+        if cur_id and oth_id and cur_id != oth_id and oth.get('title'):
+            name = '%s, Part %s' % (oth['title'], lab)
+    return name
 
 
 def ordered_entries(series):
@@ -3029,11 +3174,11 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
     if prev is not None:
         _ch, _label, prev_slug = prev
         links.append('<a href="%s">← %s</a>' % (
-            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch))))
+            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     if nxt is not None:
         _ch, _label, nxt_slug = nxt
         links.append('<a href="%s">%s →</a>' % (
-            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch))))
+            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(links))
     return '\n'.join(lines)
@@ -3055,11 +3200,11 @@ def extracted_entry_lines(series, ch, slug, prev, nxt, side):
     if prev is not None:
         _ch, _label, prev_slug = prev
         links.append('<a href="%s">← %s</a>' % (
-            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch))))
+            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     if nxt is not None:
         _ch, _label, nxt_slug = nxt
         links.append('<a href="%s">%s →</a>' % (
-            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch))))
+            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(links))
     return '\n'.join(lines)
@@ -3101,11 +3246,16 @@ def prune_entry_pages(series, slugs):
         assert_entry_slug(slug)
         if '/' in slug:
             parents.add(slug.split('/')[0])
+    sub_paths = set()
+    for sub in series_subsections(series):
+        path_name = sub.get('path') or ''
+        if path_name and re.match(r'^[a-z0-9-]+$', path_name):
+            sub_paths.add(path_name)
     for name in os.listdir(root):
         path = os.path.join(root, name)
-        if not os.path.isdir(path) or name == 'media' or not ENTRY_DIR_RE.match(name):
+        if not os.path.isdir(path) or name == 'media':
             continue
-        if name in parents:
+        if name in sub_paths or (name in parents and ENTRY_DIR_RE.match(name)):
             for child in os.listdir(path):
                 rel = name + '/' + child
                 cpath = os.path.join(path, child)
@@ -3116,9 +3266,76 @@ def prune_entry_pages(series, slugs):
                 os.rmdir(path)
                 print('Removed %s/%s/' % (series_dir(series), name))
             continue
+        if not ENTRY_DIR_RE.match(name):
+            continue
         if name not in wanted:
             shutil.rmtree(path)
             print('Removed %s/%s/' % (series_dir(series), name))
+
+
+def letter_subsection_groups(series, items):
+    """Groups of (subsection, chapters) when a letter series has more than one in use.
+
+    One group keeps the arc heading, so Letters alone still reads as Parts.
+    """
+    if ingest_mode(series) != 'letter' or len(series_subsections(series)) < 2:
+        return None
+    groups = []
+    for ch in items:
+        sub = chapter_subsection(series, ch)
+        key = sub['id'] if sub else ''
+        if not groups or groups[-1][0] != key:
+            groups.append((key, sub, []))
+        groups[-1][2].append(ch)
+    if len(groups) < 2:
+        return None
+    return groups
+
+
+def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
+    label = entry_label(series, ch, pos)
+    aid = anchor_id(sid, chapter_anchor_label(series, ch, label))
+    # #s1 … on the old Karla page, in this same in-universe order.
+    if shorts:
+        block.append('<span id="s%s"></span>' % esc(label))
+    block.append('<article class="short" id="%s">' % esc(aid))
+    if paged:
+        slug = entry_slug(series, ch, label)
+        block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
+            esc(slug + '/'), esc(label), esc(ch['title'])))
+    else:
+        block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
+    if ch.get('summary'):
+        block.append('<p class="sum">%s</p>' % esc(ch['summary']))
+    if paged:
+        pass
+    elif chapter_kind(series, ch) == 'embed':
+        for pid in ch['post_ids']:
+            block.append(embed_html(series, ch, pid))
+        links = [
+            '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
+            % (esc(handle), ch['post_ids'][0]),
+            '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
+            '<a href="#top">top</a>']
+        if shorts:
+            links.insert(-1, '<a href="#s%s">#s%s</a>' % (esc(label), esc(label)))
+        block.append('<p class="orig">%s</p>' % ' · '.join(links))
+    else:
+        read_id = progress_key(series, ch)
+        block.append(article_card_html(ch, label, read_id))
+        links = []
+        article_url = ch.get('article_url') or (
+            ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
+        read_attr = (' data-read="%s"' % esc(read_id)) if article_url else ''
+        if article_url:
+            links.append('<a href="%s" target="_blank" rel="noopener"%s>Open article on X</a>'
+                         % (esc(article_url), read_attr))
+        links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
+                     % (esc(handle), ch['post_ids'][0]))
+        links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
+        links.append('<a href="#top">top</a>')
+        block.append('<p class="orig">%s</p>' % ' · '.join(links))
+    block.append('</article>')
 
 
 def listing_html(series):
@@ -3139,60 +3356,37 @@ def listing_html(series):
         shown += len(items)
         dom = arc_dom_id(sid, a['id'])
         block = ['<section class="arc" id="%s">' % esc(dom)]
-        # The old Karla page used the bare arc id (#prologue, #summer, ...).
-        if shorts:
-            block.append('<span id="%s"></span>' % esc(a['id']))
-        block.append('<h3 class="arc-title">%s</h3>' % esc(a['title']))
-        if a.get('blurb'):
-            block.append('<p class="sub">%s</p>' % esc(a['blurb']))
-        first_label = entry_label(series, items[0], pos)
-        last_label = entry_label(series, items[-1], pos)
-        inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
-            esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
-        for ch in items:
-            label = entry_label(series, ch, pos)
-            aid = anchor_id(sid, chapter_anchor_label(series, ch, label))
-            # #s1 … on the old Karla page, in this same in-universe order.
+        groups = letter_subsection_groups(series, items)
+        if groups:
+            # The arc id stays so an old #silver-and-mud-parts hash still lands.
+            # The visible headings are the story subsections.
+            for i, (_key, sub, chs) in enumerate(groups):
+                title = (sub or {}).get('title') or a['title']
+                sub_id = (sub or {}).get('id') or a['id']
+                sub_dom = arc_dom_id(sid, sub_id)
+                style = '' if i == 0 else ' style="margin-top:2.2rem"'
+                block.append('<h3 class="arc-title" id="%s"%s>%s</h3>' % (
+                    esc(sub_dom), style, esc(title)))
+                first_label = entry_label(series, chs[0], pos)
+                last_label = entry_label(series, chs[-1], pos)
+                span = first_label if first_label == last_label else '%s–%s' % (first_label, last_label)
+                inner.append('<a class="btn" href="#%s">%s <span class="c">%s</span></a>' % (
+                    esc(sub_dom), esc(title), esc(span)))
+                for ch in chs:
+                    append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged)
+        else:
+            # The old Karla page used the bare arc id (#prologue, #summer, ...).
             if shorts:
-                block.append('<span id="s%s"></span>' % esc(label))
-            block.append('<article class="short" id="%s">' % esc(aid))
-            if paged:
-                slug = entry_slug(series, ch, label)
-                block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
-                    esc(slug + '/'), esc(label), esc(ch['title'])))
-            else:
-                block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
-            if ch.get('summary'):
-                block.append('<p class="sum">%s</p>' % esc(ch['summary']))
-            if paged:
-                pass
-            elif chapter_kind(series, ch) == 'embed':
-                for pid in ch['post_ids']:
-                    block.append(embed_html(series, ch, pid))
-                links = [
-                    '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
-                    % (esc(handle), ch['post_ids'][0]),
-                    '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
-                    '<a href="#top">top</a>']
-                if shorts:
-                    links.insert(-1, '<a href="#s%s">#s%s</a>' % (esc(label), esc(label)))
-                block.append('<p class="orig">%s</p>' % ' · '.join(links))
-            else:
-                read_id = progress_key(series, ch)
-                block.append(article_card_html(ch, label, read_id))
-                links = []
-                article_url = ch.get('article_url') or (
-                    ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
-                read_attr = (' data-read="%s"' % esc(read_id)) if article_url else ''
-                if article_url:
-                    links.append('<a href="%s" target="_blank" rel="noopener"%s>Open article on X</a>'
-                                 % (esc(article_url), read_attr))
-                links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
-                             % (esc(handle), ch['post_ids'][0]))
-                links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
-                links.append('<a href="#top">top</a>')
-                block.append('<p class="orig">%s</p>' % ' · '.join(links))
-            block.append('</article>')
+                block.append('<span id="%s"></span>' % esc(a['id']))
+            block.append('<h3 class="arc-title">%s</h3>' % esc(a['title']))
+            if a.get('blurb'):
+                block.append('<p class="sub">%s</p>' % esc(a['blurb']))
+            first_label = entry_label(series, items[0], pos)
+            last_label = entry_label(series, items[-1], pos)
+            inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
+                esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
+            for ch in items:
+                append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged)
         block.append('</section>')
         blocks.append('\n'.join(block))
     nav = ''
@@ -3374,7 +3568,11 @@ def progress_key(series, ch):
             y = year if year is not None else 0
             key = 'y%dc%s' % (y, ch['chapter'])
         elif ch.get('part') is not None:
-            key = 'p' + str(ch['part'])
+            sub = chapter_subsection(series, ch) if ingest_mode(series) == 'letter' else None
+            if sub and sub.get('path'):
+                key = '%s-p%s' % (sub['id'], ch['part'])
+            else:
+                key = 'p' + str(ch['part'])
         elif ch.get('chapter') is not None:
             key = 'c' + str(ch['chapter'])
         else:
@@ -3389,6 +3587,10 @@ def progress_item(series, ch, label, root_path):
     where = progress_where(series, ch)
     anchor = anchor_id(series['id'], chapter_anchor_label(series, ch, label))
     title = ch.get('title') or ('Chapter %s' % label)
+    sub = chapter_subsection(series, ch) if ingest_mode(series) == 'letter' else None
+    if sub and sub.get('path') and sub.get('title'):
+        if not title.lower().startswith(sub['title'].lower()):
+            title = '%s, %s' % (sub['title'], title)
     if where == 'page':
         slug = entry_slug(series, ch, label)
         url = root_path + series_dir(series) + '/' + slug + '/'
@@ -3588,6 +3790,11 @@ def build(d):
                          % (esc(prof), esc(name), esc(handle)))
                 if ch.get('summary'):
                     intro += '<p class="sum">%s</p>' % esc(ch['summary'])
+                kicker = '<a href="%s">%s</a>' % (esc(up), esc(series['title']))
+                if ingest_mode(series) == 'letter':
+                    sub = chapter_subsection(series, ch)
+                    if sub and sub.get('path') and sub.get('title'):
+                        kicker += ' · ' + esc(sub['title'])
                 # Every post id whose text or panels this page shows. A later
                 # part, chapter, or comic page picked up by ingest goes through
                 # here, so the embed is not a one-time edit of the HTML.
@@ -3596,7 +3803,7 @@ def build(d):
                     css=css_all,
                     title=entry_title, desc=entry_desc,
                     canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
-                    kicker='<a href="%s">%s</a>' % (esc(up), esc(series['title'])),
+                    kicker=kicker,
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
                     footer=entry_footer, script=credit,
                     meta='Last checked %s.' % esc(series.get('updated') or updated))
@@ -4266,6 +4473,12 @@ def check_reading_progress(d):
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
+    if ids[-2:] != ['p23', 'muggle-at-the-wedding-p1']:
+        sys.exit('self-test: reading progress does not continue from Part 23 into the wedding part')
+    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-1/':
+        sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
+    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 1':
+        sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
     if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
     if '../../assets/progress.js?v=%s' % ver not in silver_text:
@@ -4377,8 +4590,11 @@ def self_test(d):
     if '"silver-and-mud-c-14": "part-14/"' not in letters_script:
         sys.exit('self-test: part 14 anchor does not redirect')
     letters_ordered = ordered_entries(letters)
-    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-23':
-        sys.exit('self-test: Letters entry slugs are not part-1 through part-23')
+    letter_slugs = [slug for _ch, _label, slug in letters_ordered]
+    if (len(letters_ordered) != shown or letter_slugs[0] != 'part-1'
+            or 'part-23' not in letter_slugs
+            or letter_slugs[-1] != 'muggle-at-the-wedding/part-1'):
+        sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
     letters_page_path = os.path.join(ROOT, 'silver-and-mud', 'index.html')
@@ -4406,9 +4622,10 @@ def self_test(d):
             sys.exit('self-test: Letters entry %s lazy-loads the credit embed' % slug)
         if '\u2028' in part_page or '\u2029' in part_page:
             sys.exit('self-test: a line separator was not turned into a newline')
-        if '<div class="letter">Letters to my cousin' in part_page:
+        if '<div class="letter">Letters to my cousin' in part_page or '<div class="letter">The Muggle at the Wedding' in part_page:
             sys.exit('self-test: the heading line was left in a letter body')
-        if 'href="../">Silver and Mud</a>' not in part_page:
+        back = '../' * entry_depth(slug)
+        if ('href="%s">Silver and Mud</a>' % back) not in part_page:
             sys.exit('self-test: Letters entry %s does not link back to the series' % slug)
         if 'Silver and Mud · Part ' not in part_page:
             sys.exit('self-test: Letters entry %s title does not use the series name' % slug)
@@ -4423,6 +4640,19 @@ def self_test(d):
             sys.exit('self-test: Part 4 does not link to Part 4.5')
         if slug == 'part-4-5' and ('href="../part-4/"' not in part_page or 'href="../part-5/"' not in part_page):
             sys.exit('self-test: Part 4.5 neighbors are wrong')
+        if slug == 'part-23' and 'href="../muggle-at-the-wedding/part-1/"' not in part_page:
+            sys.exit('self-test: Part 23 does not continue into The Muggle at the Wedding')
+        if slug == 'muggle-at-the-wedding/part-1':
+            if 'href="../../part-23/"' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding does not link back to Part 23')
+            if 'The Daily Prophet' not in part_page or 'Pansy Parkinson' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding extract is missing')
+            if 'THIS SERIES IS PART OF A BIGGER STORY' in part_page or 'THIS IS THE END OF THIS SERIES' in part_page:
+                sys.exit('self-test: a series pointer reply was included as content')
+            if '2129261809450328520' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding does not credit its post')
+            if '../../media/part-muggle-at-the-wedding-1-1.mp4' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding video is missing')
     if dear != 1:
         sys.exit('self-test: letter text was not on exactly one entry page')
     if 'Dear Mr Dursley' in letters_page:
@@ -5742,6 +5972,118 @@ def self_test(d):
         sys.exit('self-test: a new or edited Letters part was marked needs_review')
     if chapter_by_post(letter_fresh, '8004') is None or chapter_by_post(letter_fresh, '8005') is None:
         sys.exit('self-test: a new Letters part was not inserted, or a later edit did not replace the post id')
+
+    wedding_note = 'The Muggle at the Wedding - Part 1\n\nThe Daily Prophet'
+    if letter_heading({'note_tweet': {'text': wedding_note}}, letters) != ('1', 'The Muggle at the Wedding - Part 1'):
+        sys.exit('self-test: The Muggle at the Wedding heading was not recognized')
+    if letter_heading({'text': 'the muggle at the wedding: part 4.5\n\nBody'}, letters)[0] != '4.5':
+        sys.exit('self-test: a decimal wedding part was not recognized')
+    if letter_heading({'text': 'Part 3\n\nDear cousin'}, letters)[0]:
+        sys.exit('self-test: a bare Part N matched a subsection')
+    sub_series = {
+        'id': 'letter-sub-trial',
+        'kind': 'embed',
+        'ingest': 'letter',
+        'author': {'username': 'jardiniernormie', 'id': '1', 'name': 'jardiniernormie'},
+        'arcs': [{'id': 'parts', 'title': 'Parts'}],
+        'subsections': letters['subsections'],
+        'chapters': [{
+            'arc': 'parts', 'part': '23', 'post_ids': ['9001'],
+            'date': '2026-12-05', 'title': 'Part 23', 'summary': 'Posted 2026-12-05.',
+        }],
+        'skipped': {},
+    }
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_letters(sub_series, [
+            ({
+                'id': '9101',
+                'created_at': '2026-12-05T17:09:09.000Z',
+                'author_id': '1',
+                'text': 'The Muggle at the Wedding - Part 1',
+                'note_tweet': {'text': wedding_note + '\n\n' + ('story ' * 40)},
+                'edit_history_post_ids': ['9101'],
+            }, {}),
+            ({
+                'id': '9102',
+                'created_at': '2026-12-06T00:00:00.000Z',
+                'author_id': '1',
+                'text': 'short',
+                'note_tweet': {'text': 'The Muggle at the Wedding: Part 2\n\nMore of the prophet.'},
+                'edit_history_post_ids': ['9102'],
+            }, {}),
+            ({
+                'id': '9103',
+                'created_at': '2026-12-06T01:00:00.000Z',
+                'author_id': '1',
+                'text': 'THIS SERIES IS PART OF A BIGGER STORY',
+                'referenced_tweets': [{'type': 'replied_to', 'id': '9101'}],
+            }, {}),
+            ({
+                'id': '9104',
+                'created_at': '2026-12-06T02:00:00.000Z',
+                'author_id': '1',
+                'text': 'THIS IS THE END OF THIS SERIES',
+                'referenced_tweets': [{'type': 'replied_to', 'id': '9102'}],
+            }, {}),
+            ({
+                'id': '9105',
+                'created_at': '2026-12-06T03:00:00.000Z',
+                'author_id': '1',
+                'text': 'Continued',
+                'referenced_tweets': [{'type': 'replied_to', 'id': '9101'}],
+            }, {}),
+            ({
+                'id': '9106',
+                'created_at': '2026-12-06T04:00:00.000Z',
+                'author_id': '1',
+                'text': 'Previous letter',
+                'referenced_tweets': [{'type': 'replied_to', 'id': '9001'}],
+            }, {}),
+            ({
+                'id': '9107',
+                'created_at': '2026-12-06T05:00:00.000Z',
+                'author_id': '1',
+                'text': 'Letters to my cousin - Part 24\n\nDear cousin',
+                'note_tweet': {'text': 'Letters to my cousin - Part 24\n\nDear cousin, one more.'},
+                'edit_history_post_ids': ['9107'],
+            }, {}),
+            ({
+                'id': '9108',
+                'created_at': '2026-12-06T06:00:00.000Z',
+                'author_id': '1',
+                'text': 'Part 3\n\nnot a heading',
+                'note_tweet': {'text': 'Part 3\n\nnot a heading'},
+            }, {}),
+        ])
+    got_sub = [(ch.get('subsection'), str(ch.get('part')), ch.get('post_ids'), ch.get('needs_review'))
+               for ch in sub_series['chapters']]
+    expect_sub = [
+        (None, '23', ['9001'], None),
+        (None, '24', ['9107'], None),
+        ('muggle-at-the-wedding', '1', ['9101'], None),
+        ('muggle-at-the-wedding', '2', ['9102'], None),
+    ]
+    if got_sub != expect_sub:
+        sys.exit('self-test: subsection parts were not ordered (%s)' % (got_sub,))
+    if 'needs_review' in buf.getvalue():
+        sys.exit('self-test: a subsection ingest reported needs_review')
+    sub_slugs = [slug for _ch, _label, slug in ordered_entries(sub_series)]
+    if sub_slugs != ['part-23', 'part-24', 'muggle-at-the-wedding/part-1', 'muggle-at-the-wedding/part-2']:
+        sys.exit('self-test: subsection slugs are %s' % (sub_slugs,))
+    sub_keys = [progress_key(sub_series, ch) for ch in sub_series['chapters']]
+    if sub_keys != ['p23', 'p24', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2']:
+        sys.exit('self-test: subsection progress ids are %s' % (sub_keys,))
+    for pid in ('9103', '9104', '9105', '9106', '9108'):
+        if chapter_by_post(sub_series, pid):
+            sys.exit('self-test: a pointer or bare part became a chapter (%s)' % pid)
+    if sub_series.get('skipped', {}).get('9103') != 'reply' or sub_series.get('skipped', {}).get('9105') != 'reply':
+        sys.exit('self-test: a series pointer reply was not skipped')
+    if find_part(sub_series, '1') is not None:
+        sys.exit('self-test: wedding Part 1 was treated as a Letters part')
+    wedding = find_part(sub_series, '1', sub_series['subsections'][1])
+    if not wedding or wedding.get('post_ids') != ['9101']:
+        sys.exit('self-test: wedding Part 1 was not found in its subsection')
 
     year_fresh = {
         'id': 'year-review-trial',
