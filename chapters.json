@@ -4171,7 +4171,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2129171435646034415",
+   "newest_post_id": "2129260655135895960",
    "updated": "2026-12-05",
    "arcs": [
     {
@@ -4448,6 +4448,16 @@
      "chapter": 7,
      "title": "All shall bow to the yearn.",
      "summary": "All shall bow to the yearn. Naturally."
+    },
+    {
+     "post_ids": [
+      "2129260655135895960"
+     ],
+     "date": "2026-12-05",
+     "arc": "year-7",
+     "chapter": 8,
+     "title": "Potter would remain oblivious to what I was about to do.",
+     "summary": "\"Potter would remain oblivious to what I was about to do. I was to go to him. I would consult with Grindelwald. And I would do it, in person. Father would arrange my travel amenities. There were no options left.\""
     }
    ],
    "excluded": {},
@@ -4548,6 +4558,10 @@
     "2129171435646034415": {
      "created_at": "2026-12-05T11:10:03.000Z",
      "caption": "All shall bow to the yearn. Naturally."
+    },
+    "2129260655135895960": {
+     "created_at": "2026-12-05T17:04:34.000Z",
+     "caption": "\"Potter would remain oblivious to what I was about to do. I was to go to him. I would consult with Grindelwald. And I would do it, in person. Father would arrange my travel amenities. There were no options left.\""
     }
    }
   }

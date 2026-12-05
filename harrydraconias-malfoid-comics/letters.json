@@ -3694,6 +3694,58 @@
   "year": 7,
   "chapter": 7
  },
+ "2129260655135895960": {
+  "caption": "\"Potter would remain oblivious to what I was about to do. I was to go to him. I would consult with Grindelwald. And I would do it, in person. Father would arrange my travel amenities. There were no options left.\"",
+  "edit_history_post_ids": [
+   "2129260655135895960"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2129260639411392512",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYynRS5WUAA2HVS?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYynRS5WUAA2HVS?format=jpg&name=orig",
+    "file": "media/2129260655135895960-1.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129260655135895960-1.jpg",
+    "bytes": 421659,
+    "sha256": "f5c0afeb8834023530eb28e0eb9b82091da663509e1c7e3e72077a42c420a23e"
+   },
+   {
+    "n": 2,
+    "type": "photo",
+    "media_key": "3_2129260645388259328",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYynRpKWEAA9QJc?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYynRpKWEAA9QJc?format=jpg&name=orig",
+    "file": "media/2129260655135895960-2.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129260655135895960-2.jpg",
+    "bytes": 414370,
+    "sha256": "670f39ac9ebe87afcbe15640c9cb47c1569c5e3ed93f3045af5fdbccd91da6ef"
+   },
+   {
+    "n": 3,
+    "type": "photo",
+    "media_key": "3_2129260650245369856",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYynR7QXsAAU-md?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYynR7QXsAAU-md?format=jpg&name=orig",
+    "file": "media/2129260655135895960-3.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129260655135895960-3.jpg",
+    "bytes": 398813,
+    "sha256": "e67e85f69a028e50c8ecce29506d5feecdb448efadc2ad1a8f1dd1760da0f187"
+   }
+  ],
+  "year": 7,
+  "chapter": 8
+ },
  "2127205789857120383": {
   "caption": "Year 6, part 8:",
   "edit_history_post_ids": [

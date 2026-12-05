@@ -4279,7 +4279,7 @@ def check_reading_progress(d):
         sys.exit('self-test: a nested chapter page has the wrong script path')
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
-    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c6':
+    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c8':
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
         sys.exit('self-test: a comic page is not a chapter page')
@@ -4377,8 +4377,8 @@ def self_test(d):
     if '"silver-and-mud-c-14": "part-14/"' not in letters_script:
         sys.exit('self-test: part 14 anchor does not redirect')
     letters_ordered = ordered_entries(letters)
-    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-21':
-        sys.exit('self-test: Letters entry slugs are not part-1 through part-21')
+    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-23':
+        sys.exit('self-test: Letters entry slugs are not part-1 through part-23')
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
     letters_page_path = os.path.join(ROOT, 'silver-and-mud', 'index.html')
@@ -5802,7 +5802,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2129065269783908490':
+    if comic.get('newest_post_id') != '2129260655135895960':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -5810,7 +5810,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 23:
+    if len(comic['chapters']) != 25:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -5818,11 +5818,11 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 298:
+    if len(comic_images) != 302:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    if comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs or comic_slugs[-1] != 'year-7/chapter-6':
+    if comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs or comic_slugs[-1] != 'year-7/chapter-8':
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     home_html = open(INDEX, encoding='utf-8').read()
     if 'id="comics"' not in home_html or '>Comics</h2>' not in home_html:
@@ -5843,7 +5843,7 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if 'href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-6/"' not in comic_toc:
+    if 'href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-8/"' not in comic_toc:
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
         path = os.path.join(ROOT, 'harrydraconias-malfoid-comics', slug, 'index.html')
@@ -5870,10 +5870,10 @@ def self_test(d):
     prior = comic_page('year-7/chapter-5')
     if prior.count('<img ') != 6 or '2128702275472306529' not in prior or 'Professor Slughorn' not in prior:
         sys.exit('self-test: Year 7 chapter 5 page is wrong')
-    latest = comic_page('year-7/chapter-6')
-    if latest.count('<img ') != 3 or '2129065269783908490' not in latest:
+    latest = comic_page('year-7/chapter-8')
+    if latest.count('<img ') != 3 or '2129260655135895960' not in latest:
         sys.exit('self-test: the newest Year 7 page is wrong')
-    if 'I was curious as to why Lily' not in latest:
+    if 'Potter would remain oblivious' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
