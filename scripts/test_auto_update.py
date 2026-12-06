@@ -1,0 +1,619 @@
+#!/usr/bin/env python3
+"""Qualification, reply text, and a mocked dry run. No X credentials required."""
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+import auto_update
+import qualify
+import update
+import xapi
+
+SHA = 'a4e6264d0d45845df9bf63ad08804f2562b88615'
+PHOTO = {
+    'type': 'photo',
+    'url': 'https://pbs.twimg.com/media/abc.jpg',
+    'width': 800,
+    'height': 600,
+}
+
+
+def load_data():
+    with open(update.DATA, encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def series_by_id(data, sid):
+    for series in data['series']:
+        if series['id'] == sid:
+            return series
+    raise AssertionError(sid)
+
+
+def fresh(series):
+    """Same rules and arcs, with no chapters, so a rebuilt post is not 'already listed'."""
+    copy = json.loads(json.dumps(series))
+    copy['chapters'] = []
+    copy['skipped'] = {}
+    copy['excluded'] = {}
+    copy['posts_cache'] = {}
+    return copy
+
+
+def panels(count):
+    keys = ['mk%d' % n for n in range(count)]
+    media = {key: dict(PHOTO, media_key=key) for key in keys}
+    return {'media_keys': keys}, media
+
+
+def article_post(pid, title, author_id):
+    return {
+        'id': pid,
+        'author_id': author_id,
+        'created_at': '2026-12-06T12:00:00.000Z',
+        'text': 'New chapter',
+        'article': {
+            'title': title,
+            'rest_id': '8' + pid,
+            'plain_text': 'DO NOT STORE ' + ('x' * 50),
+            'preview_text': 'DO NOT STORE PREVIEW',
+        },
+    }
+
+
+def letter_text(series, chapter):
+    heading = 'Letters to my cousin'
+    for sub in series.get('subsections') or []:
+        if chapter.get('subsection') and sub.get('id') == chapter.get('subsection'):
+            heading = sub.get('heading') or heading
+            break
+    return '%s - Part %s\n\nThe letter itself stays in the sidecar.\n' % (heading, chapter.get('part'))
+
+
+def flirt_text(chapter):
+    year = chapter['arc'].split('-', 1)[1]
+    number = chapter.get('chapter')
+    if str(number) == '1':
+        return '#Malfoid\n\nYear %s\n\n---\n\nThe chapter prose.\n' % year
+    return '#Malfoid\n\nYear %s\n\nChapter %s\n\n---\n\nThe chapter prose.\n' % (year, number)
+
+
+class QualificationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_data()
+        cls.disk = hashlib.sha256(open(update.DATA, 'rb').read()).hexdigest()
+
+    def tearDown(self):
+        root = update.ROOT
+        for name in os.listdir(root):
+            if name.startswith('preview-'):
+                path = os.path.join(root, name)
+                if os.path.isdir(path):
+                    shutil.rmtree(path)
+        digest = hashlib.sha256(open(update.DATA, 'rb').read()).hexdigest()
+        self.assertEqual(digest, self.disk, 'chapters.json changed during a unit test')
+
+    def test_reply_labels_and_last_eight(self):
+        words = {
+            'love-at-second-sight': 'Story index',
+            'aurondarklords-malfoid-fics': 'Story index',
+            'sanctuarium': 'Story index',
+            'boringbattlecrys-malfoid-stories': 'Story index',
+            'silver-and-mud': 'All parts',
+            'flirt': 'All parts',
+            'harrydraconias-malfoid-comics': 'All parts',
+        }
+        self.assertEqual(set(words), {series['id'] for series in self.data['series']})
+        sha8 = SHA[-8:]
+        self.assertEqual(sha8, '62b88615')
+        self.assertNotEqual(sha8, SHA[:8])
+        for series in self.data['series']:
+            text = qualify.reply_text(self.data, series, SHA)
+            self.assertTrue(text.startswith(words[series['id']] + ': '))
+            url = qualify.series_index_url(self.data, series)
+            self.assertTrue(url.startswith('https://rguillimanxiii.github.io/malfoid-reader/'))
+            self.assertTrue(url.endswith(series['id'] + '/'))
+            self.assertEqual(text, '%s: %s?v=%s' % (words[series['id']], url, sha8))
+            self.assertIn(qualify.series_url_marker(self.data, series), text)
+            self.assertEqual(
+                auto_update.reply_template(self.data, series),
+                '%s: %s?v=<sha8>' % (words[series['id']], url))
+
+    def test_reply_text_rejects_a_short_sha(self):
+        series = series_by_id(self.data, 'flirt')
+        with self.assertRaises(ValueError):
+            qualify.reply_text(self.data, series, 'abc')
+
+    def test_existing_chapters_qualify(self):
+        for series in self.data['series']:
+            author = series['author']['id']
+            blank = fresh(series)
+            mode = update.ingest_mode(series)
+            for index, chapter in enumerate(series['chapters']):
+                pid = '9%03d%s' % (index, chapter['post_ids'][0][-6:])
+                media = {}
+                if mode == 'article' or mode in ('fic', 'story', 'prefix'):
+                    title = chapter.get('article_title') or chapter.get('title')
+                    post = article_post(pid, title, author)
+                elif mode == 'letter':
+                    post = {
+                        'id': pid, 'author_id': author,
+                        'created_at': '2026-12-06T12:00:00.000Z',
+                        'text': 'truncated',
+                        'note_tweet': {'text': letter_text(series, chapter)},
+                    }
+                elif mode == 'year':
+                    post = {
+                        'id': pid, 'author_id': author,
+                        'created_at': '2026-12-06T12:00:00.000Z',
+                        'text': 'truncated',
+                        'note_tweet': {'text': flirt_text(chapter)},
+                    }
+                elif mode == 'comic':
+                    if chapter.get('part') is not None:
+                        text = chapter['title']
+                        attach, media = panels(1)
+                    else:
+                        text = chapter.get('summary') or chapter.get('title')
+                        attach, media = panels(3)
+                    post = {
+                        'id': pid, 'author_id': author,
+                        'created_at': '2026-12-06T12:00:00.000Z',
+                        'text': text,
+                        'attachments': attach,
+                    }
+                else:
+                    self.fail(mode)
+                decision = qualify.classify_post(blank, post, media)
+                self.assertEqual(
+                    decision.action, 'add',
+                    '%s %s -> %s %s' % (series['id'], chapter.get('title'), decision.action, decision.reason))
+                self.assertNotIn('plain_text', json.dumps(post))
+                self.assertNotIn('DO NOT STORE', decision.label)
+                self.assertFalse(decision.withhold)
+
+    def test_listed_ids_are_not_added_again(self):
+        series = series_by_id(self.data, 'love-at-second-sight')
+        chapter = series['chapters'][0]
+        post = article_post(chapter['post_ids'][0], chapter['article_title'], series['author']['id'])
+        decision = qualify.classify_post(series, post, {})
+        self.assertEqual(decision.action, 'known')
+        comic = series_by_id(self.data, 'harrydraconias-malfoid-comics')
+        skipped = next(iter(comic['skipped']))
+        post = {'id': skipped, 'author_id': comic['author']['id'], 'text': 'Year 9, part 1:'}
+        attach, media = panels(2)
+        post['attachments'] = attach
+        decision = qualify.classify_post(comic, post, media)
+        self.assertEqual(decision.action, 'known')
+
+    def test_rejections_match_the_readme(self):
+        love = fresh(series_by_id(self.data, 'love-at-second-sight'))
+        other = article_post('100', 'Some Other Article', love['author']['id'])
+        decision = qualify.classify_post(love, other, {})
+        self.assertEqual(decision.action, 'skip')
+        self.assertIn('other article', decision.reason)
+        reply = {
+            'id': '101', 'author_id': love['author']['id'], 'text': 'nice',
+            'referenced_tweets': [{'type': 'replied_to', 'id': '1'}],
+        }
+        self.assertEqual(qualify.classify_post(love, reply, {}).action, 'skip')
+
+        auron = fresh(series_by_id(self.data, 'aurondarklords-malfoid-fics'))
+        for title in auron['non_fic_article_titles']:
+            post = article_post('200', title, auron['author']['id'])
+            decision = qualify.classify_post(auron, post, {})
+            self.assertEqual(decision.action, 'skip', title)
+            self.assertIn('meta or non-fic', decision.reason)
+        long_form = {
+            'id': '201', 'author_id': auron['author']['id'],
+            'text': 'x' * 400,
+        }
+        decision = qualify.classify_post(auron, long_form, {})
+        self.assertEqual(decision.action, 'skip')
+        self.assertIn('not an X Article', decision.reason)
+
+        sanct = fresh(series_by_id(self.data, 'sanctuarium'))
+        index = article_post('300', sanct['non_fic_article_titles'][0], sanct['author']['id'])
+        self.assertEqual(qualify.classify_post(sanct, index, {}).action, 'skip')
+        typo = article_post('301', 'Santuarium, Chapter 9: The Typo', sanct['author']['id'])
+        self.assertEqual(qualify.classify_post(sanct, typo, {}).action, 'add')
+        book = article_post(
+            '302', 'Malfoid, Book One (Sanctuarium): Chapter Fifteen: The Door', sanct['author']['id'])
+        self.assertEqual(qualify.classify_post(sanct, book, {}).action, 'add')
+        poster = {'id': '303', 'author_id': sanct['author']['id'], 'text': 'a poster'}
+        self.assertEqual(qualify.classify_post(sanct, poster, {}).reason, 'not an X Article')
+
+        letters = fresh(series_by_id(self.data, 'silver-and-mud'))
+        bare = {'id': '400', 'author_id': letters['author']['id'], 'text': 'Part 3\n\nNot a letter.'}
+        decision = qualify.classify_post(letters, bare, {})
+        self.assertEqual(decision.action, 'skip')
+        muggle = {
+            'id': '401', 'author_id': letters['author']['id'], 'text': 'truncated',
+            'note_tweet': {'text': 'The Muggle at the Wedding - Part 4\n\nContinued.\n'},
+        }
+        decision = qualify.classify_post(letters, muggle, {})
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Part 4')
+        quote = {
+            'id': '402', 'author_id': letters['author']['id'],
+            'text': 'truncated',
+            'note_tweet': {'text': 'Letters to my cousin - part 4.5\n\nBetween.\n'},
+            'referenced_tweets': [{'type': 'quoted', 'id': '9'}],
+        }
+        self.assertEqual(qualify.classify_post(letters, quote, {}).action, 'add')
+
+        flirt = fresh(series_by_id(self.data, 'flirt'))
+        patreon = {
+            'id': '500', 'author_id': flirt['author']['id'],
+            'text': 'Chapter 3 of Flirt is up on Patreon',
+        }
+        self.assertIn('Patreon', qualify.classify_post(flirt, patreon, {}).reason)
+        bare_tag = {
+            'id': '501', 'author_id': flirt['author']['id'],
+            'text': '#Malfoid a short that is not a chapter',
+        }
+        self.assertEqual(qualify.classify_post(flirt, bare_tag, {}).action, 'skip')
+
+        boring = fresh(series_by_id(self.data, 'boringbattlecrys-malfoid-stories'))
+        ordinary = article_post('600', 'An Ordinary Sunday - Epilogue', boring['author']['id'])
+        self.assertEqual(qualify.classify_post(boring, ordinary, {}).action, 'add')
+        photo = {'id': '601', 'author_id': boring['author']['id'], 'text': 'a photo post'}
+        self.assertEqual(qualify.classify_post(boring, photo, {}).reason, 'not an X Article')
+
+    def test_comic_uncertainty_is_not_a_guess(self):
+        comic = fresh(series_by_id(self.data, 'harrydraconias-malfoid-comics'))
+        comic['chapters'] = [{
+            'arc': 'year-7', 'chapter': 1, 'post_ids': ['100'],
+            'title': 'Already', 'summary': 'Posted 2026-12-01.',
+        }]
+        author = comic['author']['id']
+
+        def post(pid, text, refs=None, count=1):
+            attach, media = panels(count)
+            body = {
+                'id': pid, 'author_id': author, 'text': text,
+                'created_at': '2026-12-06T12:00:00.000Z',
+                'attachments': attach,
+            }
+            if refs:
+                body['referenced_tweets'] = refs
+            return body, media
+
+        year, media = post('910', 'Year 7, part 3:', count=1)
+        decision = qualify.classify_post(comic, year, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertIn('Year 7', decision.label)
+
+        reply, media = post('911', 'thanks', [{'type': 'replied_to', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(comic, reply, media).reason, 'reply')
+        repost, media = post('912', 'Year 7, part 4:', [{'type': 'retweeted', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(comic, repost, media).reason, 'repost')
+        empty, _media = post('913', 'Year 8')
+        empty.pop('attachments')
+        self.assertEqual(qualify.classify_post(comic, empty, {}).reason, 'not a comic page')
+
+        followers, media = post('914', 'thank you for 1,000 followers', count=4)
+        decision = qualify.classify_post(comic, followers, media)
+        self.assertEqual(decision.reason, qualify.FOLLOWER_REASON)
+        self.assertTrue(decision.withhold)
+
+        sketch, media = post('915', 'sketch')
+        decision = qualify.classify_post(comic, sketch, media)
+        self.assertEqual(decision.reason, qualify.ILLUSTRATION_REASON)
+        self.assertTrue(decision.withhold)
+
+        one, media = post('916', 'Harry waited in the corridor.')
+        decision = qualify.classify_post(comic, one, media)
+        self.assertEqual(decision.action, 'uncertain')
+        self.assertTrue(decision.withhold)
+        forced = qualify.force_include(decision, ['916'])
+        self.assertEqual(forced.action, 'add')
+        self.assertFalse(forced.withhold)
+
+        many, media = post('917', 'Harry waited in the corridor.', count=4)
+        decision = qualify.classify_post(comic, many, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertFalse(decision.withhold)
+
+        old, media = post('50', 'Year 1:')
+        self.assertEqual(qualify.classify_post(comic, old, media).reason, 'not part of the listed comics')
+
+    def test_karla_is_never_a_chapter(self):
+        ids = [series['author']['id'] for series in self.data['series']]
+        self.assertNotIn('2009643135618756609', ids)
+        self.assertNotIn('karlas-malfoid-shorts', [series['id'] for series in self.data['series']])
+        love = fresh(series_by_id(self.data, 'love-at-second-sight'))
+        post = article_post('700', 'Love at Second Sight Chapter 2', '2009643135618756609')
+        post['username'] = 'KarlaBoban97'
+        decision = qualify.classify_post(love, post, {})
+        self.assertEqual(decision.action, 'skip')
+        self.assertTrue(decision.withhold)
+        chosen = auto_update.select_series(self.data, [])
+        self.assertTrue(all(not update.removed_series_reason(series) for series in chosen))
+
+    def test_ingest_places_what_qualify_accepts(self):
+        auron = {
+            'id': 'preview-fic',
+            'kind': 'mixed',
+            'ingest': 'fic',
+            'author': {'id': '1349059326346932224', 'username': 'Aurondarklord'},
+            'arcs': [{'id': 'battle-of-hogwarts', 'title': 'The Battle of Hogwarts'}],
+            'chapters': [{
+                'arc': 'battle-of-hogwarts', 'kind': 'article', 'post_ids': ['1'],
+                'title': 'The Battle of Hogwarts: Already',
+                'article_title': 'The Battle of Hogwarts: Already',
+            }],
+            'skipped': {},
+            'excluded': {},
+            'non_fic_article_titles': ['Unforgivable Curses: What it means to "mean it".'],
+            'newest_post_id': '1',
+        }
+        post = article_post('710', 'The Battle of Hogwarts: Next Skirmish', auron['author']['id'])
+        self.assertEqual(qualify.classify_post(auron, post, {}).action, 'add')
+        blocked = article_post('711', 'Unforgivable Curses: What it means to "mean it".', auron['author']['id'])
+        self.assertEqual(qualify.classify_post(auron, blocked, {}).action, 'skip')
+        update.ingest_fics(auron, [(post, {})])
+        added = auron['chapters'][-1]
+        self.assertEqual(added['arc'], 'battle-of-hogwarts')
+        self.assertNotIn('needs_review', added)
+        self.assertNotIn('plain_text', json.dumps(added))
+        self.assertNotIn('text', added)
+
+        comic = {
+            'id': 'preview-comic-uncertain',
+            'kind': 'comic',
+            'ingest': 'comic',
+            'author': {'id': '2114290059490844672', 'username': 'HarryDraconia'},
+            'arcs': [{'id': 'year-7', 'title': 'Year 7'}],
+            'chapters': [{
+                'arc': 'year-7', 'chapter': 1, 'post_ids': ['300'],
+                'title': 'Listed', 'summary': 'Posted 2026-12-01.',
+            }],
+            'skipped': {},
+            'newest_post_id': '300',
+        }
+        attach, media = panels(1)
+        guess = {
+            'id': '720', 'author_id': comic['author']['id'],
+            'created_at': '2026-12-06T12:00:00.000Z',
+            'text': 'A quiet panel.',
+            'attachments': attach,
+        }
+        decision = qualify.classify_post(comic, guess, media)
+        self.assertEqual(decision.action, 'uncertain')
+        try:
+            update.ingest_comics(comic, [(guess, media)])
+            self.assertTrue(any(ch.get('post_ids') == ['720'] for ch in comic['chapters']))
+            self.assertTrue(all(not ch.get('needs_review') for ch in comic['chapters']))
+            self.assertNotIn('"text"', json.dumps(comic['chapters']))
+        finally:
+            folder = os.path.join(update.ROOT, 'preview-comic-uncertain')
+            if os.path.isdir(folder):
+                shutil.rmtree(folder)
+
+    def test_duplicate_reply_detection(self):
+        marker = 'rguillimanxiii.github.io/malfoid-reader/flirt/'
+        reply = {
+            'id': '50', 'author_id': '9',
+            'text': 'All parts: https://rguillimanxiii.github.io/malfoid-reader/flirt/?v=62b88615',
+            'referenced_tweets': [{'type': 'replied_to', 'id': '40'}],
+        }
+        self.assertTrue(xapi.tweet_is_series_reply(reply, '40', marker, '9'))
+        self.assertFalse(xapi.tweet_is_series_reply(reply, '41', marker, '9'))
+        self.assertFalse(xapi.tweet_is_series_reply(reply, '40', marker, '8'))
+        other = dict(reply, text='All parts: https://rguillimanxiii.github.io/malfoid-reader/silver-and-mud/?v=62b88615')
+        self.assertFalse(xapi.tweet_is_series_reply(other, '40', marker, '9'))
+
+    def test_dotenv_does_not_override_or_echo(self):
+        path = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8')
+        try:
+            path.write('X_BEARER_TOKEN=from-file\n# comment\nNOT_A_SECRET=1\n')
+            path.close()
+            previous = os.environ.get('X_BEARER_TOKEN')
+            os.environ['X_BEARER_TOKEN'] = 'already'
+            try:
+                xapi.load_dotenv(path.name)
+                self.assertEqual(os.environ['X_BEARER_TOKEN'], 'already')
+            finally:
+                if previous is None:
+                    os.environ.pop('X_BEARER_TOKEN', None)
+                else:
+                    os.environ['X_BEARER_TOKEN'] = previous
+        finally:
+            os.remove(path.name)
+
+
+class PlannerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_data()
+        cls.disk = open(update.DATA, 'rb').read()
+
+    def tearDown(self):
+        self.assertEqual(open(update.DATA, 'rb').read(), self.disk)
+
+    def test_push_is_never_forced(self):
+        self.assertEqual(auto_update.GIT_PUSH, ['push', 'origin', 'master'])
+        self.assertNotIn('--force', auto_update.GIT_PUSH)
+        self.assertNotIn('-f', auto_update.GIT_PUSH)
+        with mock.patch('auto_update.subprocess.run') as run:
+            with self.assertRaises(SystemExit):
+                auto_update.run_git(['push', '--force', 'origin', 'master'])
+            run.assert_not_called()
+
+    def test_forbidden_paths(self):
+        self.assertTrue(auto_update.forbidden_path('.env'))
+        self.assertTrue(auto_update.forbidden_path('.cache/pending-replies.json'))
+        self.assertTrue(auto_update.forbidden_path('resp_veydrick.resp.json'))
+        self.assertFalse(auto_update.forbidden_path('.env.example'))
+        self.assertFalse(auto_update.forbidden_path('chapters.json'))
+        self.assertFalse(auto_update.forbidden_path('index.html'))
+
+    def test_new_chapters_are_the_ones_without_a_mark(self):
+        data = {'series': [{'id': 's', 'chapters': [
+            {'post_ids': ['1'], auto_update.MARK: True},
+            {'post_ids': ['2'], 'title': 'Chapter 2'},
+        ]}]}
+        found = auto_update.collect_new(data)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0][1]['post_ids'], ['2'])
+        self.assertNotIn(auto_update.MARK, data['series'][0]['chapters'][0])
+
+    def test_needs_review_aborts(self):
+        data = {'series': [{'id': 's', 'chapters': [
+            {'post_ids': ['3'], 'needs_review': True},
+        ]}]}
+        with self.assertRaises(SystemExit):
+            auto_update.collect_new(data)
+
+    def test_wait_polls_until_the_post_id_is_served(self):
+        calls = {'n': 0}
+
+        def fetch(url):
+            calls['n'] += 1
+            if calls['n'] == 1:
+                return 'not yet', 200
+            return 'status/42 is live', 200
+
+        slept = []
+        pending = auto_update.wait_for_pages(
+            [('https://rguillimanxiii.github.io/malfoid-reader/flirt/year-4/chapter-33/', '42')],
+            30, fetch, slept.append)
+        self.assertEqual(pending, [])
+        self.assertEqual(calls['n'], 2)
+        self.assertTrue(slept)
+
+    def test_wait_timeout_does_not_spin_when_the_budget_is_zero(self):
+        def fetch(url):
+            raise AssertionError('should not fetch after the deadline')
+
+        pending = auto_update.wait_for_pages([('https://example.test/', '7')], 0, fetch, lambda _s: None)
+        self.assertEqual(pending, [('https://example.test/', '7')])
+
+    def test_send_skips_a_reply_that_is_already_there(self):
+        series = series_by_id(self.data, 'silver-and-mud')
+        item = {
+            'series_id': series['id'],
+            'post_id': '4242',
+            'text': qualify.reply_text(self.data, series, SHA),
+        }
+        self.assertTrue(auto_update.valid_reply(self.data, item))
+        bad = dict(item, text='Go read my site')
+        self.assertFalse(auto_update.valid_reply(self.data, bad))
+
+        class Fake(object):
+            def __init__(self):
+                self.posted = []
+
+            def can_post(self):
+                return True
+
+            def already_replied(self, tweet_id, marker):
+                return tweet_id == '4242'
+
+            def post_reply(self, tweet_id, text):
+                self.posted.append((tweet_id, text))
+                return '1'
+
+        fake = Fake()
+        unsent, failed = auto_update.send_replies(fake, self.data, [item], True, lambda *_args: True)
+        self.assertEqual(fake.posted, [])
+        self.assertEqual(unsent, [])
+        self.assertFalse(failed)
+        fake.already_replied = lambda tweet_id, marker: False
+        unsent, failed = auto_update.send_replies(fake, self.data, [item], False, lambda *_args: False)
+        self.assertEqual(fake.posted, [])
+        self.assertEqual(unsent, [item])
+        unsent, failed = auto_update.send_replies(fake, self.data, [item], True, lambda *_args: False)
+        self.assertEqual(fake.posted, [('4242', item['text'])])
+        self.assertEqual(unsent, [])
+
+    def test_dry_run_with_a_mocked_api_does_not_write(self):
+        love = series_by_id(self.data, 'love-at-second-sight')
+        author = love['author']['id']
+
+        class Fake(object):
+            def __init__(self):
+                self.posted = []
+
+            def fetch_user_posts(self, series):
+                if series['id'] != 'love-at-second-sight':
+                    return []
+                return [{
+                    'data': [
+                        {
+                            'id': '3001',
+                            'author_id': author,
+                            'created_at': '2026-12-06T12:00:00.000Z',
+                            'text': 'up',
+                            'article': {
+                                'title': 'Love at Second Sight Chapter 99',
+                                'rest_id': '990099',
+                                'plain_text': 'SECRET BODY SHOULD NOT LEAK',
+                                'preview_text': 'SECRET PREVIEW',
+                            },
+                        },
+                        {
+                            'id': '3002',
+                            'author_id': author,
+                            'text': 'nice chapter',
+                            'referenced_tweets': [{'type': 'replied_to', 'id': '1'}],
+                        },
+                    ],
+                    'includes': {},
+                }]
+
+            def fetch_tweets_by_ids(self, ids):
+                return {'data': [], 'includes': {}}
+
+            def can_post(self):
+                return True
+
+            def post_reply(self, tweet_id, text):
+                self.posted.append(text)
+                return '1'
+
+        fake = Fake()
+        with self.assertLogs('malfoid.auto_update', level='INFO') as logs:
+            code = auto_update.run(
+                ['--series', 'love-at-second-sight'],
+                client=fake, isatty=False)
+        self.assertEqual(code, 0)
+        self.assertEqual(fake.posted, [])
+        blob = '\n'.join(logs.output)
+        self.assertIn('add 3001 Chapter 99', blob)
+        self.assertIn('skip 3002 [reply]', blob)
+        self.assertIn(
+            'reply to 3001: Story index: https://rguillimanxiii.github.io/malfoid-reader/love-at-second-sight/?v=<sha8>',
+            blob)
+        self.assertIn('Dry run.', blob)
+        self.assertNotIn('SECRET BODY', blob)
+        self.assertNotIn('SECRET PREVIEW', blob)
+        self.assertNotIn('plain_text', blob)
+        self.assertEqual(open(update.DATA, 'rb').read(), self.disk)
+
+    def test_post_without_a_terminal_refuses_before_fetching(self):
+        class Fake(object):
+            def fetch_user_posts(self, series):
+                raise AssertionError('fetched during a refused post')
+
+        code = auto_update.run(['--post'], client=Fake(), isatty=False)
+        self.assertEqual(code, 2)
+
+    def test_unknown_series_is_an_error(self):
+        code = auto_update.run(['--series', 'karlas-malfoid-shorts'], client=object(), isatty=False)
+        self.assertEqual(code, 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

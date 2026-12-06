@@ -51,7 +51,7 @@ Veydrick also keeps a [master chapter list](https://x.com/Veydrick/status/212055
 * `assets/og-image.png` is the home page link preview. Rebuild it with `python3 tools/build_og_image.py` after changing the title lockup. Series pages do not use this file.
 * `og/<series-id>.png` is that series' link preview, 1200×630. `love-at-second-sight/index.html` and the other series pages point at it with an absolute lowercase URL. Silver and Mud and Flirt entry pages (`part-N/`, `year-N/chapter-M/`) use their series image. The home page keeps `assets/og-image.png`. The picture shows the series title, the author handle, and "Malfoid story reader". It does not draw story text. An article series uses Chapter 1's `cover_url` when that chapter has one, otherwise the first chapter cover, darkened. If that download fails, the card is a generated gradient. Silver and Mud uses a generated card at `og/silver-and-mud.png`: silver and dark earth, a parchment letter, and a plain seal, with the series title. It does not use a story photo. Flirt, and any series without a cover, uses a generated design. A new series gets a card the next time its image is missing.
 * `scripts/og.py` draws those cards with Pillow. `python3 scripts/update.py --build` runs it for a missing image. `python3 scripts/update.py --og` (or `python3 scripts/og.py --force`) redraws every series image and then rebuilds the pages. Pillow is required only for that draw (`python3 -m pip install Pillow`).
-* `scripts/update.py` ingests new posts, edits the order, and rebuilds every generated page (`--help`).
+* `scripts/update.py` ingests new posts, edits the order, and rebuilds every generated page (`--help`). `scripts/auto_update.py` fetches new posts and then runs that ingest. See [Automatic update](#automatic-update).
 
 ## Updating (twice weekly)
 
@@ -89,5 +89,88 @@ New entries in every series are never marked `needs_review`. Ingest does not set
      A skipped post that belongs on the list: `--include <ID> --after <PREV_ID> --title … --summary …`.
    * To move one inside its series: `python3 scripts/update.py --move <ID> --after <PREV_ID> [--arc book2]`. For an Aurondarklord entry, the arc is one of the chronology ids on that series, including a story arc the script added. `--after START --arc <arc id>` puts it first in that arc. New entries are never marked `needs_review`. `--attach` sets the flag on the entry it extends. `--reviewed` clears that flag.
 5. `git add -A && git commit -m "Update stories" && git push`. That commit includes `index.html`, every series page, and every extracted entry page, which `update.py` rewrites together. GitHub Pages serves `master` (root) and usually goes live within a minute.
+
+## Automatic update
+
+`python3 scripts/auto_update.py` does the fetch, the `update.py` ingest, the rebuild, the fast-forward push, and the reply on X. It is meant to run on the owner's machine, from cron or by hand. It does not run inside Grok Bot. The default is a dry run: it prints what would be added and the exact reply lines, and it does not write the site, commit, or post.
+
+Karla's Malfoid Shorts is not a series. The script never requests `@KarlaBoban97` or author id `2009643135618756609`.
+
+### X app and credentials
+
+Create an app at [developer.x.com](https://developer.x.com) on a project you control. App permissions need Read and write. The account that posts the replies has to authorize the app (that is the owner's account).
+
+Reads (the author timelines, and the check for an existing reply) accept any one of:
+
+* an app-only bearer token, `X_BEARER_TOKEN`
+* an OAuth 2.0 user access token, `X_USER_ACCESS_TOKEN`, with scopes `tweet.read`, `users.read`, and, if you also post with this token, `tweet.write` (add `offline.access` if you refresh it yourself; this script does not refresh tokens)
+* OAuth 1.0a user context: `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`
+
+Posting a reply needs user context. `X_BEARER_TOKEN` cannot post. Use the OAuth 1.0a access token and secret (they do not expire; this is the practical choice for cron) or `X_USER_ACCESS_TOKEN` with `tweet.write`. When both are set, reads use the bearer token and replies use OAuth 1.0a.
+
+Put the values in the environment, or in a gitignored `.env` in the repo root (`KEY=value`, one per line). `.env.example` lists the names and nothing else. Do not commit `.env` or a saved API response.
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+`requests` and `requests-oauthlib` are the only packages that script needs. Comic panels still use Pillow inside `update.py --fetch-media`, the same as a manual update.
+
+The script calls `GET /2/users/:id/tweets` with `since_id` set to that series' `newest_post_id`, `exclude=retweets`, and `max_results=25`. It follows `meta.next_token` as `pagination_token`. That is the user-timeline form of the search in the Updating section (`from:<username> -is:retweet`). `tweet.fields` is the REST name for the `post.fields` listed there: articles request `article` and `article.cover_media`, Silver and Mud and Flirt request `note_tweet` and media variants, and the comics request panel media. Article `plain_text` and `preview_text` are dropped before anything is written.
+
+### Commands
+
+```bash
+python3 scripts/auto_update.py
+python3 scripts/auto_update.py --series silver-and-mud --series flirt
+python3 scripts/auto_update.py --apply
+python3 scripts/auto_update.py --apply --wait
+python3 scripts/auto_update.py --apply --post
+python3 scripts/auto_update.py --apply --post --yes
+python3 scripts/auto_update.py --include 1234567890123456789 --series harrydraconias-malfoid-comics --apply
+python3 scripts/auto_update.py --post --yes
+```
+
+* No flags: dry run. Additions, skips, uncertain comic posts, and the reply lines are printed. `<sha8>` stands for the last 8 characters of the commit `--apply` will push.
+* `--apply` ingests through `scripts/update.py`, runs `--fetch-media` when an extracted series or the comics gained posts, runs `--build`, commits, and pushes `origin/master`. The push is a fast-forward. If local master cannot fast-forward, or the push is rejected, the script stops and does not force-push. A failed ingest restores the worktree to HEAD.
+* `--wait` polls the live page until each new post id is in the HTML, or `--wait-timeout` seconds (default 180) runs out.
+* `--post` sends the replies. Without `--yes`, each reply asks `y/N` on a terminal. A non-interactive `--post` without `--yes` exits 2 and posts nothing. `--post` without a fresh `--apply` sends only replies left in `.cache/pending-replies.json` from an earlier apply (that file is gitignored). The script skips a reply when the owner's account has already replied to that post with that series URL.
+* `--series SLUG` limits the run. Repeat it for more than one series. The slug is the series id (`silver-and-mud`, `harrydraconias-malfoid-comics`, and the rest).
+* `--include POST_ID` adds one comic post the classifier withheld. It does not turn a reply or a repost into a chapter.
+
+### What gets added
+
+The script uses the classifiers in `scripts/update.py`. A post is added only when those rules say it is a chapter, part, or comic page.
+
+* Love at Second Sight: an X Article titled `Love at Second Sight Chapter N`.
+* Aurondarklord's Malfoid Fics: an X Article whose title is not an exact `non_fic_article_titles` entry, placed in its story arc.
+* Sanctuarium: a story X Article. The index article stays excluded. `Sanctuarium, Chapter N`, the `Santuarium` typo, and `Malfoid, Book One (Sanctuarium): Chapter Fifteen: …` join that arc.
+* BoringBattlecry's Malfoid Stories: a story X Article, placed by the story prefix.
+* Silver and Mud: `Letters to my cousin - Part N`, or `The Muggle at the Wedding - Part N`, from the full `note_tweet`.
+* Flirt: a `#Malfoid` Year/Chapter heading. Patreon announcements, Delinquent Harry, and other shorts stay out.
+* HarryDraconia's Malfoid Comics: a `Year N` or `Year N, part M` caption with panels, including a Pensieve reply, or an original post with two or more panels. Replies that are not a year label, reposts, quotes, and posts with no panels are skipped. Follower-count art and a one-panel art credit are skipped instead of being filed as the next chapter. A one-panel post with any other caption is uncertain: the dry run lists it and does not add it. `--apply` records it in `skipped` as `uncertain classification` so the next run still names it. Pass `--include` with that post id to add it. The script does not guess.
+
+New entries are not marked `needs_review`. Descriptions stay story-only. Hidden original-post embeds and reading progress come from the generator. Article bodies are not stored.
+
+### Reply lines
+
+One reply per newly added entry, to that entry's X post. The series URL is the series index, with `?v=` set to the last 8 characters of the master SHA that was pushed (not the first 8).
+
+* `Story index: <series URL>?v=<sha8>` for Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories.
+* `All parts: <series URL>?v=<sha8>` for Silver and Mud, Flirt, and HarryDraconia's Malfoid Comics.
+
+A later edit of a post that was already listed does not get another reply. If a reply with that series URL is already on the post, it is not posted again.
+
+### Cron
+
+Twice a week, after the credentials are in the environment or in `.env`:
+
+```cron
+0 9 * * 2,5 cd /path/to/malfoid-reader && python3 scripts/auto_update.py --apply --post --yes >>/var/log/malfoid-reader.log 2>&1
+```
+
+A non-zero exit means the fetch, the rebuild, the push, or a reply failed. Uncertain comic posts are warnings, not a failed run; they stay listed until you `--include` them.
+
+`python3 scripts/test_auto_update.py` checks the qualification rules against `chapters.json`, the reply lines, and a dry run with a mocked API. It does not call X.
 
 Takedown: if an author wants this changed or removed, contact [@RGuillimanXIII](https://x.com/RGuillimanXIII).
