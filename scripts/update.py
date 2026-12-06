@@ -113,8 +113,16 @@ Usage:
       #Malfoid posts, and scheduling or apology posts are skipped. A bare
       #Malfoid hashtag is not a chapter. The full note_tweet is stored in
       flirt/letters.json. The page drops the heading at body_offset and strips
-      hashtags and author notes. The entry page includes a hidden embed of
+      hashtags and author notes.       The entry page includes a hidden embed of
       the source post. The contents page does not.
+      @HarryDraconia posts with panels are comic pages. A caption that is
+      only "Year N" or "Year N, part M" joins that year as its next part,
+      including a reply in the Pensieve thread. Those parts are listed before
+      that year's chapters. Any other original post with panels is the next
+      chapter of the latest year. The sidecar stores the short caption and
+      the panels, never the post body. Other replies, reposts, quotes, posts
+      with no panels, and posts older than the first listed page are skipped.
+      A new page is not marked needs_review and is not put in a holding arc.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -826,12 +834,14 @@ def comic_record(series, p, media_map, year=None, part=None, chapter=None):
 def ingest_comics(series, rows):
     """HarryDraconia: comic pages only. Captions and panels, never a post body.
 
-    A "Year N" or "Year N, part M" caption joins that year. Any other original
-    post with panels is the next chapter of the latest year. Replies, reposts,
-    quotes, and posts with no panels are skipped. A post older than the first
-    listed page is not a page: the earlier scattershot posts were gathered into
-    the Pensieve and are not separate entries. Nothing is marked needs_review
-    and nothing is placed in a not-yet-placed arc.
+    A "Year N" or "Year N, part M" caption joins that year as its next part,
+    including a reply in the Pensieve thread. Those parts are listed before
+    that year's chapters. Any other original post with panels is the next
+    chapter of the latest year. Other replies, reposts, quotes, and posts
+    with no panels are skipped. A post older than the first listed page is
+    not a page: the earlier scattershot posts were gathered into the Pensieve
+    and are not separate entries. Nothing is marked needs_review and nothing
+    is placed in a not-yet-placed arc.
     """
     seen = known_post_ids(series)
     side = load_sidecar(series)
@@ -881,7 +891,11 @@ def ingest_comics(series, rows):
             remember_skipped(series, seen, latest, 'repost')
             skipped.append((latest, 'repost'))
             continue
-        if 'replied_to' in refs:
+        caption = comic_caption(full_text(p))
+        year, part = comic_year_part(caption)
+        # A Pensieve reply whose whole caption is "Year N" or "Year N, part M"
+        # is that year's next part. Any other reply is not a page.
+        if 'replied_to' in refs and year is None:
             remember_skipped(series, seen, latest, 'reply')
             skipped.append((latest, 'reply'))
             continue
@@ -889,8 +903,6 @@ def ingest_comics(series, rows):
             remember_skipped(series, seen, latest, 'quote post')
             skipped.append((latest, 'quote post'))
             continue
-        caption = comic_caption(full_text(p))
-        year, part = comic_year_part(caption)
         items = comic_media_from_post(series, p, media, latest)
         if not items:
             remember_skipped(series, seen, latest, 'not a comic page')
@@ -4492,7 +4504,10 @@ def check_reading_progress(d):
         sys.exit('self-test: a nested chapter page has the wrong script path')
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
-    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c11':
+    comic_ids = [c['id'] for c in comic['chapters']]
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c11'
+            or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
+            or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
         sys.exit('self-test: a comic page is not a chapter page')
@@ -6173,7 +6188,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2129637221896462390':
+    if comic.get('newest_post_id') != '2129668779106025621':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -6181,7 +6196,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 28:
+    if len(comic['chapters']) != 30:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -6189,12 +6204,16 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 315:
+    if len(comic_images) != 353:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    if comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs or comic_slugs[-1] != 'year-7/chapter-11':
+    if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
+            or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
+            or comic_slugs[-1] != 'year-7/chapter-11'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
+    if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
+        sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
     home_html = open(INDEX, encoding='utf-8').read()
     if 'id="comics"' not in home_html or '>Comics</h2>' not in home_html:
         sys.exit('self-test: home page has no Comics section')
@@ -6214,7 +6233,8 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if 'href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-11/"' not in comic_toc:
+    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-11/"' not in comic_toc
+            or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
         path = os.path.join(ROOT, 'harrydraconias-malfoid-comics', slug, 'index.html')
@@ -6246,11 +6266,25 @@ def self_test(d):
         sys.exit('self-test: Year 7 chapter 8 page is wrong')
     latest = comic_page('year-7/chapter-11')
     if latest.count('<img ') != 7 or '2129621820542251195' not in latest:
-        sys.exit('self-test: the newest Year 7 page is wrong')
+        sys.exit('self-test: the newest Year 7 chapter page is wrong')
     if 'In his presence' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
+    part1 = comic_page('year-7/part-1')
+    if part1.count('<img ') != 20 or '2129667276593045831' not in part1:
+        sys.exit('self-test: Year 7 part 1 page is wrong')
+    if 'needs_review' in part1 or 'not yet placed' in part1.lower():
+        sys.exit('self-test: Year 7 part 1 is marked for review or held aside')
+    if 'href="../../year-6/part-9/"' not in part1 or 'href="../../year-7/part-2/"' not in part1:
+        sys.exit('self-test: Year 7 part 1 is not between Year 6 part 9 and Year 7 part 2')
+    part2 = comic_page('year-7/part-2')
+    if part2.count('<img ') != 18 or '2129668779106025621' not in part2:
+        sys.exit('self-test: Year 7 part 2 page is wrong')
+    if 'needs_review' in part2 or 'not yet placed' in part2.lower():
+        sys.exit('self-test: Year 7 part 2 is marked for review or held aside')
+    if 'href="../../year-7/part-1/"' not in part2 or 'href="../../year-7/chapter-1/"' not in part2:
+        sys.exit('self-test: Year 7 part 2 does not continue into Year 7 chapter 1')
     trial = {
         'id': 'comic-review-trial',
         'kind': 'comic',
@@ -6283,6 +6317,8 @@ def self_test(d):
             ingest_comics(trial, [
                 (comic_post('50', 'an older scattershot page'), {}),
                 (comic_post('400', 'thanks', [{'type': 'replied_to', 'id': '9'}]), media_map),
+                (comic_post('410', 'Year 7, part 1:', [{'type': 'replied_to', 'id': '100'}]), media_map),
+                (comic_post('420', 'thanks for reading', [{'type': 'replied_to', 'id': '100'}]), media_map),
                 (comic_post('350', 'Professor Sprout assigned the essay.\n#Malfoid'), media_map),
                 (comic_post('300', 'Year 8, part 1:\n#Malfoid'), media_map),
                 ({'id': '360', 'created_at': '2026-12-06T01:00:00.000Z', 'text': 'see the pin',
@@ -6298,6 +6334,13 @@ def self_test(d):
         sys.exit('self-test: an older scattershot post became a comic page')
     if any(ch['post_ids'] == ['400'] for ch in trial['chapters']):
         sys.exit('self-test: a reply became a comic page')
+    if any(ch['post_ids'] == ['420'] for ch in trial['chapters']):
+        sys.exit('self-test: a non-year reply became a comic page')
+    year_reply = [ch for ch in trial['chapters'] if ch.get('post_ids') == ['410']]
+    if (len(year_reply) != 1 or year_reply[0].get('arc') != 'year-7' or year_reply[0].get('part') != '1'
+            or year_reply[0].get('chapter') is not None or year_reply[0].get('needs_review')
+            or year_reply[0].get('text') or trial['chapters'][0] is not year_reply[0]):
+        sys.exit('self-test: a Year N, part M reply was not placed before that year\'s chapters')
     if any(ch['post_ids'] == ['360'] for ch in trial['chapters']):
         sys.exit('self-test: a post with no panels became a comic page')
     year8 = [ch for ch in trial['chapters'] if ch.get('arc') == 'year-8']
