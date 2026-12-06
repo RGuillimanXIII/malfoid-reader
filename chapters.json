@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-05",
+ "updated": "2026-12-06",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -258,6 +258,21 @@
      "article_id": "2128323285490270208",
      "article_url": "https://x.com/i/article/2128323285490270208",
      "cover_url": "https://pbs.twimg.com/media/HYlS2ZKXQAEYWco.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 16,
+     "post_ids": [
+      "2129622843612647880"
+     ],
+     "date": "2026-12-06",
+     "title": "Chapter 16",
+     "summary": "And we have Chapter 16. We have the big reveals this chapter!",
+     "text": "And we have Chapter 16. We have the big reveals this chapter!",
+     "article_title": "Love at Second Sight Chapter 16",
+     "article_id": "2129622622837104640",
+     "article_url": "https://x.com/i/article/2129622622837104640",
+     "cover_url": "https://pbs.twimg.com/media/HY3wiXTWkAAuvxb.jpg"
     }
    ],
    "excluded": {},
@@ -285,7 +300,15 @@
     "2127588763098640452": "reply",
     "2127760370765062204": "reply",
     "2127788397813252170": "not a Love at Second Sight chapter article",
-    "2128323538717212893": "not a Love at Second Sight chapter article"
+    "2128323538717212893": "not a Love at Second Sight chapter article",
+    "2128337520777736398": "reply",
+    "2128350675927240984": "reply",
+    "2128355692990107808": "reply",
+    "2128355893548929296": "reply",
+    "2128897461238341962": "not a Love at Second Sight chapter article",
+    "2128899024681926714": "reply",
+    "2129622926164943289": "quote post (not a chapter post)",
+    "2129634689149542694": "reply"
    },
    "posts_cache": {
     "2127545629823918390": {
@@ -335,10 +358,64 @@
      "text": "",
      "article_title": null,
      "article_id": null
+    },
+    "2128337520777736398": {
+     "created_at": "2026-12-03T03:56:22.000Z",
+     "text": "@Dracaenanon Take what you like! I post these for fun, so anyone can take whatever XD",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128350675927240984": {
+     "created_at": "2026-12-03T04:48:38.000Z",
+     "text": "@hobolobotomy42 It's coming soon. He needs a thunderstorm first",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128355692990107808": {
+     "created_at": "2026-12-03T05:08:34.000Z",
+     "text": "@hobolobotomy42 He's still doing it, just didn't write it in every time.",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128355893548929296": {
+     "created_at": "2026-12-03T05:09:22.000Z",
+     "text": "@barneymemejpg Harry's the equivalent of when the family gets a Cat the dad hates, but then you later find them chilling together",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128897461238341962": {
+     "created_at": "2026-12-04T17:01:22.000Z",
+     "text": "Next Chapter is coming along. Should have out by Sunday",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128899024681926714": {
+     "created_at": "2026-12-04T17:07:35.000Z",
+     "text": "@Koookiiing Ron is about to have a field day. Harry spent Christmas with the Malfoy's? Oh that is the gift that keeps on giving.",
+     "article_title": null,
+     "article_id": null
+    },
+    "2129622843612647880": {
+     "created_at": "2026-12-06T17:03:47.000Z",
+     "text": "And we have Chapter 16. We have the big reveals this chapter!",
+     "article_title": "Love at Second Sight Chapter 16",
+     "article_id": "2129622622837104640"
+    },
+    "2129622926164943289": {
+     "created_at": "2026-12-06T17:04:06.000Z",
+     "text": "",
+     "article_title": null,
+     "article_id": null
+    },
+    "2129634689149542694": {
+     "created_at": "2026-12-06T17:50:51.000Z",
+     "text": "@Koookiiing When there is angst, I will be there! To introduce some ridiculous cheery bullshit!",
+     "article_title": null,
+     "article_id": null
     }
    },
-   "newest_post_id": "2128323538717212893",
-   "updated": "2026-12-03"
+   "newest_post_id": "2129634689149542694",
+   "updated": "2026-12-06"
   },
   {
    "id": "silver-and-mud",
@@ -635,6 +712,17 @@
      "title": "Part 1",
      "subsection": "muggle-at-the-wedding",
      "summary": "Posted 2026-12-05. Includes a video."
+    },
+    {
+     "arc": "parts",
+     "part": "2",
+     "post_ids": [
+      "2129628952759329196"
+     ],
+     "date": "2026-12-06",
+     "title": "Part 2",
+     "subsection": "muggle-at-the-wedding",
+     "summary": "Posted 2026-12-06."
     }
    ],
    "excluded": {},
@@ -748,7 +836,32 @@
     "2129226003360723358": "reply",
     "2129235813548396897": "reply",
     "2129235954141381025": "reply",
-    "2129236257188519950": "reply"
+    "2129236257188519950": "reply",
+    "2129262568007242147": "reply",
+    "2129275687273914648": "reply",
+    "2129276353224536425": "reply",
+    "2129277399653347676": "reply",
+    "2129278890002571585": "reply",
+    "2129295745484497082": "reply",
+    "2129297825762594973": "quote post (not a series part)",
+    "2129298809624936687": "reply",
+    "2129301559322546682": "reply",
+    "2129301994485710855": "reply",
+    "2129347709182083183": "reply",
+    "2129348750355423498": "quote post (not a series part)",
+    "2129349316774891595": "reply",
+    "2129351461259874613": "reply",
+    "2129359272517779860": "reply",
+    "2129405349727776848": "not a series part",
+    "2129407440831816148": "reply",
+    "2129507597640515636": "reply",
+    "2129551771249029416": "reply",
+    "2129587206444519853": "reply",
+    "2129587346635178343": "reply",
+    "2129614118185500998": "reply",
+    "2129629132841533734": "reply",
+    "2129629271069224976": "reply",
+    "2129641289389879338": "reply"
    },
    "posts_cache": {
     "2127777159951372722": {
@@ -1100,10 +1213,90 @@
      "created_at": "2026-12-05T17:09:09.000Z",
      "part": "1",
      "caption": "The Muggle at the Wedding - Part 1"
+    },
+    "2129262568007242147": {
+     "created_at": "2026-12-05T17:12:10.000Z"
+    },
+    "2129275687273914648": {
+     "created_at": "2026-12-05T18:04:18.000Z"
+    },
+    "2129276353224536425": {
+     "created_at": "2026-12-05T18:06:57.000Z"
+    },
+    "2129277399653347676": {
+     "created_at": "2026-12-05T18:11:06.000Z"
+    },
+    "2129278890002571585": {
+     "created_at": "2026-12-05T18:17:02.000Z"
+    },
+    "2129295745484497082": {
+     "created_at": "2026-12-05T19:24:00.000Z"
+    },
+    "2129297825762594973": {
+     "created_at": "2026-12-05T19:32:16.000Z"
+    },
+    "2129298809624936687": {
+     "created_at": "2026-12-05T19:36:11.000Z"
+    },
+    "2129301559322546682": {
+     "created_at": "2026-12-05T19:47:06.000Z"
+    },
+    "2129301994485710855": {
+     "created_at": "2026-12-05T19:48:50.000Z"
+    },
+    "2129347709182083183": {
+     "created_at": "2026-12-05T22:50:29.000Z"
+    },
+    "2129348750355423498": {
+     "created_at": "2026-12-05T22:54:38.000Z"
+    },
+    "2129349316774891595": {
+     "created_at": "2026-12-05T22:56:53.000Z"
+    },
+    "2129351461259874613": {
+     "created_at": "2026-12-05T23:05:24.000Z"
+    },
+    "2129359272517779860": {
+     "created_at": "2026-12-05T23:36:26.000Z"
+    },
+    "2129405349727776848": {
+     "created_at": "2026-12-06T02:39:32.000Z"
+    },
+    "2129407440831816148": {
+     "created_at": "2026-12-06T02:47:51.000Z"
+    },
+    "2129507597640515636": {
+     "created_at": "2026-12-06T09:25:50.000Z"
+    },
+    "2129551771249029416": {
+     "created_at": "2026-12-06T12:21:22.000Z"
+    },
+    "2129587206444519853": {
+     "created_at": "2026-12-06T14:42:10.000Z"
+    },
+    "2129587346635178343": {
+     "created_at": "2026-12-06T14:42:43.000Z"
+    },
+    "2129614118185500998": {
+     "created_at": "2026-12-06T16:29:06.000Z"
+    },
+    "2129628952759329196": {
+     "created_at": "2026-12-06T17:28:03.000Z",
+     "part": "2",
+     "caption": "The Muggle at the Wedding - Part 2"
+    },
+    "2129629132841533734": {
+     "created_at": "2026-12-06T17:28:46.000Z"
+    },
+    "2129629271069224976": {
+     "created_at": "2026-12-06T17:29:19.000Z"
+    },
+    "2129641289389879338": {
+     "created_at": "2026-12-06T18:17:04.000Z"
     }
    },
-   "newest_post_id": "2129261809450328520",
-   "updated": "2026-12-05"
+   "newest_post_id": "2129641289389879338",
+   "updated": "2026-12-06"
   },
   {
    "id": "aurondarklords-malfoid-fics",
@@ -1118,9 +1311,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
-   "updated": "2026-12-04",
+   "updated": "2026-12-06",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2128902111668937054",
+   "newest_post_id": "2129564236716101675",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1576,6 +1769,19 @@
      "article_url": "https://x.com/i/article/2128685936678776832",
      "cover_url": "https://pbs.twimg.com/media/HYqyu7pWYAAKrEj.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129562602405593579"
+     ],
+     "date": "2026-12-06",
+     "title": "The Battle of Hogwarts: Voldemort, Bound",
+     "article_title": "The Battle of Hogwarts: Voldemort, Bound",
+     "article_id": "2129046992873541632",
+     "article_url": "https://x.com/i/article/2129046992873541632",
+     "cover_url": "https://pbs.twimg.com/media/HY0jMOAXYAEs_zz.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -1813,7 +2019,130 @@
     "2128759225077682612": "quote-only chronology label",
     "2128797265988907349": "quote-only chronology label",
     "2128898993996361868": "quote-only chronology label",
-    "2128902111668937054": "quote-only chronology label"
+    "2128902111668937054": "quote-only chronology label",
+    "2128902900885631090": "reply",
+    "2128903403254255985": "reply",
+    "2128903741126439231": "reply",
+    "2128903820046418144": "reply",
+    "2128905046356066655": "not an X Article",
+    "2128916561373089903": "reply",
+    "2128916943964963061": "reply",
+    "2128917986736050220": "not an X Article",
+    "2128919378158608673": "reply",
+    "2128927478487929159": "quote-only chronology label",
+    "2128939333495533639": "quote-only chronology label",
+    "2128940055943368740": "reply",
+    "2128940438036070804": "quote-only chronology label",
+    "2128941029332332626": "quote-only chronology label",
+    "2128941556531085337": "quote-only chronology label",
+    "2128941750269972812": "reply",
+    "2128942887442235844": "quote-only chronology label",
+    "2128944499187474711": "not an X Article",
+    "2128944668465344915": "quote-only chronology label",
+    "2128951897197539633": "reply",
+    "2128952125460029706": "reply",
+    "2128954798074634488": "quote-only chronology label",
+    "2128955056321962362": "reply",
+    "2128955816426295500": "not an X Article",
+    "2128956134958723565": "quote-only chronology label",
+    "2128968347119178069": "reply",
+    "2128973406838378799": "quote-only chronology label",
+    "2128974723077808404": "not an X Article",
+    "2128980017673834843": "not an X Article",
+    "2128981359960145970": "quote-only chronology label",
+    "2128981832960299015": "reply",
+    "2128984583148625934": "quote-only chronology label",
+    "2128984889085084072": "quote-only chronology label",
+    "2128986648910168158": "not an X Article",
+    "2128989666066190427": "reply",
+    "2129000582186766618": "reply",
+    "2129032873793470782": "reply",
+    "2129033060024811704": "reply",
+    "2129038899632566729": "reply",
+    "2129041683945861319": "quote-only chronology label",
+    "2129050178745225642": "reply",
+    "2129054350597132399": "not a long-form story",
+    "2129055032217923681": "reply",
+    "2129059412400894332": "reply",
+    "2129064452310143369": "reply",
+    "2129064913087713347": "reply",
+    "2129067156318863868": "reply",
+    "2129086940331028619": "reply",
+    "2129090581640929523": "not an X Article",
+    "2129090808850866396": "reply",
+    "2129099702545088704": "reply",
+    "2129103325958447310": "quote-only chronology label",
+    "2129132319000944667": "reply",
+    "2129162820864328108": "quote-only chronology label",
+    "2129163417026015705": "quote-only chronology label",
+    "2129165081309012369": "not an X Article",
+    "2129166286848467153": "not an X Article",
+    "2129166850772889913": "quote-only chronology label",
+    "2129276597580747024": "not an X Article",
+    "2129278584657502282": "reply",
+    "2129279296124395891": "reply",
+    "2129279764670373889": "not an X Article",
+    "2129280084099960898": "reply",
+    "2129281201982652878": "not an X Article",
+    "2129281245792137647": "reply",
+    "2129282712284622886": "reply",
+    "2129283900874842622": "reply",
+    "2129288062194618576": "not an X Article",
+    "2129288854603796542": "reply",
+    "2129297930452623409": "reply",
+    "2129300324103946477": "not an X Article",
+    "2129301484357779659": "not a long-form story",
+    "2129333665926647967": "reply",
+    "2129338906285932775": "not an X Article",
+    "2129339202412425505": "quote-only chronology label",
+    "2129339457778389214": "quote-only chronology label",
+    "2129340026618335708": "reply",
+    "2129340334547042767": "reply",
+    "2129357802854646170": "quote-only chronology label",
+    "2129358061609619645": "reply",
+    "2129358486584623330": "reply",
+    "2129363220271919515": "not a long-form story",
+    "2129367851769401605": "reply",
+    "2129368702068142292": "not an X Article",
+    "2129374746278257068": "reply",
+    "2129381615067332609": "reply",
+    "2129392469469221229": "reply",
+    "2129416362879524915": "reply",
+    "2129425814643265585": "not a long-form story",
+    "2129425980511195406": "reply",
+    "2129426852074680458": "quote-only chronology label",
+    "2129427211635536262": "reply",
+    "2129433105756725703": "reply",
+    "2129435226011279800": "reply",
+    "2129438006323138897": "reply",
+    "2129474255200899537": "quote-only chronology label",
+    "2129474320036405268": "reply",
+    "2129474817837437383": "quote-only chronology label",
+    "2129482095508509070": "quote-only chronology label",
+    "2129482890542973044": "reply",
+    "2129484681833844738": "quote-only chronology label",
+    "2129486084174418010": "quote-only chronology label",
+    "2129510692202164641": "quote-only chronology label",
+    "2129511469414809613": "quote-only chronology label",
+    "2129514270211895775": "reply",
+    "2129517441915015295": "not an X Article",
+    "2129518890443223459": "quote-only chronology label",
+    "2129519112540049891": "reply",
+    "2129520686662144024": "quote-only chronology label",
+    "2129522216576418256": "quote-only chronology label",
+    "2129523407759057245": "quote-only chronology label",
+    "2129523605063246283": "quote-only chronology label",
+    "2129526907003961504": "quote-only chronology label",
+    "2129529088121458735": "reply",
+    "2129536127816323323": "reply",
+    "2129537032087302374": "reply",
+    "2129540820911202553": "reply",
+    "2129545015328219395": "reply",
+    "2129550078142783960": "reply",
+    "2129551499395059848": "reply",
+    "2129553372290437275": "quote-only chronology label",
+    "2129556074076295504": "not an X Article",
+    "2129564236716101675": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -2547,6 +2876,504 @@
     "2128902111668937054": {
      "created_at": "2026-12-04T17:19:51.000Z",
      "title": "The battle of Hogwarts: Part 18"
+    },
+    "2128902900885631090": {
+     "created_at": "2026-12-04T17:22:59.000Z",
+     "title": "@Libertybibbledy Well I haven't heard a \"Malfoid abandoned m"
+    },
+    "2128903403254255985": {
+     "created_at": "2026-12-04T17:24:59.000Z",
+     "title": "@Thunderfang7 Let's just say Malfoid and Amelia are friends."
+    },
+    "2128903741126439231": {
+     "created_at": "2026-12-04T17:26:19.000Z",
+     "title": "@biggrimgor Yeah but \"a white person with a slight skin cond"
+    },
+    "2128903820046418144": {
+     "created_at": "2026-12-04T17:26:38.000Z",
+     "title": "@AsherQuazar SHITCOCK!"
+    },
+    "2128905046356066655": {
+     "created_at": "2026-12-04T17:31:30.000Z",
+     "title": "Millicent is herself a half-blood, canonically."
+    },
+    "2128916561373089903": {
+     "created_at": "2026-12-04T18:17:16.000Z",
+     "title": "@JeanGen09181213 @DADEZCMURPHY85 @JonathanStark27"
+    },
+    "2128916943964963061": {
+     "created_at": "2026-12-04T18:18:47.000Z",
+     "title": "@ThePyromancer It's not, really.  He murdered her aunt.  She"
+    },
+    "2128917986736050220": {
+     "created_at": "2026-12-04T18:22:56.000Z",
+     "title": "Vincent Crabbe and Millicent Bulstrode.  This is actually ro"
+    },
+    "2128919378158608673": {
+     "created_at": "2026-12-04T18:28:27.000Z",
+     "title": "@JeanGen09181213 @DADEZCMURPHY85 @JonathanStark27 Yeah it's "
+    },
+    "2128927478487929159": {
+     "created_at": "2026-12-04T19:00:39.000Z",
+     "title": "These guys are legit crazy."
+    },
+    "2128939333495533639": {
+     "created_at": "2026-12-04T19:47:45.000Z",
+     "title": "Well that was an absolute disaster!"
+    },
+    "2128940055943368740": {
+     "created_at": "2026-12-04T19:50:37.000Z",
+     "title": "@Marakath @GLYTCHEnergy So cute!"
+    },
+    "2128940438036070804": {
+     "created_at": "2026-12-04T19:52:08.000Z",
+     "title": "The left wouldn’t fight so hard for control of fiction if it"
+    },
+    "2128941029332332626": {
+     "created_at": "2026-12-04T19:54:29.000Z",
+     "title": "How about this: we go back to a NORMAL definition of “rapist"
+    },
+    "2128941556531085337": {
+     "created_at": "2026-12-04T19:56:35.000Z",
+     "title": "POV: you are Jensen Huang."
+    },
+    "2128941750269972812": {
+     "created_at": "2026-12-04T19:57:21.000Z",
+     "title": "@Project_VLA Left.  Fantasy should look like fantasy."
+    },
+    "2128942887442235844": {
+     "created_at": "2026-12-04T20:01:52.000Z",
+     "title": "It’s absolutely insane that things have to be done like this"
+    },
+    "2128944499187474711": {
+     "created_at": "2026-12-04T20:08:17.000Z",
+     "title": "I genuinely have no problem at all with sex work.  I have a "
+    },
+    "2128944668465344915": {
+     "created_at": "2026-12-04T20:08:57.000Z",
+     "title": "She’d have a better face too."
+    },
+    "2128951897197539633": {
+     "created_at": "2026-12-04T20:37:40.000Z",
+     "title": "@Project_VLA Yeah."
+    },
+    "2128952125460029706": {
+     "created_at": "2026-12-04T20:38:35.000Z",
+     "title": "@Azuromesser858 Thank you!"
+    },
+    "2128954798074634488": {
+     "created_at": "2026-12-04T20:49:12.000Z",
+     "title": "It’s crazy that JK made this character who LOOKS AWESOME, an"
+    },
+    "2128955056321962362": {
+     "created_at": "2026-12-04T20:50:14.000Z",
+     "title": "@DT2ComicsChat If they did it the same way, no modern audien"
+    },
+    "2128955816426295500": {
+     "created_at": "2026-12-04T20:53:15.000Z",
+     "title": "Part of why suits go along with woke is because wokes promis"
+    },
+    "2128956134958723565": {
+     "created_at": "2026-12-04T20:54:31.000Z",
+     "title": "I’m not even Christian and this is probably the own of the y"
+    },
+    "2128968347119178069": {
+     "created_at": "2026-12-04T21:43:02.000Z",
+     "title": "It is.  I am simply saying that the same \"you are allowed to"
+    },
+    "2128973406838378799": {
+     "created_at": "2026-12-04T22:03:09.000Z",
+     "title": "Everybody wants Doom to win because we just want to see thes"
+    },
+    "2128974723077808404": {
+     "created_at": "2026-12-04T22:08:23.000Z",
+     "title": "In my ideal world, AI could train on anything and produce an"
+    },
+    "2128980017673834843": {
+     "created_at": "2026-12-04T22:29:25.000Z",
+     "title": "I am using Delphini in my Malfoid stuff, here is my explanat"
+    },
+    "2128981359960145970": {
+     "created_at": "2026-12-04T22:34:45.000Z",
+     "title": "At this point, I don't even understand what feminism's posit"
+    },
+    "2128981832960299015": {
+     "created_at": "2026-12-04T22:36:38.000Z",
+     "title": "@JeanGen09181213 Yes, but they already do all those things."
+    },
+    "2128984583148625934": {
+     "created_at": "2026-12-04T22:47:33.000Z",
+     "title": "That thing should be powered by the soul of a canoness who l"
+    },
+    "2128984889085084072": {
+     "created_at": "2026-12-04T22:48:46.000Z",
+     "title": "Is it her history of horrific war crimes?"
+    },
+    "2128986648910168158": {
+     "created_at": "2026-12-04T22:55:46.000Z",
+     "title": "That may be correct with some of them, but many are bragging"
+    },
+    "2128989666066190427": {
+     "created_at": "2026-12-04T23:07:45.000Z",
+     "title": "@NeroKnight9 Unfortunately we all know that it will not be h"
+    },
+    "2129000582186766618": {
+     "created_at": "2026-12-04T23:51:08.000Z",
+     "title": "@Avernusmite Badass!"
+    },
+    "2129032873793470782": {
+     "created_at": "2026-12-05T01:59:27.000Z",
+     "title": "@IronHeart817876 Well they're not in that thing."
+    },
+    "2129033060024811704": {
+     "created_at": "2026-12-05T02:00:11.000Z",
+     "title": "@RGuillimanXIII Lol, yes.  Or just put an extension charm on"
+    },
+    "2129038899632566729": {
+     "created_at": "2026-12-05T02:23:23.000Z",
+     "title": "@Marakath No, he calls you cute."
+    },
+    "2129041683945861319": {
+     "created_at": "2026-12-05T02:34:27.000Z",
+     "title": "Must be fun to be a heel cuz you can say what you really thi"
+    },
+    "2129050178745225642": {
+     "created_at": "2026-12-05T03:08:13.000Z",
+     "title": "@ichnurso135662 Yes."
+    },
+    "2129054350597132399": {
+     "created_at": "2026-12-05T03:24:47.000Z",
+     "title": "The number of transgenders working in creative industries sh"
+    },
+    "2129055032217923681": {
+     "created_at": "2026-12-05T03:27:30.000Z",
+     "title": "@RGuillimanXIII Obviously."
+    },
+    "2129059412400894332": {
+     "created_at": "2026-12-05T03:44:54.000Z",
+     "title": "@ketsuko243 No, there's a very distinct pathology that is co"
+    },
+    "2129064452310143369": {
+     "created_at": "2026-12-05T04:04:56.000Z",
+     "title": "@Realdonmiller Well yes.  But you can see the change when ma"
+    },
+    "2129064913087713347": {
+     "created_at": "2026-12-05T04:06:46.000Z",
+     "title": "@PLeigh_Presents @ketsuko243 Everything they make is the sam"
+    },
+    "2129067156318863868": {
+     "created_at": "2026-12-05T04:15:40.000Z",
+     "title": "@PLeigh_Presents @ketsuko243 And they specifically want to h"
+    },
+    "2129086940331028619": {
+     "created_at": "2026-12-05T05:34:17.000Z",
+     "title": "@ThePyromancer Because you want to show them mercy, right?"
+    },
+    "2129090581640929523": {
+     "created_at": "2026-12-05T05:48:45.000Z",
+     "title": "Malfoid will be late today or postponed to tomorrow due to m"
+    },
+    "2129090808850866396": {
+     "created_at": "2026-12-05T05:49:40.000Z",
+     "title": "@beft_ Ideally, but that is not realistically achievable."
+    },
+    "2129099702545088704": {
+     "created_at": "2026-12-05T06:25:00.000Z",
+     "title": "@R0ssb1e Dude had the coolest wand in the whole series."
+    },
+    "2129103325958447310": {
+     "created_at": "2026-12-05T06:39:24.000Z",
+     "title": "SCHMEDE ALERT!  ALL YEARNERS TO YOUR POSTS!"
+    },
+    "2129132319000944667": {
+     "created_at": "2026-12-05T08:34:36.000Z",
+     "title": "@ThePyromancer In seriousness, if it's raping a kid kid, I'm"
+    },
+    "2129162820864328108": {
+     "created_at": "2026-12-05T10:35:49.000Z",
+     "title": "\"Patronuses should be more useful\" is a very common viewpoin"
+    },
+    "2129163417026015705": {
+     "created_at": "2026-12-05T10:38:11.000Z",
+     "title": "I've never seen a party lose an election because they aliena"
+    },
+    "2129165081309012369": {
+     "created_at": "2026-12-05T10:44:48.000Z",
+     "title": "This would be admirable, actually, and I would applaud the \""
+    },
+    "2129166286848467153": {
+     "created_at": "2026-12-05T10:49:35.000Z",
+     "title": "I generally agree with this, other than being very concerned"
+    },
+    "2129166850772889913": {
+     "created_at": "2026-12-05T10:51:49.000Z",
+     "title": "@kylestephe77624 Snape's arc has already concluded by this p"
+    },
+    "2129276597580747024": {
+     "created_at": "2026-12-05T18:07:55.000Z",
+     "title": "She's not sorry, she's still currently a pornstar."
+    },
+    "2129278584657502282": {
+     "created_at": "2026-12-05T18:15:49.000Z",
+     "title": "@vladcepeshdrac So, you didn't read the tweet."
+    },
+    "2129279296124395891": {
+     "created_at": "2026-12-05T18:18:38.000Z",
+     "title": "@ZorikaZr Your entire account is raging about AI.  There is "
+    },
+    "2129279764670373889": {
+     "created_at": "2026-12-05T18:20:30.000Z",
+     "title": "I want to go a step further: if you use AI, in general, ther"
+    },
+    "2129280084099960898": {
+     "created_at": "2026-12-05T18:21:46.000Z",
+     "title": "@slothnslide5 Basically my attitude too."
+    },
+    "2129281201982652878": {
+     "created_at": "2026-12-05T18:26:13.000Z",
+     "title": "Copyright existing is essential to incentivizing the creativ"
+    },
+    "2129281245792137647": {
+     "created_at": "2026-12-05T18:26:23.000Z",
+     "title": "@booker9e1 Yep."
+    },
+    "2129282712284622886": {
+     "created_at": "2026-12-05T18:32:13.000Z",
+     "title": "@Pirat_Nation Yes but if you use it, it might ban you from y"
+    },
+    "2129283900874842622": {
+     "created_at": "2026-12-05T18:36:56.000Z",
+     "title": "@rtalbot I agree with your long-term ideal outcome, but I be"
+    },
+    "2129288062194618576": {
+     "created_at": "2026-12-05T18:53:28.000Z",
+     "title": "The problem is that usually evil routes suffer from one writ"
+    },
+    "2129288854603796542": {
+     "created_at": "2026-12-05T18:56:37.000Z",
+     "title": "@Cross_Malaki The tweet was made yesterday, when was I suppo"
+    },
+    "2129297930452623409": {
+     "created_at": "2026-12-05T19:32:41.000Z",
+     "title": "@Cross_Malaki What are you saying I didn't see until now?"
+    },
+    "2129300324103946477": {
+     "created_at": "2026-12-05T19:42:12.000Z",
+     "title": "This is a huge problem in schools as well.  In fact, we desp"
+    },
+    "2129301484357779659": {
+     "created_at": "2026-12-05T19:46:49.000Z",
+     "title": "I think the most disturbing thing I've read in a long time i"
+    },
+    "2129333665926647967": {
+     "created_at": "2026-12-05T21:54:41.000Z",
+     "title": "@Undyingbr This was one of the weirdest things I ever learne"
+    },
+    "2129338906285932775": {
+     "created_at": "2026-12-05T22:15:31.000Z",
+     "title": "I genuinely don't think people who can't do that stuff, if w"
+    },
+    "2129339202412425505": {
+     "created_at": "2026-12-05T22:16:41.000Z",
+     "title": "Maybe YOU didn't know you needed it but I think the rest of "
+    },
+    "2129339457778389214": {
+     "created_at": "2026-12-05T22:17:42.000Z",
+     "title": "Lol.  Now tell Warner to stop abusing copyright so we can en"
+    },
+    "2129340026618335708": {
+     "created_at": "2026-12-05T22:19:58.000Z",
+     "title": "@Undyingbr @x0rdfx How does a person who can't do that mastu"
+    },
+    "2129340334547042767": {
+     "created_at": "2026-12-05T22:21:11.000Z",
+     "title": "@SFrassy9 Okay, great.  I'm sure that'll work out very well "
+    },
+    "2129357802854646170": {
+     "created_at": "2026-12-05T23:30:36.000Z",
+     "title": "The thing is they DID make Bigger Batman, literally.  And it"
+    },
+    "2129358061609619645": {
+     "created_at": "2026-12-05T23:31:38.000Z",
+     "title": "@LionelV6969 The terrifying thing is that these people can V"
+    },
+    "2129358486584623330": {
+     "created_at": "2026-12-05T23:33:19.000Z",
+     "title": "@zMatthew @Undyingbr @x0rdfx Sex you have a partner who is.."
+    },
+    "2129363220271919515": {
+     "created_at": "2026-12-05T23:52:08.000Z",
+     "title": "Sigh...okay, I've had to make a Harry with no glasses or lig"
+    },
+    "2129367851769401605": {
+     "created_at": "2026-12-06T00:10:32.000Z",
+     "title": "@rickhfox Failures to generate Neville with the Sword of Gry"
+    },
+    "2129368702068142292": {
+     "created_at": "2026-12-06T00:13:54.000Z",
+     "title": "I MIGHT be able to.  I'm working on it.  The weirdest thing "
+    },
+    "2129374746278257068": {
+     "created_at": "2026-12-06T00:37:56.000Z",
+     "title": "@rickhfox @Sheepfarmer373 Because they're full of people who"
+    },
+    "2129381615067332609": {
+     "created_at": "2026-12-06T01:05:13.000Z",
+     "title": "@stiffles1179 I have no photoshop skills."
+    },
+    "2129392469469221229": {
+     "created_at": "2026-12-06T01:48:21.000Z",
+     "title": "@dporges @SonOfCassiopeia But most of us realized it."
+    },
+    "2129416362879524915": {
+     "created_at": "2026-12-06T03:23:18.000Z",
+     "title": "@MrGenguin I have been at it all night working on Battle of "
+    },
+    "2129425814643265585": {
+     "created_at": "2026-12-06T04:00:51.000Z",
+     "title": "I did it...I made what's probably the absolute hardest image"
+    },
+    "2129425980511195406": {
+     "created_at": "2026-12-06T04:01:31.000Z",
+     "title": "@VictoryRiderMO I have no idea how to do that, and I don't t"
+    },
+    "2129426852074680458": {
+     "created_at": "2026-12-06T04:04:59.000Z",
+     "title": "Grappling is the logical counter."
+    },
+    "2129427211635536262": {
+     "created_at": "2026-12-06T04:06:24.000Z",
+     "title": "@VictoryRiderMO I have 64/24.  But can it follow instruction"
+    },
+    "2129433105756725703": {
+     "created_at": "2026-12-06T04:29:50.000Z",
+     "title": "@romfordgeeza @Undyingbr Some people don't have an internal "
+    },
+    "2129435226011279800": {
+     "created_at": "2026-12-06T04:38:15.000Z",
+     "title": "@VictoryRiderMO I don't know minimax at all, I'm afraid.  I'"
+    },
+    "2129438006323138897": {
+     "created_at": "2026-12-06T04:49:18.000Z",
+     "title": "@VictoryRiderMO I'll look into this."
+    },
+    "2129474255200899537": {
+     "created_at": "2026-12-06T07:13:20.000Z",
+     "title": "There are actually VERY few direct examples.  For the most c"
+    },
+    "2129474320036405268": {
+     "created_at": "2026-12-06T07:13:36.000Z",
+     "title": "@Noahpinion @tomieinlove I mean technically that was a fairy"
+    },
+    "2129474817837437383": {
+     "created_at": "2026-12-06T07:15:34.000Z",
+     "title": "Malfoid moving like this in fights is one of the things that"
+    },
+    "2129482095508509070": {
+     "created_at": "2026-12-06T07:44:30.000Z",
+     "title": "How to defend against the dark arts: break the dark wizard i"
+    },
+    "2129482890542973044": {
+     "created_at": "2026-12-06T07:47:39.000Z",
+     "title": "@Keyofdestiny5 I think she's gonna need to cast a patronus!"
+    },
+    "2129484681833844738": {
+     "created_at": "2026-12-06T07:54:46.000Z",
+     "title": "Anthropic and OpenAI program their models to be able to do t"
+    },
+    "2129486084174418010": {
+     "created_at": "2026-12-06T08:00:21.000Z",
+     "title": "\"I was raised on stories about you!  Black Bella!  The stron"
+    },
+    "2129510692202164641": {
+     "created_at": "2026-12-06T09:38:08.000Z",
+     "title": "Look at the chicks in this.  I think Epic understands what t"
+    },
+    "2129511469414809613": {
+     "created_at": "2026-12-06T09:41:13.000Z",
+     "title": "Look at her.  She's gonna be McGonagall's lesbian partner.  "
+    },
+    "2129514270211895775": {
+     "created_at": "2026-12-06T09:52:21.000Z",
+     "title": "@Lunarskii_ Yeah.  That's why it's disturbing."
+    },
+    "2129517441915015295": {
+     "created_at": "2026-12-06T10:04:57.000Z",
+     "title": "Malfoid can’t just pop into Harry’s stories and be present f"
+    },
+    "2129518890443223459": {
+     "created_at": "2026-12-06T10:10:42.000Z",
+     "title": "Literally proof journalists aren’t human."
+    },
+    "2129519112540049891": {
+     "created_at": "2026-12-06T10:11:35.000Z",
+     "title": "@OSINTOgre And Doomsday was written for them."
+    },
+    "2129520686662144024": {
+     "created_at": "2026-12-06T10:17:50.000Z",
+     "title": "It’s supposed to be a big dumb galoot.  Not a demon."
+    },
+    "2129522216576418256": {
+     "created_at": "2026-12-06T10:23:55.000Z",
+     "title": "Like father, like first born son."
+    },
+    "2129523407759057245": {
+     "created_at": "2026-12-06T10:28:39.000Z",
+     "title": "Errrr…how are they supposed to pay the rent to keep the lesb"
+    },
+    "2129523605063246283": {
+     "created_at": "2026-12-06T10:29:26.000Z",
+     "title": "GPT is technically correct.  Israel is not secretly controll"
+    },
+    "2129526907003961504": {
+     "created_at": "2026-12-06T10:42:33.000Z",
+     "title": "Wait, did a dragon just save a princess from a knight?"
+    },
+    "2129529088121458735": {
+     "created_at": "2026-12-06T10:51:14.000Z",
+     "title": "@crunchfluff2112 @Zandranrix At the time Bellatrix dies, Mal"
+    },
+    "2129536127816323323": {
+     "created_at": "2026-12-06T11:19:12.000Z",
+     "title": "@Nietzchian Yes.  There are significant downstream consequen"
+    },
+    "2129537032087302374": {
+     "created_at": "2026-12-06T11:22:47.000Z",
+     "title": "@YoseiSovereign lol"
+    },
+    "2129540820911202553": {
+     "created_at": "2026-12-06T11:37:51.000Z",
+     "title": "@YoseiSovereign I am expecting the last jedi arc.  Big openi"
+    },
+    "2129545015328219395": {
+     "created_at": "2026-12-06T11:54:31.000Z",
+     "title": "@YoseiSovereign Cinderella at least was definitely trying to"
+    },
+    "2129550078142783960": {
+     "created_at": "2026-12-06T12:14:38.000Z",
+     "title": "@AceoftheForest @YoseiSovereign That's a fair point.  She is"
+    },
+    "2129551499395059848": {
+     "created_at": "2026-12-06T12:20:17.000Z",
+     "title": "@YoseiSovereign I mean, that too.  But it was an invitation "
+    },
+    "2129553372290437275": {
+     "created_at": "2026-12-06T12:27:43.000Z",
+     "title": "I know, right, if only someone had done something like this!"
+    },
+    "2129556074076295504": {
+     "created_at": "2026-12-06T12:38:27.000Z",
+     "title": "Thus, she serves as our POV character within Slytherin House"
+    },
+    "2129562602405593579": {
+     "created_at": "2026-12-06T13:04:24.000Z",
+     "article_title": "The Battle of Hogwarts: Voldemort, Bound",
+     "article_id": "2129046992873541632",
+     "cover_url": "https://pbs.twimg.com/media/HY0jMOAXYAEs_zz.jpg"
+    },
+    "2129564236716101675": {
+     "created_at": "2026-12-06T13:10:54.000Z",
+     "title": "The Battle of Hogwarts, part 19:"
     }
    }
   },
@@ -2567,7 +3394,7 @@
     "name": "CatholicComedy"
    },
    "source_query": "from:catholic_comedy -is:retweet",
-   "updated": "2026-12-05",
+   "updated": "2026-12-06",
    "non_fic_article_titles": [
     "The Malfoid Story Index: every story, in one place"
    ],
@@ -2833,6 +3660,20 @@
      "cover_url": "https://pbs.twimg.com/media/HYuWGgzWAAABb18.jpg",
      "chapter": 17,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129603843507761254"
+     ],
+     "date": "2026-12-06",
+     "title": "Sanctuarium, Chapter 18: Trouble in Paradise",
+     "article_title": "Sanctuarium, Chapter 18: Trouble in Paradise",
+     "article_id": "2129195931912355841",
+     "article_url": "https://x.com/i/article/2129195931912355841",
+     "cover_url": "https://pbs.twimg.com/media/HYxsZy9W8AEIm3T.jpg",
+     "chapter": 18,
+     "arc": "sanctuarium"
     }
    ],
    "excluded": {
@@ -3081,9 +3922,41 @@
     "2129199488015237585": "not an X Article",
     "2129214919073472602": "not an X Article",
     "2129224027667611819": "not an X Article",
-    "2129234240642359574": "not an X Article"
+    "2129234240642359574": "not an X Article",
+    "2129256404930449636": "not an X Article",
+    "2129257251026382911": "not an X Article",
+    "2129258033402585408": "not an X Article",
+    "2129275796334301479": "not an X Article",
+    "2129281943485514219": "not an X Article",
+    "2129290400468791429": "not an X Article",
+    "2129310186280268262": "not an X Article",
+    "2129310850083176747": "not an X Article",
+    "2129313289616171071": "not an X Article",
+    "2129317358825074863": "not an X Article",
+    "2129327459434922107": "not an X Article",
+    "2129333984438190332": "not an X Article",
+    "2129348653936721969": "not an X Article",
+    "2129562275195310286": "not an X Article",
+    "2129577174252323151": "not an X Article",
+    "2129591246930706730": "not an X Article",
+    "2129605255327273356": "not an X Article",
+    "2129609650941079701": "not an X Article",
+    "2129610800688173399": "not an X Article",
+    "2129616970899185909": "not an X Article",
+    "2129617528515142017": "not an X Article",
+    "2129617647968886848": "not an X Article",
+    "2129618551191347242": "not an X Article",
+    "2129618797757714647": "not an X Article",
+    "2129620249112645675": "not an X Article",
+    "2129622568256553194": "not an X Article",
+    "2129624408088072203": "not an X Article",
+    "2129625479627895114": "not an X Article",
+    "2129625587593482474": "not an X Article",
+    "2129625937377362298": "not an X Article",
+    "2129626169167200519": "not an X Article",
+    "2129645860753478105": "not an X Article"
    },
-   "newest_post_id": "2129246852453163433",
+   "newest_post_id": "2129645860753478105",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -3186,6 +4059,12 @@
      "article_title": "Sanctuarium, Chapter 17: Round Two",
      "article_id": "2128960499781865472",
      "cover_url": "https://pbs.twimg.com/media/HYuWGgzWAAABb18.jpg"
+    },
+    "2129603843507761254": {
+     "created_at": "2026-12-06T15:48:17.000Z",
+     "article_title": "Sanctuarium, Chapter 18: Trouble in Paradise",
+     "article_id": "2129195931912355841",
+     "cover_url": "https://pbs.twimg.com/media/HYxsZy9W8AEIm3T.jpg"
     }
    }
   },
@@ -3204,7 +4083,7 @@
     "name": "DodgerWing"
    },
    "source_query": "from:DodgerWing -is:retweet",
-   "updated": "2026-12-03",
+   "updated": "2026-12-06",
    "arcs": [
     {
      "id": "year-4",
@@ -3534,7 +4413,7 @@
      "summary": "Posted 2026-12-02."
     }
    ],
-   "newest_post_id": "2128181703760044522",
+   "newest_post_id": "2129623025805128020",
    "posts_cache": {
     "2108657501407433152": {
      "created_at": "2026-10-09T20:34:59.000Z",
@@ -3727,6 +4606,57 @@
      "year": 4,
      "chapter": 32,
      "caption": "Year 4, Chapter 32"
+    },
+    "2129465219047108846": {
+     "created_at": "2026-12-06T06:37:26.000Z"
+    },
+    "2129465319127445853": {
+     "created_at": "2026-12-06T06:37:50.000Z"
+    },
+    "2129473575371612343": {
+     "created_at": "2026-12-06T07:10:38.000Z"
+    },
+    "2129473700454154625": {
+     "created_at": "2026-12-06T07:11:08.000Z"
+    },
+    "2129579500380012646": {
+     "created_at": "2026-12-06T14:11:33.000Z"
+    },
+    "2129580427417661548": {
+     "created_at": "2026-12-06T14:15:14.000Z"
+    },
+    "2129585701578809773": {
+     "created_at": "2026-12-06T14:36:11.000Z"
+    },
+    "2129585806495121768": {
+     "created_at": "2026-12-06T14:36:36.000Z"
+    },
+    "2129586246020395376": {
+     "created_at": "2026-12-06T14:38:21.000Z"
+    },
+    "2129590176284594294": {
+     "created_at": "2026-12-06T14:53:58.000Z"
+    },
+    "2129590382262706273": {
+     "created_at": "2026-12-06T14:54:47.000Z"
+    },
+    "2129591730022621541": {
+     "created_at": "2026-12-06T15:00:08.000Z"
+    },
+    "2129611903563669690": {
+     "created_at": "2026-12-06T16:20:18.000Z"
+    },
+    "2129620334534156730": {
+     "created_at": "2026-12-06T16:53:48.000Z"
+    },
+    "2129620780552184002": {
+     "created_at": "2026-12-06T16:55:35.000Z"
+    },
+    "2129621944970682399": {
+     "created_at": "2026-12-06T17:00:12.000Z"
+    },
+    "2129623025805128020": {
+     "created_at": "2026-12-06T17:04:30.000Z"
     }
    },
    "skipped": {
@@ -3737,7 +4667,24 @@
     "2110825401417359660": "earlier edit of year 4 chapter 7",
     "2117311142544781363": "earlier edit of year 4 chapter 16",
     "2120592406492192864": "earlier edit of year 4 chapter 22",
-    "2126026497295053001": "earlier edit of year 4 chapter 30"
+    "2126026497295053001": "earlier edit of year 4 chapter 30",
+    "2129465219047108846": "reply",
+    "2129465319127445853": "reply",
+    "2129473575371612343": "reply",
+    "2129473700454154625": "reply",
+    "2129579500380012646": "reply",
+    "2129580427417661548": "reply",
+    "2129585701578809773": "reply",
+    "2129585806495121768": "reply",
+    "2129586246020395376": "scheduling or apology post, not a chapter",
+    "2129590176284594294": "reply",
+    "2129590382262706273": "reply",
+    "2129591730022621541": "reply",
+    "2129611903563669690": "reply",
+    "2129620334534156730": "not a Year/Chapter",
+    "2129620780552184002": "reply",
+    "2129621944970682399": "reply",
+    "2129623025805128020": "reply"
    }
   },
   {
@@ -3754,7 +4701,7 @@
     "name": "Boring Battlecry"
    },
    "source_query": "from:BoringBattlecry -is:retweet",
-   "updated": "2026-12-05",
+   "updated": "2026-12-06",
    "non_fic_article_titles": [],
    "arcs": [
     {
@@ -4077,7 +5024,7 @@
      "arc": "bloody-wednesday"
     }
    ],
-   "newest_post_id": "2129298285500187129",
+   "newest_post_id": "2129644504231620770",
    "posts_cache": {
     "2115502100440617297": {
      "created_at": "2026-10-28T17:52:59.000Z",
@@ -4294,7 +5241,69 @@
     "2129257264854847989": "not an X Article",
     "2129258086024261715": "not an X Article",
     "2129260678091317714": "not an X Article",
-    "2129298285500187129": "not an X Article"
+    "2129298285500187129": "not an X Article",
+    "2129301772057682277": "not an X Article",
+    "2129301918367277200": "not an X Article",
+    "2129303364873691359": "not an X Article",
+    "2129339040977551721": "not an X Article",
+    "2129342819043098673": "not an X Article",
+    "2129347785371861182": "not an X Article",
+    "2129348005446705227": "not an X Article",
+    "2129348546411352460": "not an X Article",
+    "2129349080807535077": "not an X Article",
+    "2129354934529249761": "not an X Article",
+    "2129363772603289807": "not an X Article",
+    "2129364096101576728": "not an X Article",
+    "2129364176204141045": "not an X Article",
+    "2129366806406234192": "not an X Article",
+    "2129367061151543731": "not an X Article",
+    "2129367214184681586": "not an X Article",
+    "2129369433550266642": "not an X Article",
+    "2129371274254450891": "not an X Article",
+    "2129371677440066002": "not an X Article",
+    "2129372670747984158": "not an X Article",
+    "2129408920758133066": "not an X Article",
+    "2129409206067556711": "not an X Article",
+    "2129409894583312555": "not an X Article",
+    "2129411668660699302": "not an X Article",
+    "2129412406338023758": "not an X Article",
+    "2129413550951026704": "not an X Article",
+    "2129413711114686614": "not an X Article",
+    "2129418282411389139": "not an X Article",
+    "2129419313257783802": "not an X Article",
+    "2129420941289562573": "not an X Article",
+    "2129422840298717318": "not an X Article",
+    "2129423166942674986": "not an X Article",
+    "2129426078234182128": "not an X Article",
+    "2129426642040709454": "not an X Article",
+    "2129428160957608413": "not an X Article",
+    "2129429888289370276": "not an X Article",
+    "2129431386868359591": "not an X Article",
+    "2129431925266022900": "not an X Article",
+    "2129432206003360142": "not an X Article",
+    "2129439348856955152": "not an X Article",
+    "2129442182654558434": "not an X Article",
+    "2129444414225301617": "not an X Article",
+    "2129449280419065940": "not an X Article",
+    "2129450778658213935": "not an X Article",
+    "2129463546605928520": "not an X Article",
+    "2129466131601584416": "not an X Article",
+    "2129467343440920988": "not an X Article",
+    "2129472921886159124": "not an X Article",
+    "2129475414749745312": "not an X Article",
+    "2129476333558485240": "not an X Article",
+    "2129487394508341577": "not an X Article",
+    "2129548631703257328": "not an X Article",
+    "2129602096374972925": "not an X Article",
+    "2129603475030040632": "not an X Article",
+    "2129603821236297964": "not an X Article",
+    "2129606492928221470": "not an X Article",
+    "2129608856997110113": "not an X Article",
+    "2129610023592427953": "not an X Article",
+    "2129618184110055735": "not an X Article",
+    "2129622992678203672": "not an X Article",
+    "2129626172258673126": "not an X Article",
+    "2129644504231620770": "not an X Article"
    }
   },
   {
@@ -4313,8 +5322,8 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2129353774091087958",
-   "updated": "2026-12-05",
+   "newest_post_id": "2129637221896462390",
+   "updated": "2026-12-06",
    "arcs": [
     {
      "id": "year-1",
@@ -4610,11 +5619,61 @@
      "chapter": 9,
      "title": "Father appeared.",
      "summary": "\"Father appeared. I knew how much he despised Potter. But he came. In spite of his transgressions against both Harry and myself. I begged the universe. I plead with Merlin himself to have the answers. And then...the door was opened.\""
+    },
+    {
+     "post_ids": [
+      "2129433847913726059"
+     ],
+     "date": "2026-12-06",
+     "arc": "year-7",
+     "chapter": 10,
+     "title": "Chapter 10",
+     "summary": "Posted 2026-12-06."
+    },
+    {
+     "post_ids": [
+      "2129621820542251195"
+     ],
+     "date": "2026-12-06",
+     "arc": "year-7",
+     "chapter": 11,
+     "title": "In his presence, every expectation I had arrived with seemed beneath him, and...",
+     "summary": "\"In his presence, every expectation I had arrived with seemed beneath him, and he had not lifted a finger. I did not doubt, for a moment, that he was Albus Dumbledore's equal.\""
     }
    ],
    "excluded": {},
    "skipped": {
-    "2129352655491280928": "earlier edit"
+    "2129352655491280928": "earlier edit",
+    "2129400768587354131": "reply",
+    "2129403397811912910": "reply",
+    "2129405002040955242": "not a comic page",
+    "2129408025358205180": "reply",
+    "2129417079967158622": "reply",
+    "2129418586087145500": "reply",
+    "2129420293764493474": "reply",
+    "2129423168674693380": "reply",
+    "2129427771130581436": "reply",
+    "2129429653928501526": "reply",
+    "2129431033216962742": "reply",
+    "2129431425262723401": "reply",
+    "2129433568610771142": "reply",
+    "2129454694338629678": "reply",
+    "2129524616880157157": "reply",
+    "2129527164739494201": "reply",
+    "2129527281601089769": "quote post",
+    "2129533618787700884": "reply",
+    "2129534065631998336": "reply",
+    "2129538689264955483": "reply",
+    "2129551365491839151": "reply",
+    "2129554258735341579": "reply",
+    "2129630040648282547": "reply",
+    "2129631221521002531": "reply",
+    "2129632307766071680": "reply",
+    "2129632907501425055": "quote post",
+    "2129637172945007090": "reply",
+    "2129637221896462390": "reply",
+    "2129400472788185520": "standalone non-story illustration",
+    "2129547926951043259": "standalone non-story illustration"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -4720,6 +5779,13 @@
     "2129353774091087958": {
      "created_at": "2026-12-05T23:14:35.000Z",
      "caption": "\"Father appeared. I knew how much he despised Potter. But he came. In spite of his transgressions against both Harry and myself. I begged the universe. I plead with Merlin himself to have the answers. And then...the door was opened.\""
+    },
+    "2129433847913726059": {
+     "created_at": "2026-12-06T04:32:46.000Z"
+    },
+    "2129621820542251195": {
+     "created_at": "2026-12-06T16:59:43.000Z",
+     "caption": "\"In his presence, every expectation I had arrived with seemed beneath him, and he had not lifted a finger. I did not doubt, for a moment, that he was Albus Dumbledore's equal.\""
     }
    }
   }

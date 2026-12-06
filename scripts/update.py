@@ -4473,11 +4473,11 @@ def check_reading_progress(d):
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
-    if ids[-2:] != ['p23', 'muggle-at-the-wedding-p1']:
-        sys.exit('self-test: reading progress does not continue from Part 23 into the wedding part')
-    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-1/':
+    if ids[-3:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2']:
+        sys.exit('self-test: reading progress does not continue from Part 23 into the wedding parts')
+    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-2/':
         sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
-    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 1':
+    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 2':
         sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
     if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
@@ -4492,7 +4492,7 @@ def check_reading_progress(d):
         sys.exit('self-test: a nested chapter page has the wrong script path')
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
-    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c8':
+    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c11':
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
         sys.exit('self-test: a comic page is not a chapter page')
@@ -4593,7 +4593,8 @@ def self_test(d):
     letter_slugs = [slug for _ch, _label, slug in letters_ordered]
     if (len(letters_ordered) != shown or letter_slugs[0] != 'part-1'
             or 'part-23' not in letter_slugs
-            or letter_slugs[-1] != 'muggle-at-the-wedding/part-1'):
+            or 'muggle-at-the-wedding/part-1' not in letter_slugs
+            or letter_slugs[-1] != 'muggle-at-the-wedding/part-2'):
         sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
@@ -4964,11 +4965,17 @@ def self_test(d):
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
     last = auron['chapters'][-1]
-    if (king_i + 3 != len(auron['chapters'])
+    offense = auron['chapters'][-2]
+    if (offense.get('arc') != 'battle-of-hogwarts'
+            or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
+            or offense.get('needs_review')):
+        sys.exit('self-test: Offense Against the Dark Arts is not the Battle of Hogwarts article before the last')
+    if (king_i + 4 != len(auron['chapters'])
             or last.get('arc') != 'battle-of-hogwarts'
-            or last.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
+            or last.get('title') != 'The Battle of Hogwarts: Voldemort, Bound'
+            or last.get('post_ids') != ['2129562602405593579']
             or last.get('needs_review')):
-        sys.exit('self-test: Offense Against the Dark Arts is not the last Aurondarklord chapter')
+        sys.exit('self-test: Voldemort, Bound is not the last Aurondarklord chapter')
     if any(ch.get('arc') == 'new' for ch in auron['chapters']):
         sys.exit('self-test: an Auron chapter is still not yet placed')
     rendered_arcs = series_arcs(auron)
@@ -4997,15 +5004,15 @@ def self_test(d):
     if index_title not in (comedy.get('non_fic_article_titles') or []):
         sys.exit('self-test: the Malfoid Story Index title is not excluded')
     comedy_chapters = comedy.get('chapters') or []
-    if len(comedy_chapters) != 17:
-        sys.exit('self-test: expected 17 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if len(comedy_chapters) != 18:
+        sys.exit('self-test: expected 18 Sanctuarium chapters, got %d' % len(comedy_chapters))
     if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium']:
         sys.exit('self-test: CatholicComedy has a section other than Sanctuarium')
     if any(ch.get('arc') != 'sanctuarium' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter is outside the one arc')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
-    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 18)):
+    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 19)):
         sys.exit('self-test: Sanctuarium chapters are not in chapter order')
     for ch in comedy_chapters:
         blob = json.dumps(ch)
@@ -5053,18 +5060,29 @@ def self_test(d):
     if (cache17.get('article_title') != 'Sanctuarium, Chapter 17: Round Two'
             or cache17.get('text') or cache17.get('plain_text') or cache17.get('preview_text')):
         sys.exit('self-test: chapter 17 cache kept the raw title or an announcement')
+    ch18 = next(ch for ch in comedy_chapters if ch.get('chapter') == 18)
+    if ch18.get('title') != 'Sanctuarium, Chapter 18: Trouble in Paradise' or ch18.get('article_title') != ch18.get('title'):
+        sys.exit('self-test: chapter 18 display title was not normalized')
+    if ch18.get('arc') != 'sanctuarium' or ch18.get('post_ids') != ['2129603843507761254'] or ch18.get('needs_review'):
+        sys.exit('self-test: chapter 18 is not the Trouble in Paradise announcement in Sanctuarium')
+    if ch18.get('article_id') != '2129195931912355841' or ch18.get('cover_url') != 'https://pbs.twimg.com/media/HYxsZy9W8AEIm3T.jpg':
+        sys.exit('self-test: chapter 18 is missing its article card')
+    cache18 = (comedy.get('posts_cache') or {}).get('2129603843507761254') or {}
+    if (cache18.get('article_title') != 'Sanctuarium, Chapter 18: Trouble in Paradise'
+            or cache18.get('text') or cache18.get('plain_text') or cache18.get('preview_text')):
+        sys.exit('self-test: chapter 18 cache kept the raw title or an announcement')
     rendered_comedy = series_arcs(comedy)
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
         sys.exit('self-test: CatholicComedy still has a holding arc')
     _nav, comedy_html, comedy_shown = listing_html(comedy)
-    if comedy_shown != 17:
+    if comedy_shown != 18:
         sys.exit('self-test: CatholicComedy page did not render 17 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 17 or comedy_html.count('Announcement post') != 17:
+    if comedy_html.count('Read the article on X') != 18 or comedy_html.count('Announcement post') != 18:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
@@ -5078,6 +5096,10 @@ def self_test(d):
         sys.exit('self-test: CatholicComedy page is missing chapter 17')
     if 'sanctuarium-c-17' not in comedy_html:
         sys.exit('self-test: chapter 17 anchor is missing')
+    if 'Sanctuarium, Chapter 18: Trouble in Paradise' not in comedy_html:
+        sys.exit('self-test: CatholicComedy page is missing chapter 18')
+    if 'sanctuarium-c-18' not in comedy_html:
+        sys.exit('self-test: chapter 18 anchor is missing')
     if 'catholiccomedys-malfoid-stories' in comedy_html:
         sys.exit('self-test: Sanctuarium listing still uses the old series id')
     if 'Chapter Fifteen' in comedy_html or 'Book One (Sanctuarium)' in comedy_html:
@@ -5645,7 +5667,7 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry is missing from the preview alt')
     if battle.get('non_fic_article_titles') not in ([], None):
         sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
-    if battle.get('newest_post_id') != '2129298285500187129':
+    if battle.get('newest_post_id') != '2129644504231620770':
         sys.exit('self-test: BoringBattlecry newest_post_id is not the newest post')
     battle_rows = battle.get('chapters') or []
     if len(battle_rows) != 21:
@@ -6151,7 +6173,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2129260655135895960':
+    if comic.get('newest_post_id') != '2129637221896462390':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -6159,7 +6181,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 25:
+    if len(comic['chapters']) != 28:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -6167,11 +6189,11 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 302:
+    if len(comic_images) != 315:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    if comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs or comic_slugs[-1] != 'year-7/chapter-8':
+    if comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs or comic_slugs[-1] != 'year-7/chapter-11':
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     home_html = open(INDEX, encoding='utf-8').read()
     if 'id="comics"' not in home_html or '>Comics</h2>' not in home_html:
@@ -6192,7 +6214,7 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if 'href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-8/"' not in comic_toc:
+    if 'href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-11/"' not in comic_toc:
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
         path = os.path.join(ROOT, 'harrydraconias-malfoid-comics', slug, 'index.html')
@@ -6219,10 +6241,13 @@ def self_test(d):
     prior = comic_page('year-7/chapter-5')
     if prior.count('<img ') != 6 or '2128702275472306529' not in prior or 'Professor Slughorn' not in prior:
         sys.exit('self-test: Year 7 chapter 5 page is wrong')
-    latest = comic_page('year-7/chapter-8')
-    if latest.count('<img ') != 3 or '2129260655135895960' not in latest:
+    chapter8 = comic_page('year-7/chapter-8')
+    if chapter8.count('<img ') != 3 or '2129260655135895960' not in chapter8:
+        sys.exit('self-test: Year 7 chapter 8 page is wrong')
+    latest = comic_page('year-7/chapter-11')
+    if latest.count('<img ') != 7 or '2129621820542251195' not in latest:
         sys.exit('self-test: the newest Year 7 page is wrong')
-    if 'Potter would remain oblivious' not in latest:
+    if 'In his presence' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
