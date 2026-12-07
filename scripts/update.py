@@ -13,7 +13,10 @@ never stored.
 HarryDraconia's Malfoid Comics (kind "comic") is a table of contents plus one
 page per year part or chapter. DaPacemDomine's Malfoid Comics is the same
 kind of page, with one Deathly Hallows section of numbered parts, so a later
-arc can be another section on that author page. Those pages show the author's
+arc can be another section on that author page. Cliff Cosmic's Malfoid Comics
+is the same kind of page, with snippets instead of numbered parts: one page
+per post, oldest first, titled from the caption. A video on a snippet page is
+vendored the same way as a letter video. Those pages show the author's
 panels in order and the short caption that labels the page. They do not copy
 post prose. Each comic page includes the same hidden embed for every post
 whose panels it shows. The series page does not.
@@ -134,6 +137,13 @@ Usage:
       other post are skipped. A later edit replaces that part. A different
       post that repeats the same part number is skipped. The sidecar stores
       the caption and the panels, never the post body.
+      @CliffC27812 posts are unnumbered snippet pages. An original post with
+      an image or a video qualifies when the text contains #malfoid or the
+      typo #maldoid, in any case. Replies, reposts, and quotes are skipped.
+      Pages are ordered oldest first. The title is the caption with hashtags
+      and t.co links removed. The sidecar stores that caption and the media,
+      never the post body. A new page is not marked needs_review and is not
+      put in a holding arc.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -847,8 +857,66 @@ def comic_title_from_caption(caption):
     return sentence
 
 
+# Cliff Cosmic's pages. #maldoid is the author's typo for #malfoid.
+SNIPPET_TAG_RE = re.compile(r'(?i)#mal[fd]oid\b')
+
+
+def comic_snippets(series):
+    """True for unnumbered caption pages, oldest first, one post per page."""
+    return bool((series or {}).get('snippets'))
+
+
+def snippet_tagged(text):
+    return SNIPPET_TAG_RE.search(text or '') is not None
+
+
+def snippet_title(caption):
+    """The caption as a page title. A trailing period is not part of the title."""
+    title = comic_title_from_caption(caption)
+    if not title or title.endswith('...') or title.endswith('\u2026'):
+        return title
+    if title.endswith('.'):
+        title = title[:-1].rstrip()
+    return title
+
+
+def caption_repeats_title(title, summary):
+    """True when the summary is the title plus terminal punctuation."""
+    a = (title or '').strip()
+    b = (summary or '').strip()
+    if not b:
+        return True
+    if b == a:
+        return True
+    return b.rstrip('.!?…') == a
+
+
+def snippet_slug(series, title, post_id):
+    """Stable path segment from the title. A repeat gets the post id's tail."""
+    base = slug_piece(title) or ('scene-' + str(post_id)[-6:])
+    if len(base) > 72:
+        base = base[:72].rstrip('-')
+    used = set()
+    for ch in series.get('chapters') or []:
+        if ch.get('slug'):
+            used.add(ch['slug'])
+    slug = base
+    if slug in used:
+        slug = (base[:64].rstrip('-') + '-' + str(post_id)[-4:])
+    if slug in used or not re.match(r'^[a-z0-9-]+$', slug or ''):
+        slug = 'scene-' + str(post_id)
+    return slug
+
+
 def comic_place_key(series, ch):
-    """Year arcs stay in year order. Named arcs follow them, in arc-list order."""
+    """Year arcs stay in year order. Named arcs follow them, in arc-list order.
+
+    Snippet pages are oldest first, by post id, and are not numbered.
+    """
+    if comic_snippets(series):
+        pid = str((ch.get('post_ids') or ['0'])[0])
+        n = int(pid) if pid.isdigit() else 10 ** 30
+        return ((0, 0), 0, (n,))
     year = year_number_from_arc(ch.get('arc'))
     if year is not None:
         group = (0, year)
@@ -889,13 +957,64 @@ def next_comic_chapter(series, arc_id):
 
 
 def comic_media_from_post(series, p, media_map, post_id):
-    """Photo attachments, in attachment order. Filenames are <post id>-<n>.jpg."""
+    """Photo attachments, in attachment order. Filenames are <post id>-<n>.jpg.
+
+    A snippet series also keeps a video or animated gif, as <post id>-<n>.mp4
+    with a poster, the same way an extracted page vendors video. Year comics
+    and numbered parts still skip video.
+    """
     keys = ((p.get('attachments') or {}).get('media_keys')) or []
+    allow_video = comic_snippets(series)
     items = []
     n = 0
     for key in keys:
         src = media_map.get(key) or {}
-        if (src.get('type') or 'photo') in ('video', 'animated_gif'):
+        kind = src.get('type') or 'photo'
+        is_video = kind in ('video', 'animated_gif')
+        if is_video and not allow_video:
+            continue
+        if is_video:
+            url = best_video_url(src)
+            if not url and not src.get('preview_image_url'):
+                continue
+            n += 1
+            item = {
+                'n': n,
+                'type': 'video',
+                'media_key': key,
+                'alt_text': src.get('alt_text') or '',
+                'width': src.get('width'),
+                'height': src.get('height'),
+                'source_url': url,
+                'downloaded_from': url,
+                'file': 'media/%s-%d.mp4' % (post_id, n),
+            }
+            item['repo_path'] = series_dir(series) + '/' + item['file']
+            if src.get('duration_ms') is not None:
+                item['duration_ms'] = src.get('duration_ms')
+            variants = []
+            for variant in src.get('variants') or []:
+                if not isinstance(variant, dict) or not variant.get('url'):
+                    continue
+                one = {'content_type': variant.get('content_type'), 'url': variant.get('url')}
+                if variant.get('bit_rate') is not None:
+                    one['bit_rate'] = variant.get('bit_rate')
+                variants.append(one)
+            if variants:
+                item['variants'] = variants
+            poster_url = src.get('preview_image_url') or ''
+            if poster_url:
+                poster_dl = photo_download_url(poster_url)
+                poster_file = 'media/%s-%d-poster.jpg' % (post_id, n)
+                item['poster'] = {
+                    'source_url': poster_dl or poster_url,
+                    'downloaded_from': poster_dl or poster_url,
+                    'width': src.get('width'),
+                    'height': src.get('height'),
+                    'file': poster_file,
+                    'repo_path': series_dir(series) + '/' + poster_file,
+                }
+            items.append(item)
             continue
         url = src.get('url') or ''
         if not url and not src:
@@ -939,13 +1058,126 @@ def comic_record(series, p, media_map, year=None, part=None, chapter=None):
 def ingest_comics(series, rows):
     """Comic pages only. Captions and panels, never a post body.
 
-    A series with part_headings numbers its pages from
-    "The Nth #malfoid <name> post". HarryDraconia has no such headings.
+    A snippet series is unnumbered and oldest-first. A series with
+    part_headings numbers its pages from "The Nth #malfoid <name> post".
+    HarryDraconia has no such headings.
     """
+    if comic_snippets(series):
+        ingest_snippet_comics(series, rows)
+        return
     if comic_part_headings(series):
         ingest_headed_comics(series, rows)
         return
     _ingest_year_comics(series, rows)
+
+
+def ingest_snippet_comics(series, rows):
+    """Unnumbered caption pages. Oldest first. Caption and media, never prose.
+
+    An original post with #malfoid or the typo #maldoid, and an image or a
+    video, is the next page. Replies, reposts, and quotes are skipped. The
+    title is that caption with hashtags and t.co links removed. A later edit
+    of a listed post replaces it and keeps the page slug. Nothing is marked
+    needs_review and nothing is placed in a not-yet-placed arc.
+    """
+    seen = known_post_ids(series)
+    side = load_sidecar(series)
+    side_before = json.dumps(side, sort_keys=True)
+    added, skipped = [], []
+    arc_id = 'scenes'
+    arc_title = 'Scenes'
+    for arc in series.get('arcs') or []:
+        if arc.get('id') and arc['id'] != 'new':
+            arc_id = arc['id']
+            arc_title = arc.get('title') or arc_title
+            break
+    ensure_headed_arc(series, arc_id, arc_title)
+    for p, media in rows:
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            for ch in series['chapters']:
+                if not (set(ch.get('post_ids') or []) & set(edits)):
+                    continue
+                old = str(ch['post_ids'][0])
+                if latest not in seen and old.isdigit() and int(latest) > int(old):
+                    ch['post_ids'][0] = latest
+                    ch.pop('needs_review', None)
+                    ch.pop('text', None)
+                    caption = comic_caption(full_text(p))
+                    title = snippet_title(caption)
+                    if title:
+                        ch['title'] = title
+                    if caption:
+                        ch['summary'] = caption[:CAPTION_LIMIT]
+                    series.setdefault('skipped', {})[old] = 'earlier edit'
+                    seen.add(latest)
+                    prev = side.pop(old, None)
+                    rec = comic_record(series, p, media)
+                    if prev:
+                        carry_media_hashes(series, prev, rec)
+                    side[latest] = rec
+                    cache_post(series, latest, p, {})
+                    added.append((latest, 'latest edit', ch.get('title') or ''))
+                break
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            continue
+        refs = ref_map(p)
+        if 'retweeted' in refs:
+            remember_skipped(series, seen, latest, 'repost')
+            skipped.append((latest, 'repost'))
+            continue
+        if 'replied_to' in refs:
+            remember_skipped(series, seen, latest, 'reply')
+            skipped.append((latest, 'reply'))
+            continue
+        if 'quoted' in refs:
+            remember_skipped(series, seen, latest, 'quote post')
+            skipped.append((latest, 'quote post'))
+            continue
+        if not snippet_tagged(full_text(p)):
+            remember_skipped(series, seen, latest, 'not a malfoid comic')
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            skipped.append((latest, 'not a malfoid comic'))
+            continue
+        items = comic_media_from_post(series, p, media, latest)
+        if not items:
+            remember_skipped(series, seen, latest, 'not a comic page')
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            skipped.append((latest, 'not a comic page'))
+            continue
+        _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+        date = (p.get('created_at') or '')[:10]
+        caption = comic_caption(full_text(p))
+        title = snippet_title(caption) or 'Untitled'
+        entry = {
+            'arc': arc_id,
+            'post_ids': [latest],
+            'title': title,
+            'slug': snippet_slug(series, title, latest),
+        }
+        if caption:
+            entry['summary'] = caption[:CAPTION_LIMIT]
+        if date:
+            entry['date'] = date
+        entry.pop('text', None)
+        entry.pop('needs_review', None)
+        cache_post(series, latest, p, {})
+        insert_comic_entry(series, entry)
+        side[latest] = comic_record(series, p, media)
+        seen.add(latest)
+        added.append((latest, entry['arc'], entry['title']))
+    if json.dumps(side, sort_keys=True) != side_before:
+        save_sidecar(series, side)
+    print('[%s] Added %d new page(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
 def _ingest_year_comics(series, rows):
@@ -2064,6 +2296,10 @@ def cache_post(series, pid, p, extra):
         caption = comic_caption(full_text(p))
         if caption:
             rec['caption'] = caption[:CAPTION_LIMIT]
+        if comic_snippets(series):
+            title = snippet_title(caption)
+            if title:
+                rec['title'] = title[:CAPTION_LIMIT]
         year, part = comic_year_part(caption)
         if year is not None:
             rec['year'] = year
@@ -3146,6 +3382,8 @@ def chapter_anchor_label(series, ch, label):
     part 1 and a later chapter 1 do not share an anchor.
     """
     yn = year_number_from_arc(ch.get('arc'))
+    if series.get('kind') == 'comic' and comic_snippets(series):
+        return ch.get('slug') or label
     if series.get('kind') == 'comic':
         kind = 'p' if ch.get('part') is not None else 'c'
         if yn is None:
@@ -3252,6 +3490,8 @@ def story_positions(series):
 
 
 def entry_label(series, ch, pos):
+    if series.get('kind') == 'comic' and comic_snippets(series):
+        return ch.get('slug') or slug_piece(ch.get('title') or 'page')
     if ingest_mode(series) == 'story' and ch.get('chapter') is not None:
         return label_of(ch)
     if ingest_mode(series) in ('short', 'fic', 'story', 'prefix'):
@@ -3291,6 +3531,11 @@ def entry_slug(series, ch, label):
     if not piece:
         sys.exit('entry has no page slug')
     mode = ingest_mode(series)
+    if mode == 'comic' and comic_snippets(series):
+        piece = slug_piece(ch.get('slug') or label)
+        if not piece:
+            sys.exit('snippet page has no slug')
+        return piece
     if mode == 'comic':
         yn = year_number_from_arc(ch.get('arc'))
         if yn is None:
@@ -3546,6 +3791,10 @@ def prune_entry_pages(series, slugs):
         path = os.path.join(root, name)
         if not os.path.isdir(path) or name == 'media':
             continue
+        if comic_snippets(series) and re.match(r'^[a-z0-9-]+$', name) and name not in wanted:
+            shutil.rmtree(path)
+            print('Removed %s/%s/' % (series_dir(series), name))
+            continue
         if name in sub_paths or (name in parents and ENTRY_DIR_RE.match(name)):
             for child in os.listdir(path):
                 rel = name + '/' + child
@@ -3592,11 +3841,15 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
     block.append('<article class="short" id="%s">' % esc(aid))
     if paged:
         slug = entry_slug(series, ch, label)
-        block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
-            esc(slug + '/'), esc(label), esc(ch['title'])))
+        if comic_snippets(series):
+            block.append('<h4><a href="%s">%s</a></h4>' % (
+                esc(slug + '/'), esc(ch['title'])))
+        else:
+            block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
+                esc(slug + '/'), esc(label), esc(ch['title'])))
     else:
         block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
-    if ch.get('summary'):
+    if ch.get('summary') and not (comic_snippets(series) and caption_repeats_title(ch.get('title'), ch.get('summary'))):
         block.append('<p class="sum">%s</p>' % esc(ch['summary']))
     if paged:
         pass
@@ -3847,7 +4100,10 @@ def progress_key(series, ch):
     else:
         mode = ingest_mode(series)
         year = year_number_from_arc(ch.get('arc'))
-        if mode == 'comic':
+        if mode == 'comic' and comic_snippets(series):
+            pids = ch.get('post_ids') or []
+            key = ('s' + str(pids[0])) if pids else ''
+        elif mode == 'comic':
             if year is not None:
                 prefix = 'y%d' % year
             else:
@@ -4082,7 +4338,9 @@ def build(d):
                 entry_desc = '%s. %s' % (entry_title, blurb_count)
                 intro = ('<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
                          % (esc(prof), esc(name), esc(handle)))
-                if ch.get('summary'):
+                if ch.get('summary') and not (
+                        comic and comic_snippets(series)
+                        and caption_repeats_title(ch.get('title'), ch.get('summary'))):
                     intro += '<p class="sum">%s</p>' % esc(ch['summary'])
                 kicker = '<a href="%s">%s</a>' % (esc(up), esc(series['title']))
                 if ingest_mode(series) == 'letter':
@@ -4507,7 +4765,16 @@ def optimize_comic_jpeg(data):
 
 
 def ensure_comic_media(series, record):
-    """Download one comic panel if it is missing, then record bytes and sha256."""
+    """Download one comic panel if it is missing, then record bytes and sha256.
+
+    A video is stored as the mp4 plus its poster, not as a recompressed JPEG.
+    """
+    if record.get('type') == 'video':
+        changed = ensure_media_record(series, record)
+        poster = record.get('poster')
+        if isinstance(poster, dict) and ensure_media_record(series, poster):
+            changed = True
+        return changed
     rel = record.get('file')
     if not rel:
         return False
@@ -6722,6 +6989,136 @@ def self_test(d):
             or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 27)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
+    cliff = next((s for s in d['series'] if s['id'] == 'cliffcosmics-malfoid-comics'), None)
+    if cliff is None:
+        sys.exit('self-test: Cliff Cosmic comics series is missing')
+    if cliff.get('kind') != 'comic' or cliff.get('ingest') != 'comic' or cliff.get('section') != 'comics':
+        sys.exit('self-test: Cliff Cosmic comics kind, ingest, or section is wrong')
+    if not cliff.get('snippets'):
+        sys.exit('self-test: Cliff Cosmic comics are not snippet pages')
+    if (cliff.get('author') or {}).get('id') != '1800248283430068224':
+        sys.exit('self-test: Cliff Cosmic author id is wrong')
+    if (cliff.get('author') or {}).get('username') != 'CliffC27812':
+        sys.exit('self-test: Cliff Cosmic author handle is wrong')
+    if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
+        sys.exit('self-test: Cliff Cosmic home card title is wrong')
+    if cliff.get('newest_post_id') != '2129734628428926994':
+        sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
+    if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
+        sys.exit('self-test: Cliff Cosmic source_query is wrong')
+    if cliff.get('include_in_preview_alt') is not False:
+        sys.exit('self-test: Cliff Cosmic comics would change the frozen home preview alt')
+    if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new'
+           or ch.get('part') is not None or ch.get('chapter') is not None
+           for ch in cliff['chapters']):
+        sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
+    if len(cliff['chapters']) != 8:
+        sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
+    cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
+    if cliff_ids != [
+            '2127796753214882029', '2128236879749550555', '2128873018441216437',
+            '2129017350104182813', '2129125822493855750', '2129404653360332839',
+            '2129608498409562493', '2129734628428926994']:
+        sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
+    if [ch.get('title') for ch in cliff['chapters']] != [
+            'Is there anyobody at the school NOT shipping them?',
+            'This timeline got weird',
+            "So that's what Ginny's been up to",
+            'My first comic',
+            'One last comic for tonight',
+            'For those unaware, this portrayal of Dudley is based on his characterization...',
+            "There's no grand story to tell, I'm just making snippets of the inanse world...",
+            'Seeing the kids off']:
+        sys.exit('self-test: Cliff titles are not the captions')
+    if cliff['chapters'][-1].get('summary') != 'Seeing the kids off.':
+        sys.exit('self-test: Seeing the kids off summary is not the caption')
+    for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
+        blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
+        if banned in blob:
+            sys.exit('self-test: Cliff description mentions %s' % banned)
+    if cliff.get('skipped', {}).get('2129703055046430997') != 'character reference sheets':
+        sys.exit('self-test: the character reference sheets were not skipped')
+    if cliff.get('skipped', {}).get('2129319511811874821') != 'not a Malfoid comic':
+        sys.exit('self-test: the film clip was not skipped')
+    for skipped_id in ('2129703055046430997', '2129319511811874821'):
+        if any(skipped_id in (ch.get('post_ids') or []) for ch in cliff['chapters']):
+            sys.exit('self-test: skipped post %s is listed' % skipped_id)
+    cliff_side = load_sidecar(cliff)
+    cliff_media = []
+    for rec in cliff_side.values():
+        if rec.get('text'):
+            sys.exit('self-test: Cliff sidecar stores a post body')
+        cliff_media.extend(rec.get('media') or [])
+    if len(cliff_side) != 8 or len(cliff_media) != 14:
+        sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
+    if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
+        sys.exit('self-test: Cliff video count is wrong')
+    cliff_ordered = ordered_entries(cliff)
+    cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'seeing-the-kids-off':
+        sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
+    if len(cliff_slugs) != 8 or len(set(cliff_slugs)) != 8:
+        sys.exit('self-test: Cliff page paths are not unique')
+    cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
+    if cliff_at < 0 or cliff_at < pace_at:
+        sys.exit('self-test: Cliff Cosmic comics are not listed after DaPacemDomine')
+    if "Cliff Cosmic&#x27;s Malfoid Comics" not in home_html and "Cliff Cosmic's Malfoid Comics" not in home_html:
+        sys.exit('self-test: home page does not name Cliff Cosmic comics')
+    cliff_index = os.path.join(ROOT, 'cliffcosmics-malfoid-comics', 'index.html')
+    if not os.path.isfile(cliff_index):
+        sys.exit('self-test: Cliff comics page is missing; run --build')
+    cliff_toc = open(cliff_index, encoding='utf-8').read()
+    if 'href="seeing-the-kids-off/"' not in cliff_toc or 'href="my-first-comic/"' not in cliff_toc:
+        sys.exit('self-test: Cliff contents links are missing')
+    if '<span class="n">' in cliff_toc:
+        sys.exit('self-test: Cliff contents number the snippets')
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
+        if banned in cliff_toc:
+            sys.exit('self-test: Cliff contents contain %s' % banned)
+
+    def cliff_page(slug):
+        path = os.path.join(ROOT, 'cliffcosmics-malfoid-comics', slug, 'index.html')
+        if not os.path.isfile(path):
+            sys.exit('self-test: missing Cliff page %s' % slug)
+        return open(path, encoding='utf-8').read()
+
+    kids = cliff_page('seeing-the-kids-off')
+    if kids.count('<img ') != 1 or '2129734628428926994' not in kids:
+        sys.exit('self-test: Seeing the kids off page is wrong')
+    if 'https://x.com/CliffC27812/status/2129734628428926994' not in kids:
+        sys.exit('self-test: Seeing the kids off does not link to the original post')
+    if 'Art by Cliff Cosmic (@CliffC27812)' not in kids:
+        sys.exit('self-test: Cliff panels are not credited')
+    if '<div class="letter">' in kids or 'needs_review' in kids or 'not yet placed' in kids.lower():
+        sys.exit('self-test: Seeing the kids off copies prose or is held aside')
+    first_comic = cliff_page('my-first-comic')
+    if first_comic.count('<img ') != 3:
+        sys.exit('self-test: My first comic does not show 3 panels')
+    dudley = cliff_page('for-those-unaware-this-portrayal-of-dudley-is-based-on-his-characterizat')
+    if dudley.count('<img ') != 4:
+        sys.exit('self-test: the Dudley page does not show 4 panels')
+    timeline = cliff_page('this-timeline-got-weird')
+    if '<video' not in timeline or '../media/2128236879749550555-1.mp4' not in timeline:
+        sys.exit('self-test: This timeline got weird does not play the vendored video')
+    if 'poster="../media/2128236879749550555-1-poster.jpg"' not in timeline:
+        sys.exit('self-test: This timeline got weird has no poster')
+    ginny = cliff_page('so-that-s-what-ginny-s-been-up-to')
+    if '<video' not in ginny or '../media/2128873018441216437-1.mp4' not in ginny:
+        sys.exit('self-test: Ginny\'s clip does not play the vendored video')
+    for ch, _label, slug in cliff_ordered:
+        page = cliff_page(slug)
+        assert_credit_embed(page, cliff, ch.get('post_ids') or [], 'cliffcosmics-malfoid-comics/%s' % slug)
+        if 'tw-pending' in page:
+            sys.exit('self-test: Cliff page %s lazy-loads the credit embed' % slug)
+    _cliff_text, cliff_prog = embedded_progress(os.path.join(
+        ROOT, 'cliffcosmics-malfoid-comics', 'seeing-the-kids-off', 'index.html'))
+    cliff_prog_ids = [c['id'] for c in cliff_prog['chapters']]
+    if (cliff_prog.get('current') != 's2129734628428926994'
+            or cliff_prog_ids != ['s' + pid for pid in cliff_ids]
+            or any(c['where'] != 'page' for c in cliff_prog['chapters'])):
+        sys.exit('self-test: Cliff progress order is wrong')
+    if '../assets/progress.js?v=' not in kids:
+        sys.exit('self-test: a Cliff page does not load reading progress')
     trial = {
         'id': 'comic-review-trial',
         'kind': 'comic',
@@ -6944,6 +7341,11 @@ def main():
             if c.get('year'):
                 entry['arc'] = ensure_year_arc(series, c['year'])
             entry['title'] = a.title or c.get('title') or (caption[:80] if caption else entry['title'])
+            if comic_snippets(series):
+                entry['title'] = a.title or c.get('title') or snippet_title(caption) or entry['title']
+                entry.pop('part', None)
+                entry.pop('chapter', None)
+                entry['slug'] = snippet_slug(series, entry['title'], a.include)
             if a.summary:
                 entry['summary'] = a.summary
             elif caption:

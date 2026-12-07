@@ -20,6 +20,10 @@ DaPacemDomine's Malfoid Comics (@da_pacem) is fetched with the other series.
 An original post with images qualifies when its text matches
 "The Nth #malfoid Deathly Hallows post", including "very 1st". That post is
 the next Deathly Hallows part. The reply line for it is "All parts:".
+Cliff Cosmic's Malfoid Comics (@CliffC27812) is fetched with the other series.
+An original post with an image or a video qualifies when its text contains
+#malfoid or the typo #maldoid, in any case. Replies, reposts, and quotes do
+not. The reply line for it is "All parts:".
 """
 import argparse
 import hashlib

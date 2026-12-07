@@ -41,6 +41,8 @@ LOCAL_PHOTO = {
     'harrydraconias-malfoid-comics': 'harrydraconias-malfoid-comics/media/2125758455105372604-1.jpg',
     # Deathly Hallows, part 1, panel 1. The author's own art.
     'dapacemdomines-malfoid-comics': 'dapacemdomines-malfoid-comics/media/2123136941143261634-1.jpg',
+    # Seeing the kids off, the platform page. The author's own art.
+    'cliffcosmics-malfoid-comics': 'cliffcosmics-malfoid-comics/media/2129734628428926994-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -90,6 +92,12 @@ PRESETS = {
     'dapacemdomines-malfoid-comics': {
         'layout': 'left', 'title': (236, 228, 206), 'accent': (212, 184, 120), 'ink': CREAM,
         'muted': (186, 176, 154), 'veil': (10, 14, 28), 'photo_dark': 0.42, 'mark': 'bar',
+    },
+    'cliffcosmics-malfoid-comics': {
+        'layout': 'center', 'title': (236, 226, 214), 'accent': (176, 148, 214), 'ink': CREAM,
+        'muted': (196, 184, 214), 'veil': (18, 10, 32), 'photo_dark': 0.46, 'mark': 'circle',
+        # Keep the platform sign and the upper panels. The lower panels print their own dialogue.
+        'keep_top': 0.62,
     },
 }
 

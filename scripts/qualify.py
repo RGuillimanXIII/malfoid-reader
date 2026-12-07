@@ -130,10 +130,12 @@ def field_params(series):
             'media.fields': LETTER_MEDIA_FIELDS,
         }
     if mode == 'comic':
+        # Snippet pages can be a short video. The other comics are still photos.
+        media_fields = LETTER_MEDIA_FIELDS if update.comic_snippets(series) else COMIC_MEDIA_FIELDS
         return {
             'tweet.fields': COMIC_TWEET_FIELDS,
             'expansions': COMIC_EXPANSIONS,
-            'media.fields': COMIC_MEDIA_FIELDS,
+            'media.fields': media_fields,
         }
     return {
         'tweet.fields': ARTICLE_TWEET_FIELDS,
@@ -290,11 +292,36 @@ def classify_headed_comic(series, post, media_map):
     return _add(latest, update.comic_headed_title(name, part), raw)
 
 
+def classify_snippet_comic(series, post, media_map):
+    """An original #malfoid or #maldoid post with an image or a video.
+
+    Replies, reposts, and quotes are skipped. One image is enough. The typo
+    #maldoid counts. This does not guess a year or a numbered part.
+    """
+    raw, latest, _edits = _ids(post)
+    refs = update.ref_map(post)
+    if 'retweeted' in refs:
+        return _skip(latest, 'repost', raw)
+    if 'replied_to' in refs:
+        return _skip(latest, 'reply', raw)
+    if 'quoted' in refs:
+        return _skip(latest, 'quote post', raw)
+    if not update.snippet_tagged(update.full_text(post)):
+        return _skip(latest, 'not a malfoid comic', raw)
+    if panel_count(series, post, media_map) <= 0:
+        return _skip(latest, 'not a comic page', raw)
+    caption = update.comic_caption(update.full_text(post))
+    return _add(latest, update.snippet_title(caption) or 'untitled', raw)
+
+
 def classify_comic(series, post, media_map):
     """Year/part pages and multi-panel originals are added.
 
-    A series with part headings uses those headings instead.
+    A snippet series uses the #malfoid tag. A series with part headings uses
+    those headings instead.
     """
+    if update.comic_snippets(series):
+        return classify_snippet_comic(series, post, media_map)
     if update.comic_part_headings(series):
         return classify_headed_comic(series, post, media_map)
     return _classify_year_comic(series, post, media_map)

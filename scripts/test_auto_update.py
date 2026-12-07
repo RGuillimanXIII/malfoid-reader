@@ -113,6 +113,7 @@ class QualificationTests(unittest.TestCase):
             'flirt': 'All parts',
             'harrydraconias-malfoid-comics': 'All parts',
             'dapacemdomines-malfoid-comics': 'All parts',
+            'cliffcosmics-malfoid-comics': 'All parts',
         }
         self.assertEqual(set(words), {series['id'] for series in self.data['series']})
         sha8 = SHA[-8:]
@@ -159,6 +160,15 @@ class QualificationTests(unittest.TestCase):
                         'created_at': '2026-12-06T12:00:00.000Z',
                         'text': 'truncated',
                         'note_tweet': {'text': flirt_text(chapter)},
+                    }
+                elif mode == 'comic' and update.comic_snippets(series):
+                    text = (chapter.get('summary') or chapter.get('title') or 'A scene') + ' #malfoid'
+                    attach, media = panels(1)
+                    post = {
+                        'id': pid, 'author_id': author,
+                        'created_at': '2026-12-06T12:00:00.000Z',
+                        'text': text,
+                        'attachments': attach,
                     }
                 elif mode == 'comic':
                     heading = update.sample_comic_heading(series, chapter)
@@ -534,6 +544,97 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(decision.reason, 'duplicate part 13')
         nxt, media = post('2130000000000000002', 'The 27th #malfoid Deathly Hallows post.', count=1)
         self.assertEqual(qualify.classify_post(series, nxt, media).action, 'add')
+
+    def test_cliff_snippets_use_the_caption_and_the_typo(self):
+        series = fresh(series_by_id(self.data, 'cliffcosmics-malfoid-comics'))
+        series['id'] = 'preview-cliff-snippets'
+        author = series['author']['id']
+        self.assertEqual(series['author']['username'], 'CliffC27812')
+        self.assertEqual(author, '1800248283430068224')
+        self.assertTrue(series.get('snippets'))
+        self.assertEqual(qualify.reply_word(series), 'All parts')
+        fields = qualify.field_params(series_by_id(self.data, 'cliffcosmics-malfoid-comics'))
+        self.assertIn('variants', fields['media.fields'])
+        self.assertIn('preview_image_url', fields['media.fields'])
+        harry_fields = qualify.field_params(series_by_id(self.data, 'harrydraconias-malfoid-comics'))
+        self.assertNotIn('variants', harry_fields['media.fields'])
+
+        def post(pid, text, refs=None, count=1, video=False):
+            body = {
+                'id': pid, 'author_id': author, 'text': text,
+                'created_at': '2026-12-0%sT12:00:00.000Z' % (pid[-1] if pid[-1] in '1234567' else '7'),
+            }
+            media = {}
+            if video:
+                key = 'vid' + pid
+                body['attachments'] = {'media_keys': [key]}
+                media = {key: {
+                    'media_key': key, 'type': 'video', 'duration_ms': 21000,
+                    'width': 966, 'height': 720,
+                    'preview_image_url': 'https://pbs.twimg.com/amplify_video_thumb/x/img/p.jpg',
+                    'variants': [{
+                        'bit_rate': 832000, 'content_type': 'video/mp4',
+                        'url': 'https://video.twimg.com/amplify_video/x/vid/a.mp4',
+                    }],
+                }}
+            elif count:
+                attach, media = panels(count)
+                body['attachments'] = attach
+            if refs:
+                body['referenced_tweets'] = refs
+            return body, media
+
+        tagged, media = post('2127796753214882029', '#Malfoid\nIs there anyobody at the school NOT shipping them?')
+        decision = qualify.classify_post(series, tagged, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Is there anyobody at the school NOT shipping them?')
+
+        typo, media = post('2129404653360332839', '#maldoid\nFor those unaware, Dudley is here.')
+        decision = qualify.classify_post(series, typo, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'For those unaware, Dudley is here')
+
+        clip, media = post('2128236879749550555', '#malfoid\nThis timeline got weird.', video=True)
+        decision = qualify.classify_post(series, clip, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'This timeline got weird')
+
+        bare, media = post('2129319511811874821', 'I forgot that I made this as a prequel.')
+        self.assertEqual(qualify.classify_post(series, bare, media).reason, 'not a malfoid comic')
+        quoted, media = post(
+            '2129319511811874822', 'A prequel. #malfoid',
+            [{'type': 'quoted', 'id': '1'}], video=True)
+        self.assertEqual(qualify.classify_post(series, quoted, media).reason, 'quote post')
+        reply, media = post('9', '#malfoid a reply', [{'type': 'replied_to', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, reply, media).reason, 'reply')
+        repost, media = post('8', '#malfoid a repost', [{'type': 'retweeted', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, repost, media).reason, 'repost')
+        empty, _media = post('7', '#malfoid no picture', count=0)
+        self.assertEqual(qualify.classify_post(series, empty, {}).reason, 'not a comic page')
+
+        harry = fresh(series_by_id(self.data, 'harrydraconias-malfoid-comics'))
+        year_video, vmedia = post('9100', 'Year 7, part 9:', video=True)
+        year_video['author_id'] = harry['author']['id']
+        self.assertEqual(qualify.classify_post(harry, year_video, vmedia).reason, 'not a comic page')
+
+        older, media = post('2127000000000000001', '#malfoid\nSeeing the kids off.')
+        newer, nmedia = post('2128000000000000002', 'One last comic for tonight\n#malfoid', count=2)
+        update.ingest_comics(series, [(newer, nmedia), (older, media), (quoted, {})])
+        titles = [ch['title'] for ch in series['chapters']]
+        self.assertEqual(titles, ['Seeing the kids off', 'One last comic for tonight'])
+        self.assertEqual(
+            [ch['post_ids'][0] for ch in series['chapters']],
+            ['2127000000000000001', '2128000000000000002'])
+        self.assertTrue(all(ch.get('slug') and 'chapter' not in ch and 'part' not in ch for ch in series['chapters']))
+        self.assertTrue(all(not ch.get('needs_review') and not ch.get('text') for ch in series['chapters']))
+        self.assertNotIn('new', [ch.get('arc') for ch in series['chapters']])
+        self.assertEqual(series['skipped'].get(quoted['id']), 'quote post')
+        side = update.load_sidecar(series)
+        self.assertTrue(all('text' not in rec for rec in side.values()))
+        self.assertEqual(side['2127000000000000001']['caption'], 'Seeing the kids off.')
+        folder = os.path.join(update.ROOT, 'preview-cliff-snippets')
+        if os.path.isdir(folder):
+            shutil.rmtree(folder)
 
     def test_deathly_hallows_ingest_keeps_the_caption(self):
         series = {
