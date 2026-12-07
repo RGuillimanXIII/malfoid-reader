@@ -6586,7 +6586,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2129734628428926994",
+   "newest_post_id": "2130014473675325508",
    "updated": "2026-12-07",
    "arcs": [
     {
@@ -6674,11 +6674,27 @@
      "slug": "seeing-the-kids-off",
      "summary": "Seeing the kids off.",
      "date": "2026-12-07"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2130014473675325508"
+     ],
+     "title": "This takes place long before the video",
+     "slug": "this-takes-place-long-before-the-video",
+     "summary": "This takes place long before the video.",
+     "date": "2026-12-07"
     }
    ],
    "skipped": {
     "2129703055046430997": "character reference sheets",
-    "2129319511811874821": "not a Malfoid comic"
+    "2129319511811874821": "not a Malfoid comic",
+    "2129740331994526129": "reply",
+    "2129749882617614805": "reply",
+    "2129780465284567128": "reply",
+    "2129950465135898799": "not a malfoid comic",
+    "2129952505366979066": "reply",
+    "2130013758429057177": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -6720,6 +6736,11 @@
      "created_at": "2026-12-07T00:27:58.000Z",
      "caption": "Seeing the kids off.",
      "title": "Seeing the kids off"
+    },
+    "2130014473675325508": {
+     "created_at": "2026-12-07T18:59:58.000Z",
+     "caption": "This takes place long before the video.",
+     "title": "This takes place long before the video"
     }
    }
   },
