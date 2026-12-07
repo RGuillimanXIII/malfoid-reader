@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -1311,9 +1311,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
-   "updated": "2026-12-06",
+   "updated": "2026-12-07",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2129564236716101675",
+   "newest_post_id": "2129935085441069230",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1782,6 +1782,19 @@
      "article_url": "https://x.com/i/article/2129046992873541632",
      "cover_url": "https://pbs.twimg.com/media/HY0jMOAXYAEs_zz.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129934257833316401"
+     ],
+     "date": "2026-12-07",
+     "title": "The Battle of Hogwarts: The Choice",
+     "article_title": "The Battle of Hogwarts: The Choice",
+     "article_id": "2129431583174119424",
+     "article_url": "https://x.com/i/article/2129431583174119424",
+     "cover_url": "https://pbs.twimg.com/media/HY1C0qoX0AAyjMD.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -2142,7 +2155,42 @@
     "2129551499395059848": "reply",
     "2129553372290437275": "quote-only chronology label",
     "2129556074076295504": "not an X Article",
-    "2129564236716101675": "quote-only chronology label"
+    "2129564236716101675": "quote-only chronology label",
+    "2129668875969003577": "reply",
+    "2129669091044827279": "reply",
+    "2129674311262986743": "reply",
+    "2129674463096569877": "reply",
+    "2129675359406752253": "not an X Article",
+    "2129676012871209107": "reply",
+    "2129676140088553591": "reply",
+    "2129676455294767283": "reply",
+    "2129677612339384354": "not an X Article",
+    "2129678535916990834": "not an X Article",
+    "2129679291923505171": "reply",
+    "2129679586636009558": "reply",
+    "2129682245619507431": "reply",
+    "2129683796517953554": "reply",
+    "2129684381413622125": "quote-only chronology label",
+    "2129687127793516807": "quote-only chronology label",
+    "2129701715817742570": "earlier edit",
+    "2129702011096473838": "quote-only chronology label",
+    "2129706785862820269": "reply",
+    "2129707456867758249": "quote-only chronology label",
+    "2129709960661705178": "quote-only chronology label",
+    "2129725958823277018": "quote-only chronology label",
+    "2129803482781868156": "reply",
+    "2129803840283385985": "reply",
+    "2129806976985317720": "quote-only chronology label",
+    "2129807869663219912": "quote-only chronology label",
+    "2129815599903646048": "quote-only chronology label",
+    "2129889156180627881": "quote-only chronology label",
+    "2129917245153542492": "reply",
+    "2129917483653927012": "quote-only chronology label",
+    "2129917981303980366": "quote-only chronology label",
+    "2129921280195571821": "reply",
+    "2129926520328401044": "reply",
+    "2129928767942312355": "quote-only chronology label",
+    "2129935085441069230": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -3374,6 +3422,148 @@
     "2129564236716101675": {
      "created_at": "2026-12-06T13:10:54.000Z",
      "title": "The Battle of Hogwarts, part 19:"
+    },
+    "2129668875969003577": {
+     "created_at": "2026-12-06T20:06:42.000Z",
+     "title": "@YankDixieDandy It's a funny tech demo, we really have no id"
+    },
+    "2129669091044827279": {
+     "created_at": "2026-12-06T20:07:33.000Z",
+     "title": "@Thunderfang7 It's obviously programmed to say that to anyth"
+    },
+    "2129674311262986743": {
+     "created_at": "2026-12-06T20:28:17.000Z",
+     "title": "@gwyddawgdragon Exactly.  I use several POV characters, with"
+    },
+    "2129674463096569877": {
+     "created_at": "2026-12-06T20:28:54.000Z",
+     "title": "@NunyaMunya28 That never stops them."
+    },
+    "2129675359406752253": {
+     "created_at": "2026-12-06T20:32:27.000Z",
+     "title": "@rickhfox Dolohov is essentially a terminator."
+    },
+    "2129676012871209107": {
+     "created_at": "2026-12-06T20:35:03.000Z",
+     "title": "@PatriarchyMaxx That's how it did for me.  Around like 5 or "
+    },
+    "2129676140088553591": {
+     "created_at": "2026-12-06T20:35:33.000Z",
+     "title": "@MrsSalach That's why it's disturbing."
+    },
+    "2129676455294767283": {
+     "created_at": "2026-12-06T20:36:49.000Z",
+     "title": "@turnipmugger Yes.  Cutting off his ability to breathe would"
+    },
+    "2129677612339384354": {
+     "created_at": "2026-12-06T20:41:24.000Z",
+     "title": "@R0ssb1e It would actually be a very competitive fight, IMO."
+    },
+    "2129678535916990834": {
+     "created_at": "2026-12-06T20:45:05.000Z",
+     "title": "@Azuromesser858 Armstrong: FUCK BLOOD PURITY!  FUCK THE MINI"
+    },
+    "2129679291923505171": {
+     "created_at": "2026-12-06T20:48:05.000Z",
+     "title": "@AndrewCFollett With space marine dreadnoughts and nukes."
+    },
+    "2129679586636009558": {
+     "created_at": "2026-12-06T20:49:15.000Z",
+     "title": "@Azuromesser858 Narcissa will get to see her two full quiddi"
+    },
+    "2129682245619507431": {
+     "created_at": "2026-12-06T20:59:49.000Z",
+     "title": "@SargeJohnor I really hope we get there soon too.  For me, a"
+    },
+    "2129683796517953554": {
+     "created_at": "2026-12-06T21:05:59.000Z",
+     "title": "@kirwantaylor @AndrewCFollett Hermione raises her hand."
+    },
+    "2129684381413622125": {
+     "created_at": "2026-12-06T21:08:18.000Z",
+     "title": "I didn't even think of this one, but oh my God..."
+    },
+    "2129687127793516807": {
+     "created_at": "2026-12-06T21:19:13.000Z",
+     "title": "\"draining our oceans and none of us will have drinking water"
+    },
+    "2129702011096473838": {
+     "created_at": "2026-12-06T22:18:22.000Z",
+     "title": "TIL Drow are white people in the right lighting."
+    },
+    "2129706785862820269": {
+     "created_at": "2026-12-06T22:37:20.000Z",
+     "title": "@rickhfox Well, if they'd had real mad-eye, yeah.  Crouch wa"
+    },
+    "2129707456867758249": {
+     "created_at": "2026-12-06T22:40:00.000Z",
+     "title": "People will take incredible selfless risks for others."
+    },
+    "2129709960661705178": {
+     "created_at": "2026-12-06T22:49:57.000Z",
+     "title": "It is."
+    },
+    "2129725958823277018": {
+     "created_at": "2026-12-06T23:53:31.000Z",
+     "title": "And how exactly does he plan to forcibly break up American c"
+    },
+    "2129803482781868156": {
+     "created_at": "2026-12-07T05:01:34.000Z",
+     "title": "@isoshaper Usually when they're rare, possibly dying out, an"
+    },
+    "2129803840283385985": {
+     "created_at": "2026-12-07T05:03:00.000Z",
+     "title": "@YoseiSovereign I don't think anyone can possibly believe it"
+    },
+    "2129806976985317720": {
+     "created_at": "2026-12-07T05:15:27.000Z",
+     "title": "Nobody helped this dude because the left made clear they'll "
+    },
+    "2129807869663219912": {
+     "created_at": "2026-12-07T05:19:00.000Z",
+     "title": "It is, as this man was wholly innocent, a law-abiding citize"
+    },
+    "2129815599903646048": {
+     "created_at": "2026-12-07T05:49:43.000Z",
+     "title": "Fuck, I'm tempted now to write a Malfoid fic where they actu"
+    },
+    "2129889156180627881": {
+     "created_at": "2026-12-07T10:42:00.000Z",
+     "title": "At least they remembered it's not laser eyes this time."
+    },
+    "2129917245153542492": {
+     "created_at": "2026-12-07T12:33:37.000Z",
+     "title": "@kukuruyo IMO it's like \"Tolkien invented fantasy\"."
+    },
+    "2129917483653927012": {
+     "created_at": "2026-12-07T12:34:34.000Z",
+     "title": "I'm sorry, but how can you possibly make MATH illegal?"
+    },
+    "2129917981303980366": {
+     "created_at": "2026-12-07T12:36:33.000Z",
+     "title": "This is just another \"leftists pretend not to understand thi"
+    },
+    "2129921280195571821": {
+     "created_at": "2026-12-07T12:49:39.000Z",
+     "title": "@CristoTheRanger The original youtube commenter is the perso"
+    },
+    "2129926520328401044": {
+     "created_at": "2026-12-07T13:10:29.000Z",
+     "title": "@rickhfox If I do, I'll definitely have Fudge bring more guy"
+    },
+    "2129928767942312355": {
+     "created_at": "2026-12-07T13:19:25.000Z",
+     "title": "In-universe, the list is notoriously incomplete and biased. "
+    },
+    "2129934257833316401": {
+     "created_at": "2026-12-07T13:41:13.000Z",
+     "article_title": "The Battle of Hogwarts: The Choice",
+     "article_id": "2129431583174119424",
+     "cover_url": "https://pbs.twimg.com/media/HY1C0qoX0AAyjMD.jpg"
+    },
+    "2129935085441069230": {
+     "created_at": "2026-12-07T13:44:31.000Z",
+     "title": "The Battle of Hogwarts, part 20"
     }
    }
   },

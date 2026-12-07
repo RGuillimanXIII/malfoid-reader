@@ -4980,17 +4980,26 @@ def self_test(d):
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
     last = auron['chapters'][-1]
-    offense = auron['chapters'][-2]
+    bound = auron['chapters'][-2]
+    offense = auron['chapters'][-3]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
-        sys.exit('self-test: Offense Against the Dark Arts is not the Battle of Hogwarts article before the last')
-    if (king_i + 4 != len(auron['chapters'])
+        sys.exit('self-test: Offense Against the Dark Arts is not the Battle of Hogwarts article before Voldemort, Bound')
+    if (bound.get('arc') != 'battle-of-hogwarts'
+            or bound.get('title') != 'The Battle of Hogwarts: Voldemort, Bound'
+            or bound.get('post_ids') != ['2129562602405593579']
+            or bound.get('needs_review')):
+        sys.exit('self-test: Voldemort, Bound is not the Battle of Hogwarts article before The Choice')
+    if (king_i + 5 != len(auron['chapters'])
             or last.get('arc') != 'battle-of-hogwarts'
-            or last.get('title') != 'The Battle of Hogwarts: Voldemort, Bound'
-            or last.get('post_ids') != ['2129562602405593579']
-            or last.get('needs_review')):
-        sys.exit('self-test: Voldemort, Bound is not the last Aurondarklord chapter')
+            or last.get('title') != 'The Battle of Hogwarts: The Choice'
+            or last.get('post_ids') != ['2129934257833316401']
+            or last.get('article_id') != '2129431583174119424'
+            or not last.get('cover_url')
+            or last.get('needs_review')
+            or last.get('text') or last.get('summary')):
+        sys.exit('self-test: The Choice is not the last Aurondarklord chapter')
     if any(ch.get('arc') == 'new' for ch in auron['chapters']):
         sys.exit('self-test: an Auron chapter is still not yet placed')
     rendered_arcs = series_arcs(auron)
@@ -5003,6 +5012,10 @@ def self_test(d):
     king_at = auron_html.find('The King, the Maiden, and the Monster')
     if boy_at < 0 or king_at < boy_at:
         sys.exit('self-test: the page does not list The King after The Boy Who Lived')
+    bound_at = auron_html.find('Voldemort, Bound')
+    choice_at = auron_html.find('The Battle of Hogwarts: The Choice')
+    if bound_at < 0 or choice_at < bound_at:
+        sys.exit('self-test: the page does not list The Choice after Voldemort, Bound')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
