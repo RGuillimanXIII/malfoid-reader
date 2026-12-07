@@ -1313,7 +1313,7 @@
    "source_query": "from:Aurondarklord -is:retweet",
    "updated": "2026-12-07",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2129935085441069230",
+   "newest_post_id": "2130002765263090112",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1404,6 +1404,10 @@
     {
      "id": "not-canon",
      "title": "Definitely (probably) not canon"
+    },
+    {
+     "id": "auron-you-monster",
+     "title": "Auron, you monster!"
     }
    ],
    "chapters": [
@@ -1795,6 +1799,19 @@
      "article_url": "https://x.com/i/article/2129431583174119424",
      "cover_url": "https://pbs.twimg.com/media/HY1C0qoX0AAyjMD.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129999511313645689"
+     ],
+     "date": "2026-12-07",
+     "title": "Auron, you monster!",
+     "article_title": "Auron, you monster!",
+     "article_id": "2129961575586869248",
+     "article_url": "https://x.com/i/article/2129961575586869248",
+     "cover_url": "https://pbs.twimg.com/media/HY8k1ewW0AAoqR1.jpg",
+     "arc": "auron-you-monster"
     }
    ],
    "excluded": {
@@ -2190,7 +2207,16 @@
     "2129921280195571821": "reply",
     "2129926520328401044": "reply",
     "2129928767942312355": "quote-only chronology label",
-    "2129935085441069230": "quote-only chronology label"
+    "2129935085441069230": "quote-only chronology label",
+    "2129944752191672515": "reply",
+    "2129958060709847491": "reply",
+    "2129959103090827325": "quote-only chronology label",
+    "2129973432511271157": "reply",
+    "2129975706117455915": "quote-only chronology label",
+    "2129985171420217635": "reply",
+    "2129994403074981984": "reply",
+    "2129995570487910694": "reply",
+    "2130002765263090112": "reply"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -3564,6 +3590,48 @@
     "2129935085441069230": {
      "created_at": "2026-12-07T13:44:31.000Z",
      "title": "The Battle of Hogwarts, part 20"
+    },
+    "2129944752191672515": {
+     "created_at": "2026-12-07T14:22:56.000Z",
+     "title": "@RGuillimanXIII @AzratemES Yeah, I expected everybody to hat"
+    },
+    "2129958060709847491": {
+     "created_at": "2026-12-07T15:15:49.000Z",
+     "title": "@ThePyromancer Yep, we're here."
+    },
+    "2129959103090827325": {
+     "created_at": "2026-12-07T15:19:57.000Z",
+     "title": "Look, I love Chelsea.  Easily in my top 10 favorite wrestler"
+    },
+    "2129973432511271157": {
+     "created_at": "2026-12-07T16:16:53.000Z",
+     "title": "@TreeOfLiberty19 @rickhfox A Black once got disowned for mar"
+    },
+    "2129975706117455915": {
+     "created_at": "2026-12-07T16:25:56.000Z",
+     "title": "I'm not worried about these things deciding on their own to "
+    },
+    "2129985171420217635": {
+     "created_at": "2026-12-07T17:03:32.000Z",
+     "title": "@TreeOfLiberty19 @rickhfox \"Because I'd like my children not"
+    },
+    "2129994403074981984": {
+     "created_at": "2026-12-07T17:40:13.000Z",
+     "title": "@RGuillimanXIII @Sargon_of_Akkad Also, the odds of a British"
+    },
+    "2129995570487910694": {
+     "created_at": "2026-12-07T17:44:52.000Z",
+     "title": "@Azuromesser858"
+    },
+    "2129999511313645689": {
+     "created_at": "2026-12-07T18:00:31.000Z",
+     "article_title": "Auron, you monster!",
+     "article_id": "2129961575586869248",
+     "cover_url": "https://pbs.twimg.com/media/HY8k1ewW0AAoqR1.jpg"
+    },
+    "2130002765263090112": {
+     "created_at": "2026-12-07T18:13:27.000Z",
+     "title": "@rickhfox When you're in a hero's journey story, and you're "
     }
    }
   },
