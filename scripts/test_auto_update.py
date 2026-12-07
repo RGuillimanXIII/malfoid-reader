@@ -270,6 +270,130 @@ class QualificationTests(unittest.TestCase):
         photo = {'id': '601', 'author_id': boring['author']['id'], 'text': 'a photo post'}
         self.assertEqual(qualify.classify_post(boring, photo, {}).reason, 'not an X Article')
 
+    def test_boringbattlecry_stargate_crossover_is_skipped(self):
+        boring = fresh(series_by_id(self.data, 'boringbattlecrys-malfoid-stories'))
+        author = boring['author']['id']
+        newest = boring.get('newest_post_id')
+
+        def article(pid, title, preview='a quiet lane', plain='the chapter body', text='New chapter'):
+            post = article_post(pid, title, author)
+            post['text'] = text
+            post['article']['preview_text'] = preview
+            post['article']['plain_text'] = plain
+            return post
+
+        for index, title in enumerate((
+            'Properly, Part 9: Stargate',
+            'sg-1 at the manor',
+            'SG 1',
+            'The SGC',
+            'SGA, Part 1',
+            "Goa'uld",
+            'The Goa\u2019uld at Hogwarts',
+            'Jaffa',
+            'ASGARD',
+            "Tok'ra",
+            'tokra',
+            'Stargate Atlantis',
+        )):
+            post = article(str(800 + index), title)
+            decision = qualify.classify_post(boring, post, {})
+            self.assertEqual(decision.action, 'skip', title)
+            self.assertEqual(decision.reason, qualify.STARGATE_REASON, title)
+            self.assertTrue(decision.withhold, title)
+            self.assertNotIn('preview_text', post['article'])
+            self.assertNotIn('plain_text', post['article'])
+            self.assertNotIn('plain_text', json.dumps(post))
+
+        preview_only = article('830', 'Yearning is a two way street, Part 2', preview="A Tok'ra visits")
+        self.assertEqual(
+            qualify.classify_post(boring, preview_only, {}).reason, qualify.STARGATE_REASON)
+        cover = article('831', 'Stay a while')
+        cover['article']['cover_media'] = {'media_key': 'cv', 'alt_text': 'SG-1 gate'}
+        self.assertEqual(qualify.classify_post(boring, cover, {}).reason, qualify.STARGATE_REASON)
+        via_media = article('832', 'Settling in')
+        via_media['article']['cover_media'] = 'cv2'
+        media = {'cv2': {'media_key': 'cv2', 'alt_text': 'a Jaffa staff'}}
+        self.assertEqual(
+            qualify.classify_post(boring, via_media, media).reason, qualify.STARGATE_REASON)
+
+        body_only = article(
+            '833', 'Bloody Wednesday',
+            plain='They opened the Stargate in the first scene.',
+            text='Stargate crossover announcement')
+        self.assertFalse(qualify.is_stargate_crossover(qualify.crossover_hint_text(body_only)))
+        self.assertEqual(qualify.classify_post(boring, body_only, {}).action, 'add')
+        myth = article('834', 'The Lost City of Atlantis', preview='An old myth.')
+        self.assertEqual(qualify.classify_post(boring, myth, {}).action, 'add')
+        show = article('835', 'Atlantis', preview='orders from the SGC')
+        self.assertEqual(qualify.classify_post(boring, show, {}).reason, qualify.STARGATE_REASON)
+        self.assertEqual(
+            qualify.classify_post(boring, article('836', 'The Asgardian'), {}).action, 'add')
+
+        photo = {'id': '837', 'author_id': author, 'text': 'Stargate fanart'}
+        self.assertEqual(qualify.classify_post(boring, photo, {}).reason, 'not an X Article')
+
+        auron = fresh(series_by_id(self.data, 'aurondarklords-malfoid-fics'))
+        other = article_post('838', 'The Battle of Hogwarts: Stargate', auron['author']['id'])
+        self.assertEqual(qualify.classify_post(auron, other, {}).action, 'add')
+        stranger = fresh(boring)
+        stranger['id'] = 'preview-other-prefix'
+        stranger['author'] = {'id': '1', 'username': 'SomeoneElse'}
+        self.assertEqual(
+            qualify.classify_post(stranger, article('839', 'Stargate', preview='a quiet lane'), {}).action,
+            'add')
+
+        forced_post = article('840', "In Merlin's Name: Goauld")
+        forced = qualify.force_include(qualify.classify_post(boring, forced_post, {}), ['840'])
+        self.assertEqual(forced.action, 'add')
+        self.assertFalse(forced.withhold)
+
+        # The API client drops preview_text before qualify sees the page.
+        early = article('841', 'Missed Opportunity, Part 3', preview='PREVIEWMARKER a Jaffa')
+        early['article']['plain_text'] = 'BODYMARKER'
+        page = {'data': [early], 'includes': {}}
+        qualify.redact_page(page)
+        qualify.redact_page(page)
+        self.assertNotIn('preview_text', early['article'])
+        self.assertNotIn('PREVIEWMARKER', json.dumps(page))
+        self.assertNotIn('BODYMARKER', json.dumps(page))
+        self.assertTrue(early.get('_stargate_crossover'))
+        self.assertEqual(qualify.classify_post(boring, early, {}).reason, qualify.STARGATE_REASON)
+        self.assertNotIn('_stargate_crossover', early)
+
+        normal = article('842', 'A Brand New Story')
+        crossover = article('843', 'The long way home, Part 2', preview='the Goauld')
+        rows = auto_update.classify_pages(
+            boring, [{'data': [crossover, normal], 'includes': {}}], set())
+        self.assertEqual(rows[0][0].reason, qualify.STARGATE_REASON)
+        self.assertEqual(rows[1][0].action, 'add')
+        self.assertNotIn('843', auto_update.keep_ids(rows))
+        self.assertIn('842', auto_update.keep_ids(rows))
+        self.assertEqual(auto_update.remember_withheld(boring, rows), 0)
+        self.assertEqual(boring.get('newest_post_id'), newest)
+        self.assertNotIn('843', boring.get('skipped') or {})
+        with self.assertNoLogs('malfoid.auto_update', level='WARNING'):
+            included = auto_update.classify_pages(
+                boring,
+                [{'data': [article('843', 'The long way home, Part 2', preview='the Goauld')]}],
+                {'843'})
+        self.assertEqual(included[0][0].action, 'add')
+        self.assertIn('843', auto_update.keep_ids(included))
+        photo = {'id': '844', 'author_id': author, 'text': 'Stargate fanart'}
+        with self.assertLogs('malfoid.auto_update', level='WARNING') as warned:
+            stayed = auto_update.classify_pages(
+                boring, [{'data': [photo], 'includes': {}}], {'844'})
+        self.assertEqual(stayed[0][0].action, 'skip')
+        self.assertIn('stays skipped', '\n'.join(warned.output))
+        with self.assertLogs('malfoid.auto_update', level='INFO') as logs:
+            adds, _uncertain = auto_update.log_rows(self.data, boring, rows)
+        blob = '\n'.join(logs.output)
+        self.assertIn('skipped: Stargate crossover (843)', blob)
+        self.assertNotIn('reply to 843', blob)
+        self.assertIn('reply to 842:', blob)
+        self.assertNotIn('Goauld', blob)
+        self.assertEqual(adds, 1)
+
     def test_comic_uncertainty_is_not_a_guess(self):
         comic = fresh(series_by_id(self.data, 'harrydraconias-malfoid-comics'))
         comic['chapters'] = [{
@@ -599,6 +723,56 @@ class PlannerTests(unittest.TestCase):
         self.assertIn('Dry run.', blob)
         self.assertNotIn('SECRET BODY', blob)
         self.assertNotIn('SECRET PREVIEW', blob)
+        self.assertNotIn('plain_text', blob)
+        self.assertEqual(open(update.DATA, 'rb').read(), self.disk)
+
+    def test_dry_run_logs_a_stargate_skip_and_does_not_reply(self):
+        boring = series_by_id(self.data, 'boringbattlecrys-malfoid-stories')
+        author = boring['author']['id']
+
+        class Fake(object):
+            def __init__(self):
+                self.posted = []
+
+            def fetch_user_posts(self, series):
+                if series['id'] != 'boringbattlecrys-malfoid-stories':
+                    return []
+                crossover = article_post('9100', 'Missed Opportunity, Part 9', author)
+                crossover['article']['preview_text'] = 'PREVIEWMARKER the Tok\'ra'
+                crossover['article']['plain_text'] = 'BODYMARKER opened a Stargate'
+                normal = article_post('9101', 'A Brand New Story', author)
+                normal['article']['preview_text'] = 'Just a story.'
+                normal['article']['plain_text'] = 'BODYMARKER too'
+                return [{'data': [crossover, normal], 'includes': {}}]
+
+            def fetch_tweets_by_ids(self, ids):
+                return {'data': [], 'includes': {}}
+
+            def can_post(self):
+                return True
+
+            def post_reply(self, tweet_id, text):
+                self.posted.append(text)
+                return '1'
+
+        fake = Fake()
+        with self.assertLogs('malfoid.auto_update', level='INFO') as logs:
+            code = auto_update.run(
+                ['--series', 'boringbattlecrys-malfoid-stories'],
+                client=fake, isatty=False)
+        self.assertEqual(code, 0)
+        self.assertEqual(fake.posted, [])
+        blob = '\n'.join(logs.output)
+        self.assertIn('skipped: Stargate crossover (9100)', blob)
+        self.assertIn('add 9101 A Brand New Story', blob)
+        self.assertNotIn('reply to 9100', blob)
+        self.assertIn(
+            'reply to 9101: Story index: https://rguillimanxiii.github.io/malfoid-reader/'
+            'boringbattlecrys-malfoid-stories/?v=<sha8>',
+            blob)
+        self.assertIn('Dry run.', blob)
+        self.assertNotIn('PREVIEWMARKER', blob)
+        self.assertNotIn('BODYMARKER', blob)
         self.assertNotIn('plain_text', blob)
         self.assertEqual(open(update.DATA, 'rb').read(), self.disk)
 

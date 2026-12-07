@@ -21,6 +21,26 @@ import update
 UNCERTAIN_REASON = 'uncertain classification'
 FOLLOWER_REASON = 'follower-count art'
 ILLUSTRATION_REASON = 'standalone non-story illustration'
+# BoringBattlecry only. Logged as "skipped: Stargate crossover".
+# --include still adds that one post. The article body is not read.
+STARGATE_REASON = 'Stargate crossover'
+BORINGBATTLECRY_SERIES_ID = 'boringbattlecrys-malfoid-stories'
+
+# One list. Case-insensitive. Atlantis is not in it: a myth title is not a
+# crossover. Atlantis counts only beside one of these names, or as SGA /
+# "Stargate Atlantis" (the word Stargate is already in the list).
+STARGATE_CROSSOVER_RE = re.compile(
+    r'(?i)(?:'
+    r'\bstargate\b'
+    r'|\bsg[\s\-]?1\b'
+    r'|\bsgc\b'
+    r'|\bsga\b'
+    r"|\bgoa'?uld\b"
+    r'|\bjaffa\b'
+    r'|\basgard\b'
+    r"|\btok'?ra\b"
+    r')'
+)
 
 # A number or a milestone verb has to sit with the word. "followers of
 # Voldemort" in a caption is not follower-count art.
@@ -131,10 +151,17 @@ def union_field_params():
 
 
 def redact_page(page):
-    """Drop article bodies before a response is logged, stored, or ingested."""
+    """Drop article bodies before a response is logged, stored, or ingested.
+
+    A Stargate hint in the title, preview, or cover is kept as a boolean on
+    the post. The preview text itself is still removed.
+    """
     if not isinstance(page, dict):
         return page
+    media = update.media_by_key(page)
     for post in page.get('data') or []:
+        if isinstance(post, dict) and is_stargate_crossover(crossover_hint_text(post, media)):
+            post['_stargate_crossover'] = True
         update.redact_article_body(post)
     includes = page.get('includes') or {}
     if isinstance(includes, dict):
@@ -279,6 +306,10 @@ def classify_post(series, post, media_map=None):
     """Return a Decision. Does not modify the series."""
     if not isinstance(post, dict) or not post.get('id'):
         return Decision('skip', '0', 'post has no id', withhold=True)
+    # Peek before the body fields are dropped. The hint is a boolean, not a copy.
+    stargate = bool(post.pop('_stargate_crossover', False))
+    if not stargate:
+        stargate = is_stargate_crossover(crossover_hint_text(post, media_map))
     update.redact_article_body(post)
     raw, latest, _edits = _ids(post)
     if update.post_is_removed(post) or update.removed_series_reason(series):
@@ -319,6 +350,9 @@ def classify_post(series, post, media_map=None):
         return _skip(latest, info or 'not an X Article', raw)
     if mode in ('story', 'prefix'):
         kind, info = update.classify_story(post, series)
+        if kind == 'article' and mode == 'prefix' and boringbattlecry_series(series) and stargate:
+            return Decision(
+                'skip', latest, STARGATE_REASON, withhold=True, raw_id=raw)
         if kind == 'article':
             return _add(latest, info, raw)
         return _skip(latest, info or 'not an X Article', raw)
@@ -336,7 +370,10 @@ def classify_post(series, post, media_map=None):
 
 
 def force_include(decision, include_ids):
-    """--include adds a withheld comic post. It does not turn a reply into a chapter."""
+    """--include adds a withheld post: an uncertain comic, or a Stargate crossover.
+
+    It does not turn a reply, a repost, or a non-article into a chapter.
+    """
     wanted = {str(i) for i in include_ids or []}
     if decision.post_id not in wanted and decision.raw_id not in wanted:
         return decision
@@ -367,6 +404,73 @@ def iter_posts(pages):
             if isinstance(post, dict) and post.get('id'):
                 update.redact_article_body(post)
                 yield post, media
+
+
+def _fold_apostrophes(text):
+    return (text or '').replace('\u2019', "'").replace('\u2018', "'").replace('\u02bc', "'")
+
+
+def is_stargate_crossover(text):
+    """True when text names a Stargate crossover.
+
+    The names live in STARGATE_CROSSOVER_RE. Atlantis by itself is not one
+    of them. "Stargate Atlantis" matches on Stargate, and Atlantis next to
+    any other listed name matches on that name. A bare Atlantis title does not.
+    """
+    folded = _fold_apostrophes(text)
+    if not folded.strip():
+        return False
+    return STARGATE_CROSSOVER_RE.search(folded) is not None
+
+
+def _text_bits(value):
+    if isinstance(value, str) and value.strip():
+        return [value]
+    return []
+
+
+def _cover_bits(cover, media_map):
+    bits = []
+    key = None
+    if isinstance(cover, dict):
+        for field in ('alt_text', 'ext_alt_text', 'title', 'description'):
+            bits.extend(_text_bits(cover.get(field)))
+        info = cover.get('media_info')
+        if isinstance(info, dict):
+            for field in ('alt_text', 'ext_alt_text', 'title', 'description'):
+                bits.extend(_text_bits(info.get(field)))
+        raw_key = cover.get('media_key')
+        if isinstance(raw_key, str):
+            key = raw_key
+    elif isinstance(cover, str):
+        key = cover
+    if key and media_map and key in media_map:
+        media = media_map[key]
+        if isinstance(media, dict):
+            bits.extend(_text_bits(media.get('alt_text')))
+            bits.extend(_text_bits(media.get('ext_alt_text')))
+    return bits
+
+
+def crossover_hint_text(post, media_map=None):
+    """Title, preview, and cover text. Article plain_text is not included."""
+    if not isinstance(post, dict):
+        return ''
+    parts = _text_bits(update.article_title(post))
+    art = post.get('article')
+    if isinstance(art, dict):
+        parts.extend(_text_bits(art.get('preview_text')))
+        parts.extend(_cover_bits(art.get('cover_media'), media_map))
+    # A preview copied onto the post itself, never the body.
+    parts.extend(_text_bits(post.get('preview_text')))
+    return '\n'.join(parts)
+
+
+def boringbattlecry_series(series):
+    if (series or {}).get('id') == BORINGBATTLECRY_SERIES_ID:
+        return True
+    user = ((series or {}).get('author') or {}).get('username') or ''
+    return user.lower() == 'boringbattlecry'
 
 
 def chapter_post_ids(series):

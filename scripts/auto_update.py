@@ -239,8 +239,8 @@ def classify_pages(series, pages, include_ids):
             continue
         decision = qualify.classify_post(view, post, media)
         decision = qualify.force_include(decision, include_ids)
-        if (str(post.get('id')) in include_ids or decision.post_id in include_ids
-                and decision.action == 'skip' and not decision.withhold):
+        named = str(post.get('id')) in include_ids or decision.post_id in include_ids
+        if named and decision.action == 'skip' and not decision.withhold:
             log.warning(
                 '--include %s stays skipped [%s]. That post is not a chapter under the current rules.',
                 decision.post_id, decision.reason)
@@ -304,7 +304,10 @@ def log_rows(data, series, rows):
                 decision.post_id, decision.reason, decision.label, decision.post_id)
         elif decision.action == 'skip':
             skips += 1
-            log.info('  skip %s [%s]', decision.post_id, decision.reason)
+            if decision.reason == qualify.STARGATE_REASON:
+                log.info('  skipped: %s (%s)', qualify.STARGATE_REASON, decision.post_id)
+            else:
+                log.info('  skip %s [%s]', decision.post_id, decision.reason)
     log.info('[%s] %d to add, %d edits, %d skipped, %d uncertain.',
              series['id'], adds, updates, skips, uncertain)
     for decision, _post, _media in rows:
@@ -372,6 +375,10 @@ def remember_withheld(series, rows):
     count = 0
     for decision, post, _media in rows:
         if not decision.withhold:
+            continue
+        # A Stargate crossover is not recorded and does not move newest_post_id.
+        # Recording it would change chapters.json and rebuild the site.
+        if decision.reason == qualify.STARGATE_REASON:
             continue
         seen = update.known_post_ids(series)
         if decision.post_id in seen:
@@ -673,7 +680,7 @@ def parse_args(argv):
     parser.add_argument('--series', action='append', default=[], metavar='SLUG',
                         help='limit the run to this series id; repeat for more than one')
     parser.add_argument('--include', action='append', default=[], metavar='POST_ID',
-                        help='add this comic post even if classification was uncertain')
+                        help='add a withheld post (an uncertain comic, or a BoringBattlecry Stargate crossover)')
     parser.add_argument('--wait', action='store_true',
                         help='after a push, poll GitHub Pages until each new post id is served')
     parser.add_argument('--wait-timeout', type=int, default=180, metavar='SECONDS')
