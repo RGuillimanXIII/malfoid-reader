@@ -112,6 +112,7 @@ class QualificationTests(unittest.TestCase):
             'silver-and-mud': 'All parts',
             'flirt': 'All parts',
             'harrydraconias-malfoid-comics': 'All parts',
+            'dapacemdomines-malfoid-comics': 'All parts',
         }
         self.assertEqual(set(words), {series['id'] for series in self.data['series']})
         sha8 = SHA[-8:]
@@ -160,7 +161,11 @@ class QualificationTests(unittest.TestCase):
                         'note_tweet': {'text': flirt_text(chapter)},
                     }
                 elif mode == 'comic':
-                    if chapter.get('part') is not None:
+                    heading = update.sample_comic_heading(series, chapter)
+                    if heading:
+                        text = heading
+                        attach, media = panels(2)
+                    elif chapter.get('part') is not None:
                         text = chapter['title']
                         attach, media = panels(1)
                     else:
@@ -451,6 +456,142 @@ class QualificationTests(unittest.TestCase):
 
         old, media = post('50', 'Year 1:')
         self.assertEqual(qualify.classify_post(comic, old, media).reason, 'not part of the listed comics')
+
+    def test_deathly_hallows_heading_is_the_next_part(self):
+        series = fresh(series_by_id(self.data, 'dapacemdomines-malfoid-comics'))
+        author = series['author']['id']
+        self.assertEqual(series['author']['username'], 'da_pacem')
+        self.assertEqual(qualify.reply_word(series), 'All parts')
+
+        def post(pid, text, refs=None, count=2):
+            body = {
+                'id': pid, 'author_id': author, 'text': text,
+                'created_at': '2026-12-07T12:00:00.000Z',
+            }
+            media = {}
+            if count:
+                attach, media = panels(count)
+                body['attachments'] = attach
+            if refs:
+                body['referenced_tweets'] = refs
+            return body, media
+
+        first, media = post('930', 'The very 1st #malfoid Deathly Hallows post.')
+        decision = qualify.classify_post(series, first, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Deathly Hallows Part 1')
+        self.assertFalse(decision.withhold)
+
+        for number, word in (
+                (2, '2nd'), (3, '3rd'), (11, '11th'), (12, '12th'),
+                (13, '13th'), (21, '21st'), (22, '22nd'), (23, '23rd')):
+            body, media = post(str(930 + number), 'The %s #malfoid Deathly Hallows post.' % word, count=1)
+            decision = qualify.classify_post(series, body, media)
+            self.assertEqual(decision.action, 'add', word)
+            self.assertEqual(decision.label, 'Deathly Hallows Part %d' % number)
+
+        extra, media = post(
+            '960',
+            'The 14th #malfoid Deathly Hallows post. 3 strips. (Following up the courtyard scene)\n\n'
+            '#malfoid #Malfoy #HarryPotter https://t.co/BfL54G7ERB')
+        self.assertEqual(qualify.classify_post(series, extra, media).action, 'add')
+
+        quoted, media = post(
+            '961', 'The 27th #malfoid Deathly Hallows post. 2 strips.',
+            [{'type': 'quoted', 'id': '960'}], count=1)
+        decision = qualify.classify_post(series, quoted, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Deathly Hallows Part 27')
+
+        bonus, media = post(
+            '2123861905957876181',
+            'The next #malfoid Deathly Hallows post will be up tomorrow. '
+            'For now, here are Harry and Dracy after the main story watching a movie')
+        decision = qualify.classify_post(series, bonus, media)
+        self.assertEqual(decision.action, 'skip')
+        self.assertEqual(decision.reason, 'not part of the listed comics')
+        self.assertFalse(decision.withhold)
+        forced = qualify.force_include(decision, ['2123861905957876181'])
+        self.assertEqual(forced.action, 'skip')
+
+        reply, media = post('962', 'The 28th #malfoid Deathly Hallows post.', [{'type': 'replied_to', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, reply, media).reason, 'reply')
+        repost, media = post('963', 'The 28th #malfoid Deathly Hallows post.', [{'type': 'retweeted', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, repost, media).reason, 'repost')
+        empty, _media = post('964', 'The 28th #malfoid Deathly Hallows post.', count=0)
+        self.assertEqual(qualify.classify_post(series, empty, {}).reason, 'not a comic page')
+        other, media = post('965', 'Year 7, part 1:')
+        self.assertEqual(qualify.classify_post(series, other, media).reason, 'not part of the listed comics')
+
+        series['chapters'] = [{
+            'arc': 'deathly-hallows', 'part': '13', 'post_ids': ['2125965957768355877'],
+            'title': 'Deathly Hallows Part 13',
+            'summary': 'The 13th Deathly Hallows post.',
+        }]
+        duplicate, media = post('2130000000000000001', 'The 13th #malfoid Deathly Hallows post. 4 strip.')
+        decision = qualify.classify_post(series, duplicate, media)
+        self.assertEqual(decision.action, 'skip')
+        self.assertEqual(decision.reason, 'duplicate part 13')
+        nxt, media = post('2130000000000000002', 'The 27th #malfoid Deathly Hallows post.', count=1)
+        self.assertEqual(qualify.classify_post(series, nxt, media).action, 'add')
+
+    def test_deathly_hallows_ingest_keeps_the_caption(self):
+        series = {
+            'id': 'preview-deathly-hallows',
+            'kind': 'comic',
+            'ingest': 'comic',
+            'author': {'id': '1011144343673921536', 'username': 'da_pacem', 'name': 'DaPacemDomine'},
+            'part_headings': [{'arc': 'deathly-hallows', 'name': 'Deathly Hallows'}],
+            'arcs': [{'id': 'deathly-hallows', 'title': 'Deathly Hallows'}],
+            'chapters': [],
+            'skipped': {},
+            'newest_post_id': '0',
+        }
+        attach, media = panels(2)
+        latest = {
+            'id': '2125965957768355877',
+            'author_id': series['author']['id'],
+            'created_at': '2026-11-26T14:52:37.000Z',
+            'text': 'The 13th #malfoid Deathly Hallows post. 4 strip. '
+                    '(The courtyard scene continued. More to come) \n\n#malfoid https://t.co/cZfTpSdjry',
+            'edit_history_tweet_ids': ['2125963235715334552', '2125965957768355877'],
+            'attachments': attach,
+            'referenced_tweets': [{'type': 'quoted', 'id': '2125657988266697035'}],
+        }
+        bonus = {
+            'id': '2123861905957876181',
+            'author_id': series['author']['id'],
+            'created_at': '2026-11-20T19:31:52.000Z',
+            'text': 'The next #malfoid Deathly Hallows post will be up tomorrow.',
+            'attachments': {'media_keys': ['mk0']},
+        }
+        try:
+            update.ingest_comics(series, [(latest, media), (bonus, media)])
+            self.assertEqual(len(series['chapters']), 1)
+            added = series['chapters'][0]
+            self.assertEqual(added['arc'], 'deathly-hallows')
+            self.assertEqual(added['part'], '13')
+            self.assertEqual(added['post_ids'], ['2125965957768355877'])
+            self.assertEqual(added['title'], 'Deathly Hallows Part 13')
+            self.assertEqual(
+                added['summary'],
+                'The 13th Deathly Hallows post. 4 strip. (The courtyard scene continued. More to come)')
+            self.assertNotIn('needs_review', added)
+            self.assertNotIn('text', added)
+            self.assertNotIn('arc "new"', json.dumps(series))
+            self.assertNotIn('not yet placed', json.dumps(series).lower())
+            self.assertEqual(series['skipped'].get('2125963235715334552'), 'earlier edit of part 13')
+            self.assertEqual(series['skipped'].get('2123861905957876181'), 'not part of the listed comics')
+            side = update.load_sidecar(series)
+            rec = side['2125965957768355877']
+            self.assertNotIn('text', rec)
+            self.assertTrue(rec['caption'].startswith('The 13th Deathly Hallows post.'))
+            self.assertEqual(len(rec['media']), 2)
+            self.assertNotIn('2125657988266697035', json.dumps(rec))
+        finally:
+            folder = os.path.join(update.ROOT, 'preview-deathly-hallows')
+            if os.path.isdir(folder):
+                shutil.rmtree(folder)
 
     def test_karla_is_never_a_chapter(self):
         ids = [series['author']['id'] for series in self.data['series']]

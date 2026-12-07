@@ -39,6 +39,8 @@ REMOVED_USERNAMES = frozenset(('karlaboban97',))
 LOCAL_PHOTO = {
     # Year 1, panel 1. The author's own art, not a generated character.
     'harrydraconias-malfoid-comics': 'harrydraconias-malfoid-comics/media/2125758455105372604-1.jpg',
+    # Deathly Hallows, part 1, panel 1. The author's own art.
+    'dapacemdomines-malfoid-comics': 'dapacemdomines-malfoid-comics/media/2123136941143261634-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -84,6 +86,10 @@ PRESETS = {
     'harrydraconias-malfoid-comics': {
         'layout': 'bottom', 'title': (232, 236, 226), 'accent': (176, 196, 154), 'ink': CREAM,
         'muted': (196, 206, 186), 'veil': (8, 20, 14), 'photo_dark': 0.36, 'mark': 'diamond',
+    },
+    'dapacemdomines-malfoid-comics': {
+        'layout': 'left', 'title': (236, 228, 206), 'accent': (212, 184, 120), 'ink': CREAM,
+        'muted': (186, 176, 154), 'veil': (10, 14, 28), 'photo_dark': 0.42, 'mark': 'bar',
     },
 }
 

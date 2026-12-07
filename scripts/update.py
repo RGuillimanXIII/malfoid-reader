@@ -11,10 +11,12 @@ every source post on the page, so the view is credited to the author. The
 series page is the table of contents and does not embed. Article bodies are
 never stored.
 HarryDraconia's Malfoid Comics (kind "comic") is a table of contents plus one
-page per year part or chapter. Those pages show the author's panels in order
-and the short caption that labels the page. They do not copy post prose.
-Each comic page includes the same hidden embed for every post whose panels
-it shows. The series page does not.
+page per year part or chapter. DaPacemDomine's Malfoid Comics is the same
+kind of page, with one Deathly Hallows section of numbered parts, so a later
+arc can be another section on that author page. Those pages show the author's
+panels in order and the short caption that labels the page. They do not copy
+post prose. Each comic page includes the same hidden embed for every post
+whose panels it shows. The series page does not.
 The panels live under the series media_dir. The sidecar holds captions and
 media records, not a story body.
 No other series may store a post body.
@@ -27,7 +29,8 @@ Usage:
   python3 scripts/update.py --build
       Regenerate index.html, each series page, and each extracted entry page
       from chapters.json. Entry pages are part-N/ or year-N/chapter-M/ under
-      the series. Comic pages are year-N/part-M/ or year-N/chapter-M/. A page
+      the series. Comic pages are year-N/part-M/ or year-N/chapter-M/, or
+      <arc>/part-N/ for a numbered arc that is not a year. A page
       that shows a post's text or panels includes a hidden official embed of
       each of that page's post ids. The series page lists entries and does
       not embed them. Each built page also gets the ordered chapter catalog
@@ -123,6 +126,14 @@ Usage:
       the panels, never the post body. Other replies, reposts, quotes, posts
       with no panels, and posts older than the first listed page are skipped.
       A new page is not marked needs_review and is not put in a holding arc.
+      @da_pacem posts are Deathly Hallows parts only when the text matches
+      "The Nth #malfoid Deathly Hallows post". "very 1st" is part 1. That
+      part is the next page of the Deathly Hallows section. A quote of the
+      previous part is how the posts are chained and is not stored. A reply,
+      a repost, a post with no images, a standalone illustration, and any
+      other post are skipped. A later edit replaces that part. A different
+      post that repeats the same part number is skipped. The sidecar stores
+      the caption and the panels, never the post body.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -531,9 +542,15 @@ def default_arc(series, n):
             return arcs[-1]['id']
         return 'year-4'
     if ingest_mode(series) == 'comic':
+        headings = comic_part_headings(series)
+        if headings:
+            return headings[0]['arc']
         arcs = [a for a in (series.get('arcs') or []) if year_number_from_arc(a.get('id')) is not None]
         if arcs:
             return arcs[-1]['id']
+        named = [a for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
+        if named:
+            return named[-1]['id']
         return 'year-1'
     if n is None:
         return 'new'
@@ -729,6 +746,89 @@ def comic_year_part(caption):
     return int(m.group(1)), (m.group(2) or '1')
 
 
+def comic_part_headings(series):
+    """Numbered arcs whose posts say 'The Nth #malfoid <name> post'."""
+    out = []
+    for spec in (series or {}).get('part_headings') or []:
+        if not isinstance(spec, dict):
+            continue
+        arc = str(spec.get('arc') or '')
+        name = str(spec.get('name') or '').strip()
+        if re.match(r'^[a-z0-9-]+$', arc) and name and arc != 'new':
+            out.append({'arc': arc, 'name': name})
+    return out
+
+
+def ordinal_suffix(n):
+    n = int(n)
+    if 10 <= (n % 100) <= 20:
+        return 'th'
+    return {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+
+
+def comic_heading_ordinal(n):
+    """The author's ordinal. Part 1 is 'very 1st'."""
+    n = int(n)
+    if n == 1:
+        return 'very 1st'
+    return '%d%s' % (n, ordinal_suffix(n))
+
+
+def sample_comic_heading(series, chapter):
+    """A caption that qualifies this numbered part. None for a year comic."""
+    if not chapter or chapter.get('part') is None:
+        return None
+    arc = chapter.get('arc')
+    for spec in comic_part_headings(series):
+        if spec['arc'] == arc:
+            return 'The %s #malfoid %s post.' % (comic_heading_ordinal(chapter['part']), spec['name'])
+    return None
+
+
+def match_comic_part_heading(text, series):
+    """(arc, part, name) for 'The Nth #malfoid <name> post', including 'very 1st'.
+
+    Text after 'post' may continue. The #malfoid hashtag is required. None
+    when this series has no part headings or the text is not one of them.
+    """
+    raw = text or ''
+    for spec in comic_part_headings(series):
+        pattern = (
+            r'(?i)\bthe\s+(?:very\s+)?(\d+)(?:st|nd|rd|th)\s+'
+            r'#malfoid\s+' + re.escape(spec['name']) + r'\s+post\b'
+        )
+        found = re.search(pattern, raw)
+        if found:
+            return spec['arc'], str(int(found.group(1))), spec['name']
+    return None
+
+
+def comic_headed_title(name, part):
+    return '%s Part %s' % (name, part)
+
+
+def ensure_headed_arc(series, arc_id, title):
+    """Return a named comic arc, creating it at the end when it is new."""
+    if not re.match(r'^[a-z0-9-]+$', arc_id or '') or arc_id == 'new':
+        sys.exit('refusing comic arc %s' % arc_id)
+    arcs = series.setdefault('arcs', [])
+    for arc in arcs:
+        if arc.get('id') == arc_id:
+            return arc_id
+    arcs.append({'id': arc_id, 'title': title})
+    return arc_id
+
+
+def find_comic_part(series, arc_id, part):
+    want = sort_key({'part': part})
+    for ch in series.get('chapters') or []:
+        if ch.get('arc') != arc_id or ch.get('part') is None:
+            continue
+        if sort_key(ch) == want:
+            return ch
+    return None
+
+
 def comic_part_title(year, part, caption):
     """Display title for a Pensieve page. A bare "Year N" stays "Year N"."""
     if part in (None, '', '1') and not re.search(r'(?i)\bpart\b', caption or ''):
@@ -747,26 +847,31 @@ def comic_title_from_caption(caption):
     return sentence
 
 
-def comic_place_key(ch):
+def comic_place_key(series, ch):
+    """Year arcs stay in year order. Named arcs follow them, in arc-list order."""
     year = year_number_from_arc(ch.get('arc'))
-    if year is None:
-        year = 10 ** 9
+    if year is not None:
+        group = (0, year)
+    else:
+        ids = [a.get('id') for a in series.get('arcs') or []]
+        arc = ch.get('arc')
+        group = (1, ids.index(arc) if arc in ids else len(ids))
     if ch.get('part') is not None:
-        return (year, 0, sort_key(ch))
+        return (group, 0, sort_key(ch))
     if ch.get('chapter') is not None:
-        return (year, 1, sort_key(ch))
-    return (year, 2, (10 ** 9,))
+        return (group, 1, sort_key(ch))
+    return (group, 2, (10 ** 9,))
 
 
 def insert_comic_entry(series, entry):
-    """Insert a comic page in year order. Never a holding arc."""
+    """Insert a comic page in story order. Never a holding arc."""
     entry.pop('needs_review', None)
     entry.pop('text', None)
     if entry.get('arc') == 'new':
         sys.exit('refusing to place a comic page in the holding arc')
-    key = comic_place_key(entry)
+    key = comic_place_key(series, entry)
     for i, ch in enumerate(series['chapters']):
-        if comic_place_key(ch) > key:
+        if comic_place_key(series, ch) > key:
             series['chapters'].insert(i, entry)
             return
     series['chapters'].append(entry)
@@ -832,6 +937,18 @@ def comic_record(series, p, media_map, year=None, part=None, chapter=None):
 
 
 def ingest_comics(series, rows):
+    """Comic pages only. Captions and panels, never a post body.
+
+    A series with part_headings numbers its pages from
+    "The Nth #malfoid <name> post". HarryDraconia has no such headings.
+    """
+    if comic_part_headings(series):
+        ingest_headed_comics(series, rows)
+        return
+    _ingest_year_comics(series, rows)
+
+
+def _ingest_year_comics(series, rows):
     """HarryDraconia: comic pages only. Captions and panels, never a post body.
 
     A "Year N" or "Year N, part M" caption joins that year as its next part,
@@ -936,6 +1053,154 @@ def ingest_comics(series, rows):
         cache_post(series, latest, p, {})
         insert_comic_entry(series, entry)
         side[latest] = rec
+        seen.add(latest)
+        added.append((latest, entry['arc'], entry['title']))
+    if json.dumps(side, sort_keys=True) != side_before:
+        save_sidecar(series, side)
+    print('[%s] Added %d new page(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
+def _skip_other_edits(series, seen, edits, latest, why):
+    for eid in edits:
+        if eid == latest or eid in seen:
+            continue
+        remember_skipped(series, seen, eid, why)
+
+
+def ingest_headed_comics(series, rows):
+    """Numbered parts for one author. Captions and panels, never a post body.
+
+    A post whose text matches "The Nth #malfoid <name> post" is part N of
+    that heading's arc. "very 1st" is part 1. The page title is
+    "<name> Part N". The summary is the post caption, with hashtags and
+    t.co links removed, not a retelling. A quote of the previous part is
+    kept and is not stored. Replies, reposts, posts with no images, and
+    posts that do not match a heading are skipped. A later edit of the
+    same post replaces that part. A different post that repeats the part
+    number is skipped. Nothing is marked needs_review and nothing is
+    placed in a not-yet-placed arc.
+    """
+    seen = known_post_ids(series)
+    side = load_sidecar(series)
+    side_before = json.dumps(side, sort_keys=True)
+    added, skipped = [], []
+    listed = [int(pid) for ch in series.get('chapters') or []
+              for pid in ch.get('post_ids') or [] if str(pid).isdigit()]
+    floor = min(listed) if listed else 0
+    for p, media in rows:
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            for ch in series['chapters']:
+                if not (set(ch.get('post_ids') or []) & set(edits)):
+                    continue
+                old = str(ch['post_ids'][0])
+                if latest not in seen and old.isdigit() and int(latest) > int(old):
+                    ch['post_ids'][0] = latest
+                    ch.pop('needs_review', None)
+                    ch.pop('text', None)
+                    match = match_comic_part_heading(full_text(p), series)
+                    if match:
+                        _arc, part, name = match
+                        ch['part'] = str(part)
+                        ch['title'] = comic_headed_title(name, part)
+                    caption = comic_caption(full_text(p))
+                    if caption:
+                        ch['summary'] = caption[:CAPTION_LIMIT]
+                    series.setdefault('skipped', {})[old] = 'earlier edit'
+                    seen.add(latest)
+                    prev = side.pop(old, None)
+                    rec = comic_record(
+                        series, p, media, None, ch.get('part'), ch.get('chapter'))
+                    if prev:
+                        carry_media_hashes(series, prev, rec)
+                    side[latest] = rec
+                    added.append((latest, 'latest edit', ch.get('title') or ''))
+                break
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            continue
+        if floor and latest.isdigit() and int(latest) < floor:
+            remember_skipped(series, seen, latest, 'not part of the listed comics')
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            skipped.append((latest, 'not part of the listed comics'))
+            continue
+        refs = ref_map(p)
+        if 'retweeted' in refs:
+            remember_skipped(series, seen, latest, 'repost')
+            skipped.append((latest, 'repost'))
+            continue
+        if 'replied_to' in refs:
+            remember_skipped(series, seen, latest, 'reply')
+            skipped.append((latest, 'reply'))
+            continue
+        match = match_comic_part_heading(full_text(p), series)
+        if match is None:
+            remember_skipped(series, seen, latest, 'not part of the listed comics')
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            skipped.append((latest, 'not part of the listed comics'))
+            continue
+        arc_id, part, name = match
+        items = comic_media_from_post(series, p, media, latest)
+        if not items:
+            remember_skipped(series, seen, latest, 'not a comic page')
+            skipped.append((latest, 'not a comic page'))
+            continue
+        _skip_other_edits(series, seen, edits, latest, 'earlier edit of part %s' % part)
+        existing = find_comic_part(series, arc_id, part)
+        date = (p.get('created_at') or '')[:10]
+        caption = comic_caption(full_text(p))
+        title = comic_headed_title(name, part)
+        if existing:
+            old = str((existing.get('post_ids') or [''])[0])
+            same_post = old in set(edits)
+            if same_post and latest != old and old.isdigit() and int(latest) > int(old):
+                existing['post_ids'] = [latest]
+                existing.pop('needs_review', None)
+                existing.pop('text', None)
+                existing['title'] = title
+                if caption:
+                    existing['summary'] = caption[:CAPTION_LIMIT]
+                if date:
+                    existing['date'] = date
+                series.setdefault('skipped', {})[old] = 'earlier edit of part %s' % part
+                seen.add(old)
+                seen.add(latest)
+                prev = side.pop(old, None)
+                rec = comic_record(series, p, media, None, part, None)
+                if prev:
+                    carry_media_hashes(series, prev, rec)
+                side[latest] = rec
+                cache_post(series, latest, p, {})
+                added.append((latest, 'latest edit', title))
+            else:
+                why = ('earlier edit of part %s' % part) if same_post else ('duplicate part %s' % part)
+                remember_skipped(series, seen, latest, why)
+                skipped.append((latest, why))
+            continue
+        ensure_headed_arc(series, arc_id, name)
+        entry = {
+            'arc': arc_id,
+            'part': str(part),
+            'post_ids': [latest],
+            'title': title,
+            'summary': caption[:CAPTION_LIMIT] if caption else (
+                ('Posted %s.' % date) if date else title),
+        }
+        if date:
+            entry['date'] = date
+        entry.pop('text', None)
+        entry.pop('needs_review', None)
+        cache_post(series, latest, p, {})
+        insert_comic_entry(series, entry)
+        side[latest] = comic_record(series, p, media, None, part, None)
         seen.add(latest)
         added.append((latest, entry['arc'], entry['title']))
     if json.dumps(side, sort_keys=True) != side_before:
@@ -1804,6 +2069,12 @@ def cache_post(series, pid, p, extra):
             rec['year'] = year
             rec['part'] = part
             rec['title'] = comic_part_title(year, part, caption)
+        headed = match_comic_part_heading(full_text(p), series)
+        if headed:
+            arc, part, name = headed
+            rec['arc'] = arc
+            rec['part'] = part
+            rec['title'] = comic_headed_title(name, part)
     else:
         rec['text'] = clean(full_text(p))
         rec['article_title'] = article_title(p) or None
@@ -2876,9 +3147,12 @@ def chapter_anchor_label(series, ch, label):
     """
     yn = year_number_from_arc(ch.get('arc'))
     if series.get('kind') == 'comic':
-        if yn is None:
-            return label
         kind = 'p' if ch.get('part') is not None else 'c'
+        if yn is None:
+            arc = slug_piece(ch.get('arc') or '')
+            if arc:
+                return '%s-%s-%s' % (arc, kind, label)
+            return label
         return '%s-%s-%s' % (yn, kind, label)
     if ingest_mode(series) == 'letter':
         sub = chapter_subsection(series, ch)
@@ -3020,7 +3294,12 @@ def entry_slug(series, ch, label):
     if mode == 'comic':
         yn = year_number_from_arc(ch.get('arc'))
         if yn is None:
-            return 'page-%s' % piece
+            arc = slug_piece(ch.get('arc') or 'page')
+            if ch.get('part') is not None:
+                return '%s/part-%s' % (arc, piece)
+            if ch.get('chapter') is not None:
+                return '%s/chapter-%s' % (arc, piece)
+            return arc
         if ch.get('part') is not None:
             return 'year-%d/part-%s' % (yn, piece)
         if ch.get('chapter') is not None:
@@ -3569,11 +3848,14 @@ def progress_key(series, ch):
         mode = ingest_mode(series)
         year = year_number_from_arc(ch.get('arc'))
         if mode == 'comic':
-            y = year if year is not None else 0
+            if year is not None:
+                prefix = 'y%d' % year
+            else:
+                prefix = slug_piece(ch.get('arc') or 'c')
             if ch.get('chapter') is not None:
-                key = 'y%dc%s' % (y, ch['chapter'])
+                key = '%sc%s' % (prefix, ch['chapter'])
             elif ch.get('part') is not None:
-                key = 'y%dp%s' % (y, ch['part'])
+                key = '%sp%s' % (prefix, ch['part'])
             else:
                 key = ''
         elif mode == 'year' and ch.get('chapter') is not None:
@@ -6323,6 +6605,123 @@ def self_test(d):
         sys.exit('self-test: Year 7 part 2 is marked for review or held aside')
     if 'href="../../year-7/part-1/"' not in part2 or 'href="../../year-7/chapter-1/"' not in part2:
         sys.exit('self-test: Year 7 part 2 does not continue into Year 7 chapter 1')
+    pace = next((s for s in d['series'] if s['id'] == 'dapacemdomines-malfoid-comics'), None)
+    if pace is None:
+        sys.exit('self-test: DaPacemDomine comics series is missing')
+    if pace.get('kind') != 'comic' or pace.get('ingest') != 'comic' or pace.get('section') != 'comics':
+        sys.exit('self-test: DaPacemDomine comics kind, ingest, or section is wrong')
+    if (pace.get('author') or {}).get('id') != '1011144343673921536':
+        sys.exit('self-test: DaPacemDomine author id is wrong')
+    if (pace.get('author') or {}).get('username') != 'da_pacem':
+        sys.exit('self-test: DaPacemDomine author handle is wrong')
+    if pace.get('title') != "DaPacemDomine's Malfoid Comics":
+        sys.exit('self-test: DaPacemDomine home card title is wrong')
+    if pace.get('newest_post_id') != '2129944581068239209':
+        sys.exit('self-test: DaPacemDomine newest_post_id is wrong')
+    if pace.get('source_query') != 'from:da_pacem -is:retweet':
+        sys.exit('self-test: DaPacemDomine source_query is wrong')
+    if pace.get('include_in_preview_alt') is not False:
+        sys.exit('self-test: DaPacemDomine comics would change the frozen home preview alt')
+    headings = pace.get('part_headings') or []
+    if headings != [{'arc': 'deathly-hallows', 'name': 'Deathly Hallows'}]:
+        sys.exit('self-test: Deathly Hallows part heading is wrong')
+    if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in pace['chapters']):
+        sys.exit('self-test: a Deathly Hallows page stores a body, needs review, or sits in the holding arc')
+    if len(pace['chapters']) != 26:
+        sys.exit('self-test: Deathly Hallows part count is %d' % len(pace['chapters']))
+    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 27)]:
+        sys.exit('self-test: Deathly Hallows parts are out of order')
+    if any(ch.get('arc') != 'deathly-hallows' or ch.get('title') != 'Deathly Hallows Part %s' % ch.get('part')
+           for ch in pace['chapters']):
+        sys.exit('self-test: a Deathly Hallows page is not in that section or is mistitled')
+    if pace['chapters'][0].get('summary') != 'The very 1st Deathly Hallows post.':
+        sys.exit('self-test: part 1 summary is not the post caption')
+    if any(not (ch.get('summary') or '').startswith('The ') or 'Deathly Hallows post' not in ch.get('summary', '')
+           for ch in pace['chapters']):
+        sys.exit('self-test: a Deathly Hallows summary is not the post caption')
+    for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored'):
+        blob = ((pace.get('blurb') or '') + ' ' + (pace.get('page_credit') or '')).lower()
+        if banned in blob:
+            sys.exit('self-test: Deathly Hallows description mentions %s' % banned)
+    if pace['skipped'].get('2123861905957876181') != 'not part of the listed comics':
+        sys.exit('self-test: the bonus illustration was not skipped')
+    if '2125963235715334552' not in pace.get('skipped', {}) or '2127151248885551274' not in pace.get('skipped', {}):
+        sys.exit('self-test: superseded Deathly Hallows edits were not skipped')
+    for dup in ('2125963235715334552', '2127151248885551274', '2123861905957876181'):
+        if any(dup in (ch.get('post_ids') or []) for ch in pace['chapters']):
+            sys.exit('self-test: skipped post %s is listed as a part' % dup)
+    pace_side = load_sidecar(pace)
+    pace_images = []
+    for rec in pace_side.values():
+        if rec.get('text'):
+            sys.exit('self-test: Deathly Hallows sidecar stores a post body')
+        pace_images.extend(rec.get('media') or [])
+    if len(pace_images) != 63:
+        sys.exit('self-test: Deathly Hallows panel count is %d' % len(pace_images))
+    pace_ordered = ordered_entries(pace)
+    pace_slugs = [slug for _ch, _label, slug in pace_ordered]
+    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-26':
+        sys.exit('self-test: Deathly Hallows page paths are %s .. %s' % (pace_slugs[0], pace_slugs[-1]))
+    if len(pace_slugs) != 26 or len(set(pace_slugs)) != 26:
+        sys.exit('self-test: Deathly Hallows page paths are not unique')
+    harry_at = home_html.find('href="harrydraconias-malfoid-comics/"')
+    pace_at = home_html.find('href="dapacemdomines-malfoid-comics/"')
+    if harry_at < 0 or pace_at < harry_at:
+        sys.exit('self-test: DaPacemDomine comics are not listed after HarryDraconia')
+    if "DaPacemDomine&#x27;s Malfoid Comics" not in home_html and "DaPacemDomine's Malfoid Comics" not in home_html:
+        sys.exit('self-test: home page does not name DaPacemDomine comics')
+    pace_index = os.path.join(ROOT, 'dapacemdomines-malfoid-comics', 'index.html')
+    if not os.path.isfile(pace_index):
+        sys.exit('self-test: DaPacemDomine comics page is missing; run --build')
+    pace_toc = open(pace_index, encoding='utf-8').read()
+    if 'Deathly Hallows' not in pace_toc or 'href="deathly-hallows/part-1/"' not in pace_toc:
+        sys.exit('self-test: Deathly Hallows section is missing from the contents')
+    if 'href="deathly-hallows/part-26/"' not in pace_toc:
+        sys.exit('self-test: Deathly Hallows part 26 is missing from the contents')
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
+        if banned in pace_toc:
+            sys.exit('self-test: Deathly Hallows contents contain %s' % banned)
+    def pace_page(slug):
+        path = os.path.join(ROOT, 'dapacemdomines-malfoid-comics', slug, 'index.html')
+        if not os.path.isfile(path):
+            sys.exit('self-test: missing Deathly Hallows page %s' % slug)
+        return open(path, encoding='utf-8').read()
+    pace_counts = {
+        'deathly-hallows/part-1': 4,
+        'deathly-hallows/part-2': 1,
+        'deathly-hallows/part-13': 4,
+        'deathly-hallows/part-26': 3,
+    }
+    for slug, count in pace_counts.items():
+        page = pace_page(slug)
+        if page.count('<img ') != count:
+            sys.exit('self-test: %s does not show %d panels' % (slug, count))
+        if '<div class="letter">' in page or 'needs_review' in page or 'not yet placed' in page.lower():
+            sys.exit('self-test: %s copies prose or is held aside' % slug)
+    opening = pace_page('deathly-hallows/part-1')
+    if 'https://x.com/da_pacem/status/2123136941143261634' not in opening:
+        sys.exit('self-test: Deathly Hallows part 1 does not link to the original post')
+    if '2122750355381580070' in opening:
+        sys.exit('self-test: Deathly Hallows part 1 includes the quoted post')
+    if 'Art by DaPacemDomine (@da_pacem)' not in opening:
+        sys.exit('self-test: Deathly Hallows panels are not credited')
+    if 'The very 1st Deathly Hallows post.' not in opening:
+        sys.exit('self-test: Deathly Hallows part 1 does not show the caption')
+    closing = pace_page('deathly-hallows/part-26')
+    if '2129944581068239209' not in closing or 'Deathly Hallows Part 26' not in closing:
+        sys.exit('self-test: Deathly Hallows part 26 page is wrong')
+    for ch, _label, slug in pace_ordered:
+        page = pace_page(slug)
+        assert_credit_embed(page, pace, ch.get('post_ids') or [], 'dapacemdomines-malfoid-comics/%s' % slug)
+        if 'tw-pending' in page:
+            sys.exit('self-test: Deathly Hallows page %s lazy-loads the credit embed' % slug)
+    _pace_text, pace_prog = embedded_progress(os.path.join(
+        ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-1', 'index.html'))
+    pace_ids = [c['id'] for c in pace_prog['chapters']]
+    if (pace_prog.get('current') != 'deathly-hallowsp1'
+            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 27)]
+            or any(c['where'] != 'page' for c in pace_prog['chapters'])):
+        sys.exit('self-test: Deathly Hallows progress order is wrong')
     trial = {
         'id': 'comic-review-trial',
         'kind': 'comic',
@@ -6540,6 +6939,8 @@ def main():
                 entry['part'] = c['part']
             if c.get('chapter') is not None:
                 entry['chapter'] = c['chapter']
+            if c.get('arc') and not c.get('year'):
+                entry['arc'] = c['arc']
             if c.get('year'):
                 entry['arc'] = ensure_year_arc(series, c['year'])
             entry['title'] = a.title or c.get('title') or (caption[:80] if caption else entry['title'])

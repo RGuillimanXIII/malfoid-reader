@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics and DaPacemDomine's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics and DaPacemDomine's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
  "updated": "2026-12-07",
  "series": [
@@ -6036,6 +6036,488 @@
      "year": 7,
      "part": "2",
      "title": "Year 7, part 2"
+    }
+   }
+  },
+  {
+   "id": "dapacemdomines-malfoid-comics",
+   "title": "DaPacemDomine's Malfoid Comics",
+   "kind": "comic",
+   "ingest": "comic",
+   "section": "comics",
+   "include_in_preview_alt": false,
+   "blurb": "Harry and Dracy in the last year of the war. She still wakes from the night on the Astronomy Tower, and Harry is caught in that same night with her.",
+   "page_credit": "Harry and Dracy in the last year of the war. She still wakes from the night on the Astronomy Tower, and Harry is caught in that same night with her.",
+   "media_dir": "dapacemdomines-malfoid-comics/media",
+   "author": {
+    "username": "da_pacem",
+    "id": "1011144343673921536",
+    "name": "DaPacemDomine"
+   },
+   "source_query": "from:da_pacem -is:retweet",
+   "newest_post_id": "2129944581068239209",
+   "updated": "2026-12-07",
+   "part_headings": [
+    {
+     "arc": "deathly-hallows",
+     "name": "Deathly Hallows"
+    }
+   ],
+   "arcs": [
+    {
+     "id": "deathly-hallows",
+     "title": "Deathly Hallows"
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "deathly-hallows",
+     "part": "1",
+     "post_ids": [
+      "2123136941143261634"
+     ],
+     "title": "Deathly Hallows Part 1",
+     "summary": "The very 1st Deathly Hallows post.",
+     "date": "2026-11-18"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "2",
+     "post_ids": [
+      "2123448853949301194"
+     ],
+     "title": "Deathly Hallows Part 2",
+     "summary": "The 2nd Deathly Hallows post.",
+     "date": "2026-11-19"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "3",
+     "post_ids": [
+      "2123501207469928579"
+     ],
+     "title": "Deathly Hallows Part 3",
+     "summary": "The 3rd Deathly Hallows post. 4 strips.",
+     "date": "2026-11-19"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "4",
+     "post_ids": [
+      "2123816362808311936"
+     ],
+     "title": "Deathly Hallows Part 4",
+     "summary": "The 4th Deathly Hallows post. 1 strip.",
+     "date": "2026-11-20"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "5",
+     "post_ids": [
+      "2124195472323801532"
+     ],
+     "title": "Deathly Hallows Part 5",
+     "summary": "The 5th Deathly Hallows post. 3 strips.",
+     "date": "2026-11-21"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "6",
+     "post_ids": [
+      "2124265246575693962"
+     ],
+     "title": "Deathly Hallows Part 6",
+     "summary": "The 6th Deathly Hallows post. 3 strips.",
+     "date": "2026-11-21"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "7",
+     "post_ids": [
+      "2124534946341826577"
+     ],
+     "title": "Deathly Hallows Part 7",
+     "summary": "The 7th Deathly Hallows post. 3 strips.",
+     "date": "2026-11-22"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "8",
+     "post_ids": [
+      "2124639701361737737"
+     ],
+     "title": "Deathly Hallows Part 8",
+     "summary": "The 8th Deathly Hallows post. 3 strips.",
+     "date": "2026-11-22"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "9",
+     "post_ids": [
+      "2124899766991741402"
+     ],
+     "title": "Deathly Hallows Part 9",
+     "summary": "The 9th Deathly Hallows post. 2 strips.",
+     "date": "2026-11-23"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "10",
+     "post_ids": [
+      "2124981864935178603"
+     ],
+     "title": "Deathly Hallows Part 10",
+     "summary": "The 10th Deathly Hallows post. 4 strips.",
+     "date": "2026-11-23"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "11",
+     "post_ids": [
+      "2125344621966561669"
+     ],
+     "title": "Deathly Hallows Part 11",
+     "summary": "The 11th Deathly Hallows post. 1 strip.",
+     "date": "2026-11-24"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "12",
+     "post_ids": [
+      "2125657988266697035"
+     ],
+     "title": "Deathly Hallows Part 12",
+     "summary": "The 12th Deathly Hallows post. 3 strip. (The scene has more to come)",
+     "date": "2026-11-25"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "13",
+     "post_ids": [
+      "2125965957768355877"
+     ],
+     "title": "Deathly Hallows Part 13",
+     "summary": "The 13th Deathly Hallows post. 4 strip. (The courtyard scene continued. More to come)",
+     "date": "2026-11-26"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "14",
+     "post_ids": [
+      "2126393951854924051"
+     ],
+     "title": "Deathly Hallows Part 14",
+     "summary": "The 14th Deathly Hallows post. 3 strips. (Following up the courtyard scene)",
+     "date": "2026-11-27"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "15",
+     "post_ids": [
+      "2126474913292935571"
+     ],
+     "title": "Deathly Hallows Part 15",
+     "summary": "The 15th Deathly Hallows post. 1 strip",
+     "date": "2026-11-28"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "16",
+     "post_ids": [
+      "2126685449343381775"
+     ],
+     "title": "Deathly Hallows Part 16",
+     "summary": "The 16th Deathly Hallows post. 2 strips.",
+     "date": "2026-11-28"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "17",
+     "post_ids": [
+      "2126770851148411304"
+     ],
+     "title": "Deathly Hallows Part 17",
+     "summary": "The 17th Deathly Hallows post. 2 strips.",
+     "date": "2026-11-28"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "18",
+     "post_ids": [
+      "2127152314238820718"
+     ],
+     "title": "Deathly Hallows Part 18",
+     "summary": "The 18th Deathly Hallows post. 2 strips. (Extended montage)",
+     "date": "2026-11-29"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "19",
+     "post_ids": [
+      "2127473144390926401"
+     ],
+     "title": "Deathly Hallows Part 19",
+     "summary": "The 19th Deathly Hallows post. 3 strips. (Extended montage continued)",
+     "date": "2026-11-30"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "20",
+     "post_ids": [
+      "2127868551755403550"
+     ],
+     "title": "Deathly Hallows Part 20",
+     "summary": "The 20th Deathly Hallows post. 3 strips. (Extended montage continued)",
+     "date": "2026-12-01"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "21",
+     "post_ids": [
+      "2128160637780160673"
+     ],
+     "title": "Deathly Hallows Part 21",
+     "summary": "The 21st Deathly Hallows post. 2 strips. (Extended montage concluded. More to come)",
+     "date": "2026-12-02"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "22",
+     "post_ids": [
+      "2128524808388489271"
+     ],
+     "title": "Deathly Hallows Part 22",
+     "summary": "The 22nd Deathly Hallows post. 1 strip.",
+     "date": "2026-12-03"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "23",
+     "post_ids": [
+      "2129006963157762192"
+     ],
+     "title": "Deathly Hallows Part 23",
+     "summary": "The 23rd Deathly Hallows post. 2 strips.",
+     "date": "2026-12-05"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "24",
+     "post_ids": [
+      "2129225515487858853"
+     ],
+     "title": "Deathly Hallows Part 24",
+     "summary": "The 24th Deathly Hallows post. 2 strips.",
+     "date": "2026-12-05"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "25",
+     "post_ids": [
+      "2129655780827910528"
+     ],
+     "title": "Deathly Hallows Part 25",
+     "summary": "The 25th Deathly Hallows post. 1 strip.",
+     "date": "2026-12-06"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "26",
+     "post_ids": [
+      "2129944581068239209"
+     ],
+     "title": "Deathly Hallows Part 26",
+     "summary": "The 26th Deathly Hallows post. 3 strips.",
+     "date": "2026-12-07"
+    }
+   ],
+   "skipped": {
+    "2123861905957876181": "not part of the listed comics",
+    "2125963235715334552": "earlier edit of part 13",
+    "2127151248885551274": "earlier edit of part 18"
+   },
+   "posts_cache": {
+    "2123136941143261634": {
+     "created_at": "2026-11-18T19:31:07.000Z",
+     "caption": "The very 1st Deathly Hallows post.",
+     "arc": "deathly-hallows",
+     "part": "1",
+     "title": "Deathly Hallows Part 1"
+    },
+    "2123448853949301194": {
+     "created_at": "2026-11-19T16:10:33.000Z",
+     "caption": "The 2nd Deathly Hallows post.",
+     "arc": "deathly-hallows",
+     "part": "2",
+     "title": "Deathly Hallows Part 2"
+    },
+    "2123501207469928579": {
+     "created_at": "2026-11-19T19:38:35.000Z",
+     "caption": "The 3rd Deathly Hallows post. 4 strips.",
+     "arc": "deathly-hallows",
+     "part": "3",
+     "title": "Deathly Hallows Part 3"
+    },
+    "2123816362808311936": {
+     "created_at": "2026-11-20T16:30:54.000Z",
+     "caption": "The 4th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "4",
+     "title": "Deathly Hallows Part 4"
+    },
+    "2124195472323801532": {
+     "created_at": "2026-11-21T17:37:20.000Z",
+     "caption": "The 5th Deathly Hallows post. 3 strips.",
+     "arc": "deathly-hallows",
+     "part": "5",
+     "title": "Deathly Hallows Part 5"
+    },
+    "2124265246575693962": {
+     "created_at": "2026-11-21T22:14:36.000Z",
+     "caption": "The 6th Deathly Hallows post. 3 strips.",
+     "arc": "deathly-hallows",
+     "part": "6",
+     "title": "Deathly Hallows Part 6"
+    },
+    "2124534946341826577": {
+     "created_at": "2026-11-22T16:06:17.000Z",
+     "caption": "The 7th Deathly Hallows post. 3 strips.",
+     "arc": "deathly-hallows",
+     "part": "7",
+     "title": "Deathly Hallows Part 7"
+    },
+    "2124639701361737737": {
+     "created_at": "2026-11-22T23:02:33.000Z",
+     "caption": "The 8th Deathly Hallows post. 3 strips.",
+     "arc": "deathly-hallows",
+     "part": "8",
+     "title": "Deathly Hallows Part 8"
+    },
+    "2124899766991741402": {
+     "created_at": "2026-11-23T16:15:57.000Z",
+     "caption": "The 9th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "9",
+     "title": "Deathly Hallows Part 9"
+    },
+    "2124981864935178603": {
+     "created_at": "2026-11-23T21:42:11.000Z",
+     "caption": "The 10th Deathly Hallows post. 4 strips.",
+     "arc": "deathly-hallows",
+     "part": "10",
+     "title": "Deathly Hallows Part 10"
+    },
+    "2125344621966561669": {
+     "created_at": "2026-11-24T21:43:39.000Z",
+     "caption": "The 11th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "11",
+     "title": "Deathly Hallows Part 11"
+    },
+    "2125657988266697035": {
+     "created_at": "2026-11-25T18:28:51.000Z",
+     "caption": "The 12th Deathly Hallows post. 3 strip. (The scene has more to come)",
+     "arc": "deathly-hallows",
+     "part": "12",
+     "title": "Deathly Hallows Part 12"
+    },
+    "2125965957768355877": {
+     "created_at": "2026-11-26T14:52:37.000Z",
+     "caption": "The 13th Deathly Hallows post. 4 strip. (The courtyard scene continued. More to come)",
+     "arc": "deathly-hallows",
+     "part": "13",
+     "title": "Deathly Hallows Part 13"
+    },
+    "2126393951854924051": {
+     "created_at": "2026-11-27T19:13:19.000Z",
+     "caption": "The 14th Deathly Hallows post. 3 strips. (Following up the courtyard scene)",
+     "arc": "deathly-hallows",
+     "part": "14",
+     "title": "Deathly Hallows Part 14"
+    },
+    "2126474913292935571": {
+     "created_at": "2026-11-28T00:35:01.000Z",
+     "caption": "The 15th Deathly Hallows post. 1 strip",
+     "arc": "deathly-hallows",
+     "part": "15",
+     "title": "Deathly Hallows Part 15"
+    },
+    "2126685449343381775": {
+     "created_at": "2026-11-28T14:31:37.000Z",
+     "caption": "The 16th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "16",
+     "title": "Deathly Hallows Part 16"
+    },
+    "2126770851148411304": {
+     "created_at": "2026-11-28T20:10:59.000Z",
+     "caption": "The 17th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "17",
+     "title": "Deathly Hallows Part 17"
+    },
+    "2127152314238820718": {
+     "created_at": "2026-11-29T21:26:46.000Z",
+     "caption": "The 18th Deathly Hallows post. 2 strips. (Extended montage)",
+     "arc": "deathly-hallows",
+     "part": "18",
+     "title": "Deathly Hallows Part 18"
+    },
+    "2127473144390926401": {
+     "created_at": "2026-11-30T18:41:38.000Z",
+     "caption": "The 19th Deathly Hallows post. 3 strips. (Extended montage continued)",
+     "arc": "deathly-hallows",
+     "part": "19",
+     "title": "Deathly Hallows Part 19"
+    },
+    "2127868551755403550": {
+     "created_at": "2026-12-01T20:52:51.000Z",
+     "caption": "The 20th Deathly Hallows post. 3 strips. (Extended montage continued)",
+     "arc": "deathly-hallows",
+     "part": "20",
+     "title": "Deathly Hallows Part 20"
+    },
+    "2128160637780160673": {
+     "created_at": "2026-12-02T16:13:30.000Z",
+     "caption": "The 21st Deathly Hallows post. 2 strips. (Extended montage concluded. More to come)",
+     "arc": "deathly-hallows",
+     "part": "21",
+     "title": "Deathly Hallows Part 21"
+    },
+    "2128524808388489271": {
+     "created_at": "2026-12-03T16:20:35.000Z",
+     "caption": "The 22nd Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "22",
+     "title": "Deathly Hallows Part 22"
+    },
+    "2129006963157762192": {
+     "created_at": "2026-12-05T00:16:29.000Z",
+     "caption": "The 23rd Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "23",
+     "title": "Deathly Hallows Part 23"
+    },
+    "2129225515487858853": {
+     "created_at": "2026-12-05T14:44:56.000Z",
+     "caption": "The 24th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "24",
+     "title": "Deathly Hallows Part 24"
+    },
+    "2129655780827910528": {
+     "created_at": "2026-12-06T19:14:39.000Z",
+     "caption": "The 25th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "25",
+     "title": "Deathly Hallows Part 25"
+    },
+    "2129944581068239209": {
+     "created_at": "2026-12-07T14:22:15.000Z",
+     "caption": "The 26th Deathly Hallows post. 3 strips.",
+     "arc": "deathly-hallows",
+     "part": "26",
+     "title": "Deathly Hallows Part 26"
     }
    }
   }

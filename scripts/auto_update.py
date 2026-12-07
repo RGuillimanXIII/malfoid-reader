@@ -10,11 +10,16 @@ it does not write the site, commit, or post.
   python3 scripts/auto_update.py --apply
   python3 scripts/auto_update.py --apply --post --yes
   python3 scripts/auto_update.py --apply --include 1234567890 --series harrydraconias-malfoid-comics
+  python3 scripts/auto_update.py --series dapacemdomines-malfoid-comics
 
 --apply commits and fast-forwards origin/master. It aborts if that push would
 not be a fast-forward. --post sends one reply per new entry. Without --yes it
 asks y/N for each reply. Credentials come from the environment or .env.
 Article bodies are never stored. Karla's Malfoid Shorts is never fetched.
+DaPacemDomine's Malfoid Comics (@da_pacem) is fetched with the other series.
+An original post with images qualifies when its text matches
+"The Nth #malfoid Deathly Hallows post", including "very 1st". That post is
+the next Deathly Hallows part. The reply line for it is "All parts:".
 """
 import argparse
 import hashlib
