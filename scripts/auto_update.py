@@ -16,6 +16,9 @@ it does not write the site, commit, or post.
 not be a fast-forward. --post sends one reply per new entry. Without --yes it
 asks y/N for each reply. Credentials come from the environment or .env.
 Article bodies are never stored. Karla's Malfoid Shorts is never fetched.
+The Aurondarklord article "Auron, you monster!" (post 2129999511313645689)
+is excluded. A fetch of that post or that exact title is logged as
+"skipped: excluded" and is not added.
 DaPacemDomine's Malfoid Comics (@da_pacem) is fetched with the other series.
 An original post with images qualifies when its text matches
 "The Nth #malfoid Deathly Hallows post", including "very 1st". That post is
@@ -217,6 +220,8 @@ def series_view(series, include_ids):
     for bucket in ('skipped', 'excluded'):
         box = dict(series.get(bucket) or {})
         for raw in include_ids:
+            if update.is_owner_excluded(post_id=raw):
+                continue
             box.pop(str(raw), None)
         view[bucket] = box
     return view
@@ -235,6 +240,8 @@ def release_includes(series, include_ids, rows):
         if not isinstance(box, dict):
             continue
         for raw in ids:
+            if update.is_owner_excluded(post_id=raw):
+                continue
             box.pop(raw, None)
 
 
@@ -320,6 +327,8 @@ def log_rows(data, series, rows):
             skips += 1
             if decision.reason == qualify.STARGATE_REASON:
                 log.info('  skipped: %s (%s)', qualify.STARGATE_REASON, decision.post_id)
+            elif decision.reason == 'excluded':
+                log.info('  skipped: excluded (%s)', decision.post_id)
             else:
                 log.info('  skip %s [%s]', decision.post_id, decision.reason)
     log.info('[%s] %d to add, %d edits, %d skipped, %d uncertain.',
@@ -392,7 +401,7 @@ def remember_withheld(series, rows):
             continue
         # A Stargate crossover is not recorded and does not move newest_post_id.
         # Recording it would change chapters.json and rebuild the site.
-        if decision.reason == qualify.STARGATE_REASON:
+        if decision.reason in (qualify.STARGATE_REASON, 'excluded'):
             continue
         seen = update.known_post_ids(series)
         if decision.post_id in seen:

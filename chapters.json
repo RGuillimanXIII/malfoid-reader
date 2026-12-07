@@ -1318,7 +1318,8 @@
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
     "Unforgivable Curses: What it means to \"mean it\".",
-    "The Purge of Tatooine"
+    "The Purge of Tatooine",
+    "Auron, you monster!"
    ],
    "arcs": [
     {
@@ -1404,10 +1405,6 @@
     {
      "id": "not-canon",
      "title": "Definitely (probably) not canon"
-    },
-    {
-     "id": "auron-you-monster",
-     "title": "Auron, you monster!"
     }
    ],
    "chapters": [
@@ -1799,19 +1796,6 @@
      "article_url": "https://x.com/i/article/2129431583174119424",
      "cover_url": "https://pbs.twimg.com/media/HY1C0qoX0AAyjMD.jpg",
      "arc": "battle-of-hogwarts"
-    },
-    {
-     "kind": "article",
-     "post_ids": [
-      "2129999511313645689"
-     ],
-     "date": "2026-12-07",
-     "title": "Auron, you monster!",
-     "article_title": "Auron, you monster!",
-     "article_id": "2129961575586869248",
-     "article_url": "https://x.com/i/article/2129961575586869248",
-     "cover_url": "https://pbs.twimg.com/media/HY8k1ewW0AAoqR1.jpg",
-     "arc": "auron-you-monster"
     }
    ],
    "excluded": {
@@ -1868,7 +1852,9 @@
     "2115430382179160479": "Not an X Article",
     "2119957264689733908": "Not an X Article",
     "2110142371140960465": "Not an X Article",
-    "2116969822005453214": "Not an X Article"
+    "2116969822005453214": "Not an X Article",
+    "2129999511313645689": "excluded",
+    "2129961575586869248": "excluded"
    },
    "skipped": {
     "2127855210164900141": "quote-only chronology label",
@@ -3622,12 +3608,6 @@
     "2129995570487910694": {
      "created_at": "2026-12-07T17:44:52.000Z",
      "title": "@Azuromesser858"
-    },
-    "2129999511313645689": {
-     "created_at": "2026-12-07T18:00:31.000Z",
-     "article_title": "Auron, you monster!",
-     "article_id": "2129961575586869248",
-     "cover_url": "https://pbs.twimg.com/media/HY8k1ewW0AAoqR1.jpg"
     },
     "2130002765263090112": {
      "created_at": "2026-12-07T18:13:27.000Z",

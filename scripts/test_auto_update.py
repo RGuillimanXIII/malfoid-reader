@@ -229,7 +229,11 @@ class QualificationTests(unittest.TestCase):
             post = article_post('200', title, auron['author']['id'])
             decision = qualify.classify_post(auron, post, {})
             self.assertEqual(decision.action, 'skip', title)
-            self.assertIn('meta or non-fic', decision.reason)
+            if title == 'Auron, you monster!':
+                self.assertEqual(decision.reason, 'excluded', title)
+                self.assertTrue(decision.withhold, title)
+            else:
+                self.assertIn('meta or non-fic', decision.reason)
         long_form = {
             'id': '201', 'author_id': auron['author']['id'],
             'text': 'x' * 400,
@@ -285,6 +289,54 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(qualify.classify_post(boring, ordinary, {}).action, 'add')
         photo = {'id': '601', 'author_id': boring['author']['id'], 'text': 'a photo post'}
         self.assertEqual(qualify.classify_post(boring, photo, {}).reason, 'not an X Article')
+
+    def test_auron_monster_article_stays_excluded(self):
+        auron = series_by_id(self.data, 'aurondarklords-malfoid-fics')
+        self.assertIn('Auron, you monster!', auron['non_fic_article_titles'])
+        self.assertEqual(auron['excluded'].get('2129999511313645689'), 'excluded')
+        self.assertNotIn('auron-you-monster', {a['id'] for a in auron['arcs']})
+        self.assertFalse(any(
+            ch.get('title') == 'Auron, you monster!' or '2129999511313645689' in (ch.get('post_ids') or [])
+            for ch in auron['chapters']))
+        author = auron['author']['id']
+        original = article_post('2129999511313645689', 'Auron, you monster!', author)
+        original['article']['rest_id'] = '2129961575586869248'
+        same_title = article_post('9100', 'Auron, you monster!', author)
+        renamed = article_post('2129999511313645689', 'The Battle of Hogwarts: Not This', author)
+        renamed['article']['rest_id'] = '2129961575586869248'
+        rows_posts = [original, same_title, renamed]
+        for post in rows_posts:
+            decision = qualify.classify_post(auron, post, {})
+            self.assertEqual(decision.action, 'skip', post['id'])
+            self.assertEqual(decision.reason, 'excluded', post['id'])
+            self.assertTrue(decision.withhold, post['id'])
+            forced = qualify.force_include(decision, [post['id']])
+            self.assertEqual(forced.action, 'skip', post['id'])
+            self.assertEqual(forced.reason, 'excluded', post['id'])
+        rows = auto_update.classify_pages(
+            auron, [{'data': rows_posts, 'includes': {}}], {'2129999511313645689'})
+        self.assertTrue(all(row[0].reason == 'excluded' for row in rows))
+        kept = auto_update.keep_ids(rows)
+        self.assertNotIn('2129999511313645689', kept)
+        self.assertNotIn('9100', kept)
+        with self.assertLogs('malfoid.auto_update', level='INFO') as logs:
+            auto_update.log_rows(self.data, auron, rows)
+        blob = '\n'.join(logs.output)
+        self.assertIn('skipped: excluded', blob)
+        self.assertIn('skipped: excluded (2129999511313645689)', blob)
+        self.assertIn('skipped: excluded (9100)', blob)
+        self.assertNotIn('reply to 2129999511313645689', blob)
+        view = auto_update.series_view(auron, {'2129999511313645689'})
+        self.assertIn('2129999511313645689', view['excluded'])
+        trial = json.loads(json.dumps(auron))
+        before = len(trial['chapters'])
+        newest = trial.get('newest_post_id')
+        auto_update.release_includes(trial, {'2129999511313645689'}, rows)
+        self.assertEqual(trial['excluded'].get('2129999511313645689'), 'excluded')
+        self.assertEqual(auto_update.remember_withheld(trial, rows), 0)
+        self.assertEqual(len(trial['chapters']), before)
+        self.assertEqual(trial.get('newest_post_id'), newest)
+        self.assertNotIn('2129999511313645689', trial.get('posts_cache') or {})
 
     def test_boringbattlecry_stargate_crossover_is_skipped(self):
         boring = fresh(series_by_id(self.data, 'boringbattlecrys-malfoid-stories'))

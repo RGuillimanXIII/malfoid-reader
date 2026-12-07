@@ -74,7 +74,9 @@ Usage:
       not create a series, a page, or a redirect.
       @Aurondarklord posts are placed by the article title. An original post
       with an X Article whose title is not an exact non_fic_article_titles
-      entry becomes an article card with no needs_review flag. The story name
+      entry becomes an article card with no needs_review flag. Post
+      2129999511313645689 and the exact title "Auron, you monster!" are
+      excluded and are not listed again. The story name
       is the title text before the first colon, or the whole title when there
       is no colon. The card is inserted at the end of the arc whose articles
       already use that story name. If none do, a new arc titled with the story
@@ -2289,8 +2291,44 @@ def is_list_post(p):
     return len(re.findall(r'https://t\.co/\w+', full_text(p) or '')) >= LIST_TCO_MIN
 
 
+# Owner removed this article. It is not a Malfoid fic. Match the announcement
+# post, the article id, and the exact title. chapters.json records the same
+# exclusion in excluded and non_fic_article_titles. --include cannot put it back.
+OWNER_EXCLUDED_IDS = frozenset({
+    '2129999511313645689',
+    '2129961575586869248',
+})
+OWNER_EXCLUDED_TITLE = 'Auron, you monster!'
+
+
 def non_fic_titles(series):
     return {norm_title(t) for t in (series.get('non_fic_article_titles') or []) if norm_title(t)}
+
+
+def owner_excluded_title(title):
+    return bool(title) and norm_title(title) == norm_title(OWNER_EXCLUDED_TITLE)
+
+
+def is_owner_excluded(post=None, title=None, post_id=None, article_id=None):
+    """True for the removed article "Auron, you monster!"."""
+    ids = []
+    if isinstance(post_id, (list, tuple, set)):
+        ids.extend(str(x) for x in post_id if x)
+    elif post_id:
+        ids.append(str(post_id))
+    if article_id:
+        ids.append(str(article_id))
+    if isinstance(post, dict):
+        ids.extend(edit_ids_of(post))
+        if attached_article(post):
+            aid = article_id_of(post)
+            if aid:
+                ids.append(str(aid))
+        if title is None:
+            title = article_title(post)
+    if any(str(i) in OWNER_EXCLUDED_IDS for i in ids):
+        return True
+    return owner_excluded_title(title)
 
 
 def fic_article_block(series, aid, title):
@@ -2298,6 +2336,8 @@ def fic_article_block(series, aid, title):
 
     The title has to equal a known meta title. A shorter title is kept.
     """
+    if owner_excluded_title(title) or (aid and str(aid) in OWNER_EXCLUDED_IDS):
+        return 'excluded'
     if title and norm_title(title) in non_fic_titles(series):
         return 'meta or non-fic article: ' + title[:80]
     if not aid:
@@ -2325,6 +2365,8 @@ def classify_fic(p, series):
     refs = ref_map(p)
     if 'retweeted' in refs:
         return 'skip', 'repost'
+    if is_owner_excluded(p):
+        return 'skip', 'excluded'
     if is_list_post(p):
         return 'skip', 'list post'
     aid = fic_article_id(p)
@@ -2698,6 +2740,12 @@ def place_fic_chapter(series, entry):
     at the end of the arc whose articles already share that name. Otherwise a
     new arc titled with the story name is created. needs_review is not set.
     """
+    if is_owner_excluded(
+            title=entry.get('article_title') or entry.get('title'),
+            post_id=entry.get('post_ids'),
+            article_id=entry.get('article_id')):
+        sys.exit('refusing to place excluded article %s' % (
+            entry.get('post_ids') or entry.get('title')))
     title = entry.get('article_title') or entry.get('title') or ''
     prefix = story_prefix(title)
     arc_id = arc_matching_story(series, prefix)
@@ -2973,11 +3021,18 @@ def ingest_fics(series, rows):
             skipped.append((latest, why, label))
         else:
             why = info or 'not a chapter'
-            series.setdefault('skipped', {})[latest] = why
             aid = fic_article_id(p)
-            if aid and aid not in seen and aid != latest:
-                series.setdefault('skipped', {})[aid] = why
-                seen.add(aid)
+            if why == 'excluded' or is_owner_excluded(p):
+                why = 'excluded'
+                series.setdefault('excluded', {})[latest] = 'excluded'
+                if aid and str(aid) != latest:
+                    series.setdefault('excluded', {})[str(aid)] = 'excluded'
+                    seen.add(str(aid))
+            else:
+                series.setdefault('skipped', {})[latest] = why
+                if aid and aid not in seen and aid != latest:
+                    series.setdefault('skipped', {})[aid] = why
+                    seen.add(aid)
             skipped.append((latest, why, label))
     print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
     for a in added:
@@ -5680,9 +5735,8 @@ def self_test(d):
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
     last = auron['chapters'][-1]
-    choice = auron['chapters'][-2]
-    bound = auron['chapters'][-3]
-    offense = auron['chapters'][-4]
+    bound = auron['chapters'][-2]
+    offense = auron['chapters'][-3]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -5692,24 +5746,75 @@ def self_test(d):
             or bound.get('post_ids') != ['2129562602405593579']
             or bound.get('needs_review')):
         sys.exit('self-test: Voldemort, Bound is not the Battle of Hogwarts article before The Choice')
-    if (choice.get('arc') != 'battle-of-hogwarts'
-            or choice.get('title') != 'The Battle of Hogwarts: The Choice'
-            or choice.get('post_ids') != ['2129934257833316401']
-            or choice.get('article_id') != '2129431583174119424'
-            or not choice.get('cover_url')
-            or choice.get('needs_review')
-            or choice.get('text') or choice.get('summary')):
-        sys.exit('self-test: The Choice is not the last Battle of Hogwarts article')
-    if (king_i + 6 != len(auron['chapters'])
-            or last.get('arc') != 'auron-you-monster'
-            or last.get('title') != 'Auron, you monster!'
-            or last.get('post_ids') != ['2129999511313645689']
-            or last.get('article_id') != '2129961575586869248'
-            or last.get('cover_url') != 'https://pbs.twimg.com/media/HY8k1ewW0AAoqR1.jpg'
+    if (last.get('arc') != 'battle-of-hogwarts'
+            or last.get('title') != 'The Battle of Hogwarts: The Choice'
+            or last.get('post_ids') != ['2129934257833316401']
+            or last.get('article_id') != '2129431583174119424'
+            or not last.get('cover_url')
             or last.get('needs_review')
-            or last.get('text') or last.get('summary')
-            or 'plain_text' in last or 'preview_text' in last):
-        sys.exit('self-test: Auron, you monster! is not the last Aurondarklord chapter')
+            or last.get('text') or last.get('summary')):
+        sys.exit('self-test: The Choice is not the last Battle of Hogwarts article')
+    monster_title = 'Auron, you monster!'
+    if king_i + 5 != len(auron['chapters']):
+        sys.exit('self-test: The Choice is not the last Aurondarklord chapter')
+    if monster_title not in (auron.get('non_fic_article_titles') or []):
+        sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
+    if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
+        sys.exit('self-test: post 2129999511313645689 is not excluded')
+    if (auron.get('excluded') or {}).get('2129961575586869248') != 'excluded':
+        sys.exit('self-test: article 2129961575586869248 is not excluded')
+    if any(a.get('id') == 'auron-you-monster' or a.get('title') == monster_title
+           for a in auron.get('arcs') or []):
+        sys.exit('self-test: the Auron, you monster! section is still listed')
+    if any(monster_title in ((ch.get('title') or ''), (ch.get('article_title') or ''))
+           or '2129999511313645689' in (ch.get('post_ids') or [])
+           or str(ch.get('article_id') or '') == '2129961575586869248'
+           for ch in auron['chapters']):
+        sys.exit('self-test: Auron, you monster! is still a chapter')
+    if '2129999511313645689' in (auron.get('posts_cache') or {}):
+        sys.exit('self-test: Auron, you monster! is still cached')
+    monster_post = {
+        'id': '2129999511313645689',
+        'text': 'new chapter',
+        'article': {'rest_id': '2129961575586869248', 'title': monster_title,
+                    'plain_text': 'SECRET BODY MUST NOT BE STORED'},
+    }
+    renamed_post = {
+        'id': '2129999511313645689',
+        'text': 'new chapter',
+        'article': {'rest_id': '2129961575586869248', 'title': 'Some Other Title'},
+    }
+    other_title = {
+        'id': '9008',
+        'text': 'new chapter',
+        'article': {'rest_id': '9108', 'title': monster_title},
+    }
+    if classify_fic(monster_post, auron) != ('skip', 'excluded'):
+        sys.exit('self-test: Auron, you monster! was not excluded')
+    if classify_fic(renamed_post, auron) != ('skip', 'excluded'):
+        sys.exit('self-test: the excluded post id was accepted under another title')
+    if classify_fic(other_title, auron) != ('skip', 'excluded'):
+        sys.exit('self-test: the exact title Auron, you monster! was not excluded')
+    trial_monster = copy.deepcopy(auron)
+    trial_monster['excluded'] = {k: v for k, v in (trial_monster.get('excluded') or {}).items()
+                                 if k not in ('2129999511313645689', '2129961575586869248')}
+    trial_monster['non_fic_article_titles'] = [
+        t for t in (trial_monster.get('non_fic_article_titles') or []) if t != monster_title]
+    arcs_before = [a.get('id') for a in trial_monster.get('arcs') or []]
+    n_before = len(trial_monster['chapters'])
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_fics(trial_monster, [(monster_post, {}), (other_title, {})])
+    if len(trial_monster['chapters']) != n_before:
+        sys.exit('self-test: an excluded article was added')
+    if [a.get('id') for a in trial_monster.get('arcs') or []] != arcs_before:
+        sys.exit('self-test: an excluded article opened a section')
+    if trial_monster.get('excluded', {}).get('2129999511313645689') != 'excluded':
+        sys.exit('self-test: ingest did not keep the excluded post id')
+    if trial_monster.get('excluded', {}).get('9008') != 'excluded':
+        sys.exit('self-test: ingest did not exclude the exact title')
+    if 'SECRET BODY MUST NOT BE STORED' in json.dumps(trial_monster):
+        sys.exit('self-test: an excluded article body was stored')
     if any(ch.get('arc') == 'new' for ch in auron['chapters']):
         sys.exit('self-test: an Auron chapter is still not yet placed')
     rendered_arcs = series_arcs(auron)
@@ -5724,11 +5829,14 @@ def self_test(d):
         sys.exit('self-test: the page does not list The King after The Boy Who Lived')
     bound_at = auron_html.find('Voldemort, Bound')
     choice_at = auron_html.find('The Battle of Hogwarts: The Choice')
-    monster_at = auron_html.find('Auron, you monster!')
     if bound_at < 0 or choice_at < bound_at:
         sys.exit('self-test: the page does not list The Choice after Voldemort, Bound')
-    if choice_at < 0 or monster_at < choice_at or 'aurondarklords-malfoid-fics-auron-you-monster' not in auron_html:
-        sys.exit('self-test: the page does not list Auron, you monster! after The Choice')
+    if ('Auron, you monster!' in auron_html or '2129999511313645689' in auron_html
+            or '2129961575586869248' in auron_html
+            or 'aurondarklords-malfoid-fics-auron-you-monster' in auron_html):
+        sys.exit('self-test: the page still lists Auron, you monster!')
+    if 'aurondarklords-malfoid-fics-c-32' not in auron_html:
+        sys.exit('self-test: the page dropped The Choice at #32')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
@@ -7573,6 +7681,8 @@ def main():
         ch = series['chapters'].pop(idx)
         series.setdefault('excluded', {})[a.exclude] = 'removed by hand: ' + ch.get('title', '')
     if a.include:
+        if is_owner_excluded(post_id=a.include, title=a.title):
+            sys.exit('refusing to include excluded post %s' % a.include)
         found = None
         for series in d['series']:
             c = series.get('posts_cache', {}).get(a.include)
@@ -7582,6 +7692,11 @@ def main():
         if not found:
             sys.exit('no cached caption for %s; ingest a response containing it first' % a.include)
         series, c = found
+        if is_owner_excluded(
+                post_id=a.include,
+                title=a.title or c.get('article_title') or c.get('title'),
+                article_id=c.get('article_id')):
+            sys.exit('refusing to include excluded post %s' % a.include)
         series.get('excluded', {}).pop(a.include, None)
         series.get('skipped', {}).pop(a.include, None)
         caption = c.get('text') or c.get('caption') or ''
