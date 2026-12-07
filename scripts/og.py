@@ -43,6 +43,8 @@ LOCAL_PHOTO = {
     'dapacemdomines-malfoid-comics': 'dapacemdomines-malfoid-comics/media/2123136941143261634-1.jpg',
     # Seeing the kids off, the platform page. The author's own art.
     'cliffcosmics-malfoid-comics': 'cliffcosmics-malfoid-comics/media/2129734628428926994-1.jpg',
+    # Issue 001 cover. The author's own art.
+    'starais-malfoid-comics': 'starais-malfoid-comics/media/2120681694508257646-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -98,6 +100,12 @@ PRESETS = {
         'muted': (196, 184, 214), 'veil': (18, 10, 32), 'photo_dark': 0.46, 'mark': 'circle',
         # Keep the platform sign and the upper panels. The lower panels print their own dialogue.
         'keep_top': 0.62,
+    },
+    'starais-malfoid-comics': {
+        'layout': 'bottom', 'title': (232, 224, 206), 'accent': (168, 196, 186), 'ink': CREAM,
+        'muted': (186, 200, 196), 'veil': (8, 18, 28), 'photo_dark': 0.42, 'mark': 'bar',
+        # The cover prints its own caption along the bottom. Keep the figures.
+        'keep_top': 0.72,
     },
 }
 

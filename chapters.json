@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, and Cliff Cosmic's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, and Cliff Cosmic's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
  "updated": "2026-12-07",
  "series": [
@@ -6672,6 +6672,431 @@
      "created_at": "2026-12-07T00:27:58.000Z",
      "caption": "Seeing the kids off.",
      "title": "Seeing the kids off"
+    }
+   }
+  },
+  {
+   "id": "starais-malfoid-comics",
+   "title": "StarAI's Draconia/Potter Comics",
+   "kind": "comic",
+   "ingest": "comic",
+   "section": "comics",
+   "comic_label": "starai",
+   "include_in_preview_alt": false,
+   "blurb": "Draconia has spent five years certain she dislikes Harry Potter. One morning in the Great Hall that certainty breaks. The year pulls her toward him, on the Quidditch pitch and among the people around them, and on to a secret Christmas in the Room of Requirement.",
+   "page_credit": "Draconia has spent five years certain she dislikes Harry Potter. One morning in the Great Hall that certainty breaks. The year pulls her toward him, on the Quidditch pitch and among the people around them, and on to a secret Christmas in the Room of Requirement.",
+   "media_dir": "starais-malfoid-comics/media",
+   "author": {
+    "username": "StarAIStarAI",
+    "id": "1919890832431222784",
+    "name": "StarAI"
+   },
+   "source_query": "from:StarAIStarAI -is:retweet",
+   "newest_post_id": "2129916498965590108",
+   "updated": "2026-12-07",
+   "arcs": [
+    {
+     "id": "issue-001",
+     "title": "Issue 001"
+    },
+    {
+     "id": "issue-002",
+     "title": "Issue 002"
+    },
+    {
+     "id": "issue-003",
+     "title": "Issue 003"
+    },
+    {
+     "id": "issue-004",
+     "title": "Issue 004"
+    },
+    {
+     "id": "new-pages",
+     "title": "New Pages"
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "issue-001",
+     "part": "0",
+     "post_ids": [
+      "2120681694508257646"
+     ],
+     "title": "Covers",
+     "summary": "Guys a big big thank you, on the reactions and comments on the Malfoid Comic. And to round it up, here is the Cover Page of Issue 1 + 2. Yes, Issue 2 is coming 🎉🥰 The whole Comic is avaible on my Discord. 😉 Check it out 🥰",
+     "date": "2026-11-12"
+    },
+    {
+     "arc": "issue-001",
+     "part": "1",
+     "post_ids": [
+      "2119968871834649021"
+     ],
+     "title": "Issue 001 Part 1",
+     "summary": "Draconia and Potter Comic (Part 1/2)",
+     "date": "2026-11-10"
+    },
+    {
+     "arc": "issue-001",
+     "part": "2",
+     "post_ids": [
+      "2120134175520919578"
+     ],
+     "title": "Issue 001 Part 2",
+     "summary": "Draconia and Potter Comic (Part 2/3) Maybe i will do more then 3 parts but for now there are 3 🙈",
+     "date": "2026-11-10"
+    },
+    {
+     "arc": "issue-001",
+     "part": "3",
+     "post_ids": [
+      "2120327184669659622"
+     ],
+     "title": "Issue 001 Part 3",
+     "summary": "Draconia and Potter Comic (Part 3/5) Thank you for all the positive feedback 🥰 I made 20 Pages already so basicly 5 Parts. Enjoy Part 3 😉",
+     "date": "2026-11-11"
+    },
+    {
+     "arc": "issue-001",
+     "part": "4",
+     "post_ids": [
+      "2120496835693269454"
+     ],
+     "title": "Issue 001 Part 4",
+     "summary": "Draconia and Potter Comic (Part 4/5) Thanks again on so much love on the Part 1-3 🥰 enjoy Part 4 🙈",
+     "date": "2026-11-11"
+    },
+    {
+     "arc": "issue-001",
+     "part": "5",
+     "post_ids": [
+      "2120629622706512184"
+     ],
+     "title": "Issue 001 Part 5",
+     "summary": "Draconia and Potter Comic (Part 5/5) Guys you're killing it with the support and love 🥰 now to the last part. Later i will do a small announcement so keep in touch and let down a follow 🥰",
+     "date": "2026-11-11"
+    },
+    {
+     "arc": "issue-002",
+     "part": "1",
+     "post_ids": [
+      "2120795258439061615"
+     ],
+     "title": "Issue 002 Part 1",
+     "summary": "Draconia/Potter Comic Issue 002 (Part 1/5) Here we go, Issue 2 Part 1. I hope you like it 🥰🙈",
+     "date": "2026-11-12"
+    },
+    {
+     "arc": "issue-002",
+     "part": "2",
+     "post_ids": [
+      "2121015052887060704"
+     ],
+     "title": "Issue 002 Part 2",
+     "summary": "Draconia/Potter Comic Issue 002 (Part 2/5) Here we go, Issue 2 Part 2 🥰🙈",
+     "date": "2026-11-12"
+    },
+    {
+     "arc": "issue-002",
+     "part": "3",
+     "post_ids": [
+      "2121173472575369370"
+     ],
+     "title": "Issue 002 Part 3",
+     "summary": "Draconia/Potter Comic Issue 002 (Part 3/5) Here we go, Issue 2 Part 3. How do ypu like it so far? 🥰🙈",
+     "date": "2026-11-13"
+    },
+    {
+     "arc": "issue-002",
+     "part": "4",
+     "post_ids": [
+      "2121326944365015535"
+     ],
+     "title": "Issue 002 Part 4",
+     "summary": "Draconia/Potter Comic Issue 002 (Part 4/5) Here we go, Issue 2 Part 4 🥰🙈",
+     "date": "2026-11-13"
+    },
+    {
+     "arc": "issue-002",
+     "part": "5",
+     "post_ids": [
+      "2121548323307847958"
+     ],
+     "title": "Issue 002 Part 5",
+     "summary": "Draconia/Potter Comic Issue 002 (Part 5/5) Here we go, Issue 2 Part 5. How did you like the Issue 2? Was is better or worse then the first one? 🥰🙈 Issue 3 is coming 🥰",
+     "date": "2026-11-14"
+    },
+    {
+     "arc": "issue-003",
+     "part": "1",
+     "post_ids": [
+      "2121728926707777836"
+     ],
+     "title": "Issue 003 Part 1",
+     "summary": "Draconia/Potter Comic Issue 003 (Part 1/3) Here we go, Issue 3 Part 1 Sadly i have to announce that the Tool i made the Comics with got hard restrictions on Harry Potter Content, and so i couldnt even finish this one. I will post anyways, after this the comics will be on halt, maybe they lift them again at some point. If you guys want it i could continue the Fanfic by simply writing it. But i dont",
+     "date": "2026-11-14"
+    },
+    {
+     "arc": "issue-003",
+     "part": "2",
+     "post_ids": [
+      "2121877897044505076"
+     ],
+     "title": "Issue 003 Part 2",
+     "summary": "Draconia/Potter Comic Issue 003 (Part 2/3) Here we go, Issue 3 Part 2 🥰🙈",
+     "date": "2026-11-15"
+    },
+    {
+     "arc": "issue-003",
+     "part": "3",
+     "post_ids": [
+      "2122060245560410380"
+     ],
+     "title": "Issue 003 Part 3",
+     "summary": "Draconia/Potter Comic Issue 003 (Part 3/5) Here we go, Issue 3 Part 3 Guys i have good news, i somehow got a new way, its not the best solution, but better then nothing. If you see any errors or inconsistency, sorry for that 🥰🙈",
+     "date": "2026-11-15"
+    },
+    {
+     "arc": "issue-003",
+     "part": "4",
+     "post_ids": [
+      "2122233655254827329"
+     ],
+     "title": "Issue 003 Part 4",
+     "summary": "Draconia/Potter Comic Issue 003 (Part 4/5) Today is not my today... 2 uploads 2 errors.... So i hope now is everything allright. Its the new Method, tell me how you like it and if its ok 🥰",
+     "date": "2026-11-16"
+    },
+    {
+     "arc": "issue-003",
+     "part": "5",
+     "post_ids": [
+      "2122444708043432387"
+     ],
+     "title": "Issue 003 Part 5",
+     "summary": "Draconia/Potter Comic Issue 003 (Part 5/5) Issue 4? 🤔",
+     "date": "2026-11-16"
+    },
+    {
+     "arc": "issue-004",
+     "part": "1",
+     "post_ids": [
+      "2122593385479377120"
+     ],
+     "title": "Issue 004 Part 1",
+     "summary": "Draconia/Potter Comic Issue 004 (Part 1/5) Issue 4, i hope you enjoy it 🥰",
+     "date": "2026-11-17"
+    },
+    {
+     "arc": "issue-004",
+     "part": "2",
+     "post_ids": [
+      "2122811865218617606"
+     ],
+     "title": "Issue 004 Part 2",
+     "summary": "Draconia/Potter Comic Issue 004 (Part 2/5) Issue 4, Backstory and Redemption? 🙈",
+     "date": "2026-11-17"
+    },
+    {
+     "arc": "issue-004",
+     "part": "3",
+     "post_ids": [
+      "2122965212122829304"
+     ],
+     "title": "Issue 004 Part 3",
+     "summary": "Draconia/Potter Comic Issue 004 (Part 3/5) New Wingwoman 🥰",
+     "date": "2026-11-18"
+    },
+    {
+     "arc": "issue-004",
+     "part": "4",
+     "post_ids": [
+      "2123159134162092445"
+     ],
+     "title": "Issue 004 Part 4",
+     "summary": "Draconia/Potter Comic Issue 004 (Part 4/5) Ron on the way 😱",
+     "date": "2026-11-18"
+    },
+    {
+     "arc": "issue-004",
+     "part": "5",
+     "post_ids": [
+      "2123351809666191500"
+     ],
+     "title": "Issue 004 Part 5",
+     "summary": "Draconia/Potter Comic Issue 004 (Part 5/5) Guys, Issue 5 will take some time, but i hope you will still be with me 🙈😉",
+     "date": "2026-11-19"
+    },
+    {
+     "arc": "new-pages",
+     "part": "1",
+     "post_ids": [
+      "2129916498965590108"
+     ],
+     "title": "New Pages Part 1",
+     "summary": "New Pages 😉 Should i really continue it like this? 🙈 I feel unsure somehow...",
+     "date": "2026-12-07"
+    }
+   ],
+   "skipped": {
+    "2120629439058923864": "near-duplicate of part 5",
+    "2127416767580397745": "format sample",
+    "2127328402776453293": "hold announcement"
+   },
+   "posts_cache": {
+    "2119968871834649021": {
+     "created_at": "2026-11-10T01:42:20.000Z",
+     "caption": "Draconia and Potter Comic (Part 1/2)",
+     "arc": "issue-001",
+     "part": "1",
+     "title": "Issue 001 Part 1"
+    },
+    "2120134175520919578": {
+     "created_at": "2026-11-10T12:39:12.000Z",
+     "caption": "Draconia and Potter Comic (Part 2/3) Maybe i will do more then 3 parts but for now there are 3 🙈",
+     "arc": "issue-001",
+     "part": "2",
+     "title": "Issue 001 Part 2"
+    },
+    "2120327184669659622": {
+     "created_at": "2026-11-11T01:26:09.000Z",
+     "caption": "Draconia and Potter Comic (Part 3/5) Thank you for all the positive feedback 🥰 I made 20 Pages already so basicly 5 Parts. Enjoy Part 3 😉",
+     "arc": "issue-001",
+     "part": "3",
+     "title": "Issue 001 Part 3"
+    },
+    "2120496835693269454": {
+     "created_at": "2026-11-11T12:40:17.000Z",
+     "caption": "Draconia and Potter Comic (Part 4/5) Thanks again on so much love on the Part 1-3 🥰 enjoy Part 4 🙈",
+     "arc": "issue-001",
+     "part": "4",
+     "title": "Issue 001 Part 4"
+    },
+    "2120629622706512184": {
+     "created_at": "2026-11-11T21:27:56.000Z",
+     "caption": "Draconia and Potter Comic (Part 5/5) Guys you're killing it with the support and love 🥰 now to the last part. Later i will do a small announcement so keep in touch and let down a follow 🥰",
+     "arc": "issue-001",
+     "part": "5",
+     "title": "Issue 001 Part 5"
+    },
+    "2120681694508257646": {
+     "created_at": "2026-11-12T00:54:50.000Z",
+     "caption": "Guys a big big thank you, on the reactions and comments on the Malfoid Comic. And to round it up, here is the Cover Page of Issue 1 + 2. Yes, Issue 2 is coming 🎉🥰 The whole Comic is avaible on my Discord. 😉 Check it out 🥰",
+     "arc": "issue-001",
+     "part": "0",
+     "title": "Covers"
+    },
+    "2120795258439061615": {
+     "created_at": "2026-11-12T08:26:06.000Z",
+     "caption": "Draconia/Potter Comic Issue 002 (Part 1/5) Here we go, Issue 2 Part 1. I hope you like it 🥰🙈",
+     "arc": "issue-002",
+     "part": "1",
+     "title": "Issue 002 Part 1"
+    },
+    "2121015052887060704": {
+     "created_at": "2026-11-12T22:59:29.000Z",
+     "caption": "Draconia/Potter Comic Issue 002 (Part 2/5) Here we go, Issue 2 Part 2 🥰🙈",
+     "arc": "issue-002",
+     "part": "2",
+     "title": "Issue 002 Part 2"
+    },
+    "2121173472575369370": {
+     "created_at": "2026-11-13T09:29:00.000Z",
+     "caption": "Draconia/Potter Comic Issue 002 (Part 3/5) Here we go, Issue 2 Part 3. How do ypu like it so far? 🥰🙈",
+     "arc": "issue-002",
+     "part": "3",
+     "title": "Issue 002 Part 3"
+    },
+    "2121326944365015535": {
+     "created_at": "2026-11-13T19:38:50.000Z",
+     "caption": "Draconia/Potter Comic Issue 002 (Part 4/5) Here we go, Issue 2 Part 4 🥰🙈",
+     "arc": "issue-002",
+     "part": "4",
+     "title": "Issue 002 Part 4"
+    },
+    "2121548323307847958": {
+     "created_at": "2026-11-14T10:18:31.000Z",
+     "caption": "Draconia/Potter Comic Issue 002 (Part 5/5) Here we go, Issue 2 Part 5. How did you like the Issue 2? Was is better or worse then the first one? 🥰🙈 Issue 3 is coming 🥰",
+     "arc": "issue-002",
+     "part": "5",
+     "title": "Issue 002 Part 5"
+    },
+    "2121728926707777836": {
+     "created_at": "2026-11-14T22:16:10.000Z",
+     "caption": "Draconia/Potter Comic Issue 003 (Part 1/3) Here we go, Issue 3 Part 1 Sadly i have to announce that the Tool i made the Comics with got hard restrictions on Harry Potter Content, and so i couldnt even finish this one. I will post anyways, after this the comics will be on halt, maybe they lift them again at some point. If you guys want it i could continue the Fanfic by simply writing it. But i dont",
+     "arc": "issue-003",
+     "part": "1",
+     "title": "Issue 003 Part 1"
+    },
+    "2121877897044505076": {
+     "created_at": "2026-11-15T08:08:07.000Z",
+     "caption": "Draconia/Potter Comic Issue 003 (Part 2/3) Here we go, Issue 3 Part 2 🥰🙈",
+     "arc": "issue-003",
+     "part": "2",
+     "title": "Issue 003 Part 2"
+    },
+    "2122060245560410380": {
+     "created_at": "2026-11-15T20:12:43.000Z",
+     "caption": "Draconia/Potter Comic Issue 003 (Part 3/5) Here we go, Issue 3 Part 3 Guys i have good news, i somehow got a new way, its not the best solution, but better then nothing. If you see any errors or inconsistency, sorry for that 🥰🙈",
+     "arc": "issue-003",
+     "part": "3",
+     "title": "Issue 003 Part 3"
+    },
+    "2122233655254827329": {
+     "created_at": "2026-11-16T07:41:47.000Z",
+     "caption": "Draconia/Potter Comic Issue 003 (Part 4/5) Today is not my today... 2 uploads 2 errors.... So i hope now is everything allright. Its the new Method, tell me how you like it and if its ok 🥰",
+     "arc": "issue-003",
+     "part": "4",
+     "title": "Issue 003 Part 4"
+    },
+    "2122444708043432387": {
+     "created_at": "2026-11-16T21:40:26.000Z",
+     "caption": "Draconia/Potter Comic Issue 003 (Part 5/5) Issue 4? 🤔",
+     "arc": "issue-003",
+     "part": "5",
+     "title": "Issue 003 Part 5"
+    },
+    "2122593385479377120": {
+     "created_at": "2026-11-17T07:31:13.000Z",
+     "caption": "Draconia/Potter Comic Issue 004 (Part 1/5) Issue 4, i hope you enjoy it 🥰",
+     "arc": "issue-004",
+     "part": "1",
+     "title": "Issue 004 Part 1"
+    },
+    "2122811865218617606": {
+     "created_at": "2026-11-17T21:59:23.000Z",
+     "caption": "Draconia/Potter Comic Issue 004 (Part 2/5) Issue 4, Backstory and Redemption? 🙈",
+     "arc": "issue-004",
+     "part": "2",
+     "title": "Issue 004 Part 2"
+    },
+    "2122965212122829304": {
+     "created_at": "2026-11-18T08:08:44.000Z",
+     "caption": "Draconia/Potter Comic Issue 004 (Part 3/5) New Wingwoman 🥰",
+     "arc": "issue-004",
+     "part": "3",
+     "title": "Issue 004 Part 3"
+    },
+    "2123159134162092445": {
+     "created_at": "2026-11-18T20:59:18.000Z",
+     "caption": "Draconia/Potter Comic Issue 004 (Part 4/5) Ron on the way 😱",
+     "arc": "issue-004",
+     "part": "4",
+     "title": "Issue 004 Part 4"
+    },
+    "2123351809666191500": {
+     "created_at": "2026-11-19T09:44:56.000Z",
+     "caption": "Draconia/Potter Comic Issue 004 (Part 5/5) Guys, Issue 5 will take some time, but i hope you will still be with me 🙈😉",
+     "arc": "issue-004",
+     "part": "5",
+     "title": "Issue 004 Part 5"
+    },
+    "2129916498965590108": {
+     "created_at": "2026-12-07T12:30:39.000Z",
+     "caption": "New Pages 😉 Should i really continue it like this? 🙈 I feel unsure somehow...",
+     "arc": "new-pages",
+     "part": "1",
+     "title": "New Pages Part 1"
     }
    }
   }

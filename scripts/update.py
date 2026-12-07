@@ -137,6 +137,17 @@ Usage:
       other post are skipped. A later edit replaces that part. A different
       post that repeats the same part number is skipped. The sidecar stores
       the caption and the panels, never the post body.
+      @StarAIStarAI posts are issue sections. An original post with two or
+      more images qualifies when the text contains #Malfoid and matches
+      "Draconia/Potter Comic", "Draconia and Potter Comic", "Issue NNN (Part",
+      or "New Pages". "Draconia and Potter Comic (Part N" with no issue number
+      is Issue 001. "Issue NNN (Part M" is part M of that issue. "New Pages"
+      is the next part of the New Pages section, which stays last. "Cover Page
+      of Issue" is the Covers entry at the start of Issue 001. A single image
+      is an illustration and is skipped. Replies, reposts, and posts that do
+      not match are skipped. The sidecar stores the caption and the panels,
+      never the post body. A new page is not marked needs_review and is not
+      put in a holding arc.
       @CliffC27812 posts are unnumbered snippet pages. An original post with
       an image or a video qualifies when the text contains #malfoid or the
       typo #maldoid, in any case. Replies, reposts, and quotes are skipped.
@@ -784,8 +795,115 @@ def comic_heading_ordinal(n):
     return '%d%s' % (n, ordinal_suffix(n))
 
 
+# StarAI's issue pages. #Malfoid is required. A single image is not a page.
+STARAI_LABEL = 'starai'
+STARAI_TAG_RE = re.compile(r'(?i)(?<![A-Za-z0-9_])#Malfoid\b')
+STARAI_COMIC_NAME_RE = re.compile(
+    r'(?i)\b(?:Draconia\s*/\s*Potter|Draconia\s+and\s+Potter)\s+Comic\b'
+)
+STARAI_ISSUE_PART_RE = re.compile(
+    r'(?i)\bIssue\s+(\d+)\s*\(\s*Part\s+(\d+)\b'
+)
+STARAI_UNNUMBERED_PART_RE = re.compile(
+    r'(?i)\bDraconia\s+and\s+Potter\s+Comic\s*\(\s*Part\s+(\d+)\s*/\s*\d+'
+)
+STARAI_NEW_PAGES_RE = re.compile(r'(?i)\bNew\s+Pages\b')
+STARAI_COVER_RE = re.compile(r'(?i)\bCover\s+Pages?\s+of\s+Issue\b')
+
+
+def starai_series(series):
+    """True when pages are Issue NNN parts, plus a final New Pages section."""
+    return (series or {}).get('comic_label') == STARAI_LABEL
+
+
+def starai_issue_arc(number):
+    return 'issue-%03d' % int(number)
+
+
+def starai_issue_name(number):
+    return 'Issue %03d' % int(number)
+
+
+def next_arc_part(series, arc_id):
+    """The next part number in an arc. Part 0, the covers, does not count as 1."""
+    nums = []
+    for ch in (series or {}).get('chapters') or []:
+        if ch.get('arc') != arc_id or ch.get('part') is None:
+            continue
+        head = str(ch['part']).split('.', 1)[0]
+        if head.isdigit():
+            nums.append(int(head))
+    return (max(nums) + 1) if nums else 1
+
+
+def latest_starai_issue(series):
+    best = 0
+    arcs = list((series or {}).get('arcs') or [])
+    arcs.extend({'id': ch.get('arc')} for ch in (series or {}).get('chapters') or [])
+    for arc in arcs:
+        found = re.fullmatch(r'issue-(\d+)', str((arc or {}).get('id') or ''))
+        if found:
+            best = max(best, int(found.group(1)))
+    return best or 1
+
+
+def match_starai_heading(text, series):
+    """(arc, part, name) for a StarAI Draconia/Potter page. None otherwise.
+
+    #Malfoid is required. "Issue NNN (Part M" is that issue's part M.
+    "Draconia and Potter Comic (Part N" with no issue number is Issue 001.
+    "New Pages" is the next part of that section. "Cover Page of Issue" is
+    the Covers entry, part 0, at the start of Issue 001. A comic name with
+    no part number is the next part of the latest issue.
+    """
+    raw = text or ''
+    if not STARAI_TAG_RE.search(raw):
+        return None
+    found = STARAI_ISSUE_PART_RE.search(raw)
+    if found:
+        issue = int(found.group(1))
+        part = int(found.group(2))
+        if issue >= 1 and part >= 1:
+            return starai_issue_arc(issue), str(part), starai_issue_name(issue)
+    bare = STARAI_UNNUMBERED_PART_RE.search(raw)
+    if bare and not found:
+        part = int(bare.group(1))
+        if part >= 1:
+            return 'issue-001', str(part), 'Issue 001'
+    if STARAI_NEW_PAGES_RE.search(raw):
+        return 'new-pages', str(next_arc_part(series, 'new-pages')), 'New Pages'
+    if STARAI_COVER_RE.search(raw):
+        return 'issue-001', '0', 'Issue 001'
+    if STARAI_COMIC_NAME_RE.search(raw):
+        issue = latest_starai_issue(series)
+        arc = starai_issue_arc(issue)
+        return arc, str(next_arc_part(series, arc)), starai_issue_name(issue)
+    return None
+
+
+def sample_starai_heading(chapter):
+    """A caption that qualifies this StarAI page again."""
+    if not chapter or chapter.get('part') is None:
+        return None
+    arc = chapter.get('arc') or ''
+    part = chapter.get('part')
+    if arc == 'new-pages':
+        return 'New Pages\n\n#Malfoid'
+    if str(part) == '0':
+        return 'Cover Page of Issue 1 + 2.\n\n#Malfoid'
+    found = re.fullmatch(r'issue-(\d+)', arc)
+    if not found:
+        return None
+    issue = int(found.group(1))
+    if issue == 1:
+        return 'Draconia and Potter Comic (Part %s/5)\n\n#Malfoid' % part
+    return 'Draconia/Potter Comic Issue %03d (Part %s/5)\n\n#Malfoid' % (issue, part)
+
+
 def sample_comic_heading(series, chapter):
     """A caption that qualifies this numbered part. None for a year comic."""
+    if starai_series(series):
+        return sample_starai_heading(chapter)
     if not chapter or chapter.get('part') is None:
         return None
     arc = chapter.get('arc')
@@ -796,11 +914,14 @@ def sample_comic_heading(series, chapter):
 
 
 def match_comic_part_heading(text, series):
-    """(arc, part, name) for 'The Nth #malfoid <name> post', including 'very 1st'.
+    """(arc, part, name) for a numbered comic page.
 
-    Text after 'post' may continue. The #malfoid hashtag is required. None
-    when this series has no part headings or the text is not one of them.
+    DaPacemDomine is "The Nth #malfoid <name> post", including "very 1st".
+    StarAI is an issue part, New Pages, or the Issue 001 covers. None when
+    this series uses neither form or the text is not one of them.
     """
+    if starai_series(series):
+        return match_starai_heading(text, series)
     raw = text or ''
     for spec in comic_part_headings(series):
         pattern = (
@@ -814,18 +935,30 @@ def match_comic_part_heading(text, series):
 
 
 def comic_headed_title(name, part):
+    """Page title. Part 0 of an issue is the Covers entry, not "Part 0"."""
+    if str(part) == '0' and str(name).startswith('Issue'):
+        return 'Covers'
     return '%s Part %s' % (name, part)
 
 
 def ensure_headed_arc(series, arc_id, title):
-    """Return a named comic arc, creating it at the end when it is new."""
+    """Return a named comic arc, creating it at the end when it is new.
+
+    StarAI keeps New Pages last. A later issue is inserted before that section.
+    """
     if not re.match(r'^[a-z0-9-]+$', arc_id or '') or arc_id == 'new':
         sys.exit('refusing comic arc %s' % arc_id)
     arcs = series.setdefault('arcs', [])
     for arc in arcs:
         if arc.get('id') == arc_id:
             return arc_id
-    arcs.append({'id': arc_id, 'title': title})
+    entry = {'id': arc_id, 'title': title}
+    if starai_series(series) and arc_id != 'new-pages':
+        for i, arc in enumerate(arcs):
+            if arc.get('id') == 'new-pages':
+                arcs.insert(i, entry)
+                return arc_id
+    arcs.append(entry)
     return arc_id
 
 
@@ -1060,12 +1193,13 @@ def ingest_comics(series, rows):
 
     A snippet series is unnumbered and oldest-first. A series with
     part_headings numbers its pages from "The Nth #malfoid <name> post".
-    HarryDraconia has no such headings.
+    StarAI numbers its pages from issue labels. HarryDraconia has no such
+    headings.
     """
     if comic_snippets(series):
         ingest_snippet_comics(series, rows)
         return
-    if comic_part_headings(series):
+    if starai_series(series) or comic_part_headings(series):
         ingest_headed_comics(series, rows)
         return
     _ingest_year_comics(series, rows)
@@ -1373,6 +1507,16 @@ def ingest_headed_comics(series, rows):
             remember_skipped(series, seen, latest, 'reply')
             skipped.append((latest, 'reply'))
             continue
+        if starai_series(series):
+            early = comic_media_from_post(series, p, media, latest)
+            if not early:
+                remember_skipped(series, seen, latest, 'not a comic page')
+                skipped.append((latest, 'not a comic page'))
+                continue
+            if len(early) < 2:
+                remember_skipped(series, seen, latest, 'single-image illustration')
+                skipped.append((latest, 'single-image illustration'))
+                continue
         match = match_comic_part_heading(full_text(p), series)
         if match is None:
             remember_skipped(series, seen, latest, 'not part of the listed comics')
@@ -1384,6 +1528,10 @@ def ingest_headed_comics(series, rows):
         if not items:
             remember_skipped(series, seen, latest, 'not a comic page')
             skipped.append((latest, 'not a comic page'))
+            continue
+        if starai_series(series) and len(items) < 2:
+            remember_skipped(series, seen, latest, 'single-image illustration')
+            skipped.append((latest, 'single-image illustration'))
             continue
         _skip_other_edits(series, seen, edits, latest, 'earlier edit of part %s' % part)
         existing = find_comic_part(series, arc_id, part)
@@ -3842,6 +3990,9 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
     if paged:
         slug = entry_slug(series, ch, label)
         if comic_snippets(series):
+            block.append('<h4><a href="%s">%s</a></h4>' % (
+                esc(slug + '/'), esc(ch['title'])))
+        elif str(ch.get('part')) == '0':
             block.append('<h4><a href="%s">%s</a></h4>' % (
                 esc(slug + '/'), esc(ch['title'])))
         else:
@@ -7119,6 +7270,162 @@ def self_test(d):
         sys.exit('self-test: Cliff progress order is wrong')
     if '../assets/progress.js?v=' not in kids:
         sys.exit('self-test: a Cliff page does not load reading progress')
+    star = next((s for s in d['series'] if s['id'] == 'starais-malfoid-comics'), None)
+    if star is None:
+        sys.exit('self-test: StarAI comics series is missing')
+    if star.get('kind') != 'comic' or star.get('ingest') != 'comic' or star.get('section') != 'comics':
+        sys.exit('self-test: StarAI comics kind, ingest, or section is wrong')
+    if star.get('comic_label') != 'starai':
+        sys.exit('self-test: StarAI comic_label is wrong')
+    if (star.get('author') or {}).get('id') != '1919890832431222784':
+        sys.exit('self-test: StarAI author id is wrong')
+    if (star.get('author') or {}).get('username') != 'StarAIStarAI':
+        sys.exit('self-test: StarAI author handle is wrong')
+    if (star.get('author') or {}).get('name') != 'StarAI':
+        sys.exit('self-test: StarAI author name is wrong')
+    if star.get('title') != "StarAI's Draconia/Potter Comics":
+        sys.exit('self-test: StarAI home card title is wrong')
+    if star.get('newest_post_id') != '2129916498965590108':
+        sys.exit('self-test: StarAI newest_post_id is wrong')
+    if star.get('source_query') != 'from:StarAIStarAI -is:retweet':
+        sys.exit('self-test: StarAI source_query is wrong')
+    if star.get('include_in_preview_alt') is not False:
+        sys.exit('self-test: StarAI comics would change the frozen home preview alt')
+    if [a.get('id') for a in star.get('arcs') or []] != [
+            'issue-001', 'issue-002', 'issue-003', 'issue-004', 'new-pages']:
+        sys.exit('self-test: StarAI sections are %s' % [a.get('id') for a in star.get('arcs') or []])
+    if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in star['chapters']):
+        sys.exit('self-test: a StarAI page stores a body, needs review, or sits in the holding arc')
+    if len(star['chapters']) != 22:
+        sys.exit('self-test: StarAI page count is %d' % len(star['chapters']))
+    star_ids = [ch['post_ids'][0] for ch in star['chapters']]
+    if star_ids != [
+            '2120681694508257646',
+            '2119968871834649021', '2120134175520919578', '2120327184669659622',
+            '2120496835693269454', '2120629622706512184',
+            '2120795258439061615', '2121015052887060704', '2121173472575369370',
+            '2121326944365015535', '2121548323307847958',
+            '2121728926707777836', '2121877897044505076', '2122060245560410380',
+            '2122233655254827329', '2122444708043432387',
+            '2122593385479377120', '2122811865218617606', '2122965212122829304',
+            '2123159134162092445', '2123351809666191500',
+            '2129916498965590108']:
+        sys.exit('self-test: StarAI pages are not in story order')
+    if star['chapters'][0].get('title') != 'Covers' or star['chapters'][0].get('part') != '0':
+        sys.exit('self-test: Issue 001 does not open with Covers')
+    if star['chapters'][0].get('arc') != 'issue-001':
+        sys.exit('self-test: Covers is not in Issue 001')
+    if [ch.get('title') for ch in star['chapters'] if ch.get('arc') == 'issue-003'] != [
+            'Issue 003 Part 1', 'Issue 003 Part 2', 'Issue 003 Part 3',
+            'Issue 003 Part 4', 'Issue 003 Part 5']:
+        sys.exit('self-test: Issue 003 is not labeled Part 1-5')
+    if star['chapters'][-1].get('arc') != 'new-pages' or star['chapters'][-1].get('title') != 'New Pages Part 1':
+        sys.exit('self-test: New Pages is not the last section')
+    for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
+        blob = ((star.get('blurb') or '') + ' ' + (star.get('page_credit') or '')).lower()
+        if banned in blob:
+            sys.exit('self-test: StarAI description mentions %s' % banned)
+    if star.get('skipped', {}).get('2120629439058923864') != 'near-duplicate of part 5':
+        sys.exit('self-test: the near-duplicate part 5 was not skipped')
+    if star.get('skipped', {}).get('2127416767580397745') != 'format sample':
+        sys.exit('self-test: the sneak peek was not skipped')
+    if star.get('skipped', {}).get('2127328402776453293') != 'hold announcement':
+        sys.exit('self-test: the hold announcement was not skipped')
+    for skipped_id in ('2120629439058923864', '2127416767580397745', '2127328402776453293'):
+        if any(skipped_id in (ch.get('post_ids') or []) for ch in star['chapters']):
+            sys.exit('self-test: skipped post %s is listed as a page' % skipped_id)
+    star_side = load_sidecar(star)
+    star_images = []
+    for rec in star_side.values():
+        if rec.get('text'):
+            sys.exit('self-test: StarAI sidecar stores a post body')
+        star_images.extend(rec.get('media') or [])
+    if len(star_side) != 22 or len(star_images) != 88:
+        sys.exit('self-test: StarAI panel count is %d posts, %d images' % (len(star_side), len(star_images)))
+    if any(item.get('type') != 'photo' for item in star_images):
+        sys.exit('self-test: a StarAI page vendored something other than a photo')
+    star_ordered = ordered_entries(star)
+    star_slugs = [slug for _ch, _label, slug in star_ordered]
+    if star_slugs[0] != 'issue-001/part-0' or star_slugs[-1] != 'new-pages/part-1':
+        sys.exit('self-test: StarAI page paths are %s .. %s' % (star_slugs[0], star_slugs[-1]))
+    if 'issue-002/part-1' not in star_slugs or 'issue-004/part-5' not in star_slugs:
+        sys.exit('self-test: a StarAI issue path is missing')
+    if len(star_slugs) != 22 or len(set(star_slugs)) != 22:
+        sys.exit('self-test: StarAI page paths are not unique')
+    star_at = home_html.find('href="starais-malfoid-comics/"')
+    if star_at < 0 or star_at < cliff_at:
+        sys.exit('self-test: StarAI comics are not listed after Cliff Cosmic')
+    if "StarAI&#x27;s Draconia/Potter Comics" not in home_html and "StarAI's Draconia/Potter Comics" not in home_html:
+        sys.exit('self-test: home page does not name StarAI comics')
+    star_index = os.path.join(ROOT, 'starais-malfoid-comics', 'index.html')
+    if not os.path.isfile(star_index):
+        sys.exit('self-test: StarAI comics page is missing; run --build')
+    star_toc = open(star_index, encoding='utf-8').read()
+    if 'Issue 001' not in star_toc or 'New Pages' not in star_toc:
+        sys.exit('self-test: StarAI sections are missing from the contents')
+    if 'href="issue-001/part-0/"' not in star_toc or 'href="new-pages/part-1/"' not in star_toc:
+        sys.exit('self-test: StarAI contents links are missing')
+    if 'href="issue-001/part-0/"><span class="n">0</span>' in star_toc:
+        sys.exit('self-test: Covers is numbered 0 in the contents')
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed', 'needs_review'):
+        if banned in star_toc:
+            sys.exit('self-test: StarAI contents contain %s' % banned)
+
+    def star_page(slug):
+        path = os.path.join(ROOT, 'starais-malfoid-comics', slug, 'index.html')
+        if not os.path.isfile(path):
+            sys.exit('self-test: missing StarAI page %s' % slug)
+        return open(path, encoding='utf-8').read()
+
+    star_counts = {
+        'issue-001/part-0': 2,
+        'issue-001/part-1': 4,
+        'issue-003/part-1': 6,
+        'issue-003/part-5': 3,
+        'issue-004/part-1': 5,
+        'new-pages/part-1': 4,
+    }
+    for slug, count in star_counts.items():
+        page = star_page(slug)
+        if page.count('<img ') != count:
+            sys.exit('self-test: %s does not show %d images' % (slug, count))
+        if '<div class="letter">' in page or 'needs_review' in page or 'not yet placed' in page.lower():
+            sys.exit('self-test: %s copies prose or is held aside' % slug)
+    opening = star_page('issue-001/part-0')
+    if 'https://x.com/StarAIStarAI/status/2120681694508257646' not in opening:
+        sys.exit('self-test: Covers does not link to the original post')
+    if 'Art by StarAI (@StarAIStarAI)' not in opening:
+        sys.exit('self-test: StarAI images are not credited')
+    if opening.count('<img ') != 2:
+        sys.exit('self-test: Covers does not keep both cover images')
+    newest = star_page('new-pages/part-1')
+    if '2129916498965590108' not in newest or 'New Pages Part 1' not in newest:
+        sys.exit('self-test: New Pages part 1 is wrong')
+    if 'Pansy wasted no time' in newest or 'The Room of Requirement had outdone itself' in newest:
+        sys.exit('self-test: New Pages copies the story prose')
+    for ch, _label, slug in star_ordered:
+        page = star_page(slug)
+        assert_credit_embed(page, star, ch.get('post_ids') or [], 'starais-malfoid-comics/%s' % slug)
+        if 'tw-pending' in page:
+            sys.exit('self-test: StarAI page %s lazy-loads the credit embed' % slug)
+    _star_text, star_prog = embedded_progress(os.path.join(
+        ROOT, 'starais-malfoid-comics', 'issue-001', 'part-0', 'index.html'))
+    star_prog_ids = [c['id'] for c in star_prog['chapters']]
+    expect_prog = []
+    for arc_name, parts in (
+            ('issue-001', ['0', '1', '2', '3', '4', '5']),
+            ('issue-002', ['1', '2', '3', '4', '5']),
+            ('issue-003', ['1', '2', '3', '4', '5']),
+            ('issue-004', ['1', '2', '3', '4', '5']),
+            ('new-pages', ['1'])):
+        for part in parts:
+            expect_prog.append('%sp%s' % (arc_name, part))
+    if (star_prog.get('current') != 'issue-001p0'
+            or star_prog_ids != expect_prog
+            or any(c['where'] != 'page' for c in star_prog['chapters'])):
+        sys.exit('self-test: StarAI progress order is wrong')
+    if '../../assets/progress.js?v=' not in opening:
+        sys.exit('self-test: a StarAI page does not load reading progress')
     trial = {
         'id': 'comic-review-trial',
         'kind': 'comic',

@@ -314,14 +314,53 @@ def classify_snippet_comic(series, post, media_map):
     return _add(latest, update.snippet_title(caption) or 'untitled', raw)
 
 
+def classify_starai_comic(series, post, media_map):
+    """An original #Malfoid post with two or more images and an issue label.
+
+    The text has to match Draconia/Potter Comic, Draconia and Potter Comic,
+    Issue NNN (Part, New Pages, or Cover Page of Issue. A single image is an
+    illustration. Replies and reposts are skipped. A quote is kept only when
+    the text still matches. A different post that repeats a part number is
+    skipped.
+    """
+    raw, latest, edits = _ids(post)
+    refs = update.ref_map(post)
+    if 'retweeted' in refs:
+        return _skip(latest, 'repost', raw)
+    if 'replied_to' in refs:
+        return _skip(latest, 'reply', raw)
+    photos = panel_count(series, post, media_map)
+    if photos <= 0:
+        return _skip(latest, 'not a comic page', raw)
+    if photos < 2:
+        return _skip(latest, 'single-image illustration', raw)
+    match = update.match_comic_part_heading(update.full_text(post), series)
+    if match is None:
+        return _skip(latest, 'not part of the listed comics', raw)
+    arc, part, name = match
+    existing = update.find_comic_part(series, arc, part)
+    if existing:
+        old = str((existing.get('post_ids') or [''])[0])
+        if old not in edits:
+            return _skip(latest, 'duplicate part %s' % part, raw)
+    listed = [int(pid) for ch in series.get('chapters') or []
+              for pid in ch.get('post_ids') or [] if str(pid).isdigit()]
+    floor = min(listed) if listed else 0
+    if floor and latest.isdigit() and int(latest) < floor:
+        return _skip(latest, 'not part of the listed comics', raw)
+    return _add(latest, update.comic_headed_title(name, part), raw)
+
+
 def classify_comic(series, post, media_map):
     """Year/part pages and multi-panel originals are added.
 
-    A snippet series uses the #malfoid tag. A series with part headings uses
-    those headings instead.
+    A snippet series uses the #malfoid tag. StarAI uses issue labels.
+    A series with part headings uses those headings instead.
     """
     if update.comic_snippets(series):
         return classify_snippet_comic(series, post, media_map)
+    if update.starai_series(series):
+        return classify_starai_comic(series, post, media_map)
     if update.comic_part_headings(series):
         return classify_headed_comic(series, post, media_map)
     return _classify_year_comic(series, post, media_map)

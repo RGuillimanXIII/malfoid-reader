@@ -114,6 +114,7 @@ class QualificationTests(unittest.TestCase):
             'harrydraconias-malfoid-comics': 'All parts',
             'dapacemdomines-malfoid-comics': 'All parts',
             'cliffcosmics-malfoid-comics': 'All parts',
+            'starais-malfoid-comics': 'All parts',
         }
         self.assertEqual(set(words), {series['id'] for series in self.data['series']})
         sha8 = SHA[-8:]
@@ -635,6 +636,141 @@ class QualificationTests(unittest.TestCase):
         folder = os.path.join(update.ROOT, 'preview-cliff-snippets')
         if os.path.isdir(folder):
             shutil.rmtree(folder)
+
+    def test_starai_issue_labels_need_two_images(self):
+        series = fresh(series_by_id(self.data, 'starais-malfoid-comics'))
+        series['id'] = 'preview-starai-comics'
+        author = series['author']['id']
+        self.assertEqual(series['author']['username'], 'StarAIStarAI')
+        self.assertEqual(series.get('comic_label'), 'starai')
+        self.assertEqual(qualify.reply_word(series), 'All parts')
+
+        def post(pid, text, refs=None, count=2):
+            body = {
+                'id': pid, 'author_id': author, 'text': text,
+                'created_at': '2026-12-07T12:00:00.000Z',
+            }
+            media = {}
+            if count:
+                attach, media = panels(count)
+                body['attachments'] = attach
+            if refs:
+                body['referenced_tweets'] = refs
+            return body, media
+
+        first, media = post(
+            '2119968871834649021',
+            'Draconia and Potter Comic (Part 1/2)\n\n#Malfoy #Malfoid #HarryPotter')
+        decision = qualify.classify_post(series, first, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Issue 001 Part 1')
+
+        issue3, media = post(
+            '2121728926707777836',
+            'Draconia/Potter Comic Issue 003 (Part 1/3)\n\n#Malfoid', count=6)
+        decision = qualify.classify_post(series, issue3, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertEqual(decision.label, 'Issue 003 Part 1')
+        later, media = post(
+            '2122060245560410380',
+            'Draconia/Potter Comic Issue 003 (Part 3/5)\n\n#Malfoid')
+        self.assertEqual(qualify.classify_post(series, later, media).label, 'Issue 003 Part 3')
+
+        covers, media = post(
+            '2120681694508257646',
+            'here is the Cover Page of Issue 1 + 2.\n\n#Malfoid')
+        self.assertEqual(qualify.classify_post(series, covers, media).label, 'Covers')
+
+        pages, media = post(
+            '2129916498965590108',
+            'New Pages \U0001f609\n\nShould i really continue it like this?\n\n#Malfoid', count=4)
+        self.assertEqual(qualify.classify_post(series, pages, media).label, 'New Pages Part 1')
+
+        named, media = post('2131000000000000001', 'Draconia/Potter Comic\n\n#Malfoid')
+        self.assertEqual(qualify.classify_post(series, named, media).label, 'Issue 004 Part 1')
+
+        one, media = post(
+            '2131000000000000002',
+            'Draconia/Potter Comic Issue 005 (Part 1/5)\n\n#Malfoid', count=1)
+        decision = qualify.classify_post(series, one, media)
+        self.assertEqual(decision.action, 'skip')
+        self.assertEqual(decision.reason, 'single-image illustration')
+        self.assertFalse(decision.withhold)
+        forced = qualify.force_include(decision, ['2131000000000000002'])
+        self.assertEqual(forced.action, 'skip')
+
+        sketch, media = post('2131000000000000003', 'Kneel before your Queen\n\n#Malfoid', count=1)
+        self.assertEqual(qualify.classify_post(series, sketch, media).reason, 'single-image illustration')
+        angry, media = post('2131000000000000004', 'Angry Malfoid\n\n#Malfoid', count=2)
+        self.assertEqual(qualify.classify_post(series, angry, media).reason, 'not part of the listed comics')
+
+        reply, media = post(
+            '2131000000000000005',
+            'Draconia/Potter Comic Issue 005 (Part 1/5)\n\n#Malfoid',
+            [{'type': 'replied_to', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, reply, media).reason, 'reply')
+        repost, media = post(
+            '2131000000000000006',
+            'New Pages\n\n#Malfoid',
+            [{'type': 'retweeted', 'id': '1'}])
+        self.assertEqual(qualify.classify_post(series, repost, media).reason, 'repost')
+        bare, media = post('2131000000000000007', 'New Pages')
+        self.assertEqual(qualify.classify_post(series, bare, media).reason, 'not part of the listed comics')
+
+        series['chapters'] = [{
+            'arc': 'issue-001', 'part': '5', 'post_ids': ['2120629622706512184'],
+            'title': 'Issue 001 Part 5',
+        }]
+        duplicate, media = post(
+            '2120629439058923864',
+            'Draconia and Potter Comic (Part 5/5)\n\n#Malfoid')
+        decision = qualify.classify_post(series, duplicate, media)
+        self.assertEqual(decision.action, 'skip')
+        self.assertEqual(decision.reason, 'duplicate part 5')
+
+        blank = fresh(series_by_id(self.data, 'starais-malfoid-comics'))
+        blank['id'] = 'preview-starai-ingest'
+        blank['chapters'] = []
+        blank['skipped'] = {'2120629439058923864': 'near-duplicate of part 5'}
+        rows = []
+        for pid, text, count in (
+                ('2120629439058923864', 'Draconia and Potter Comic (Part 5/5)\n\n#Malfoid', 4),
+                ('2120629622706512184', 'Draconia and Potter Comic (Part 5/5)\n\n#Malfoid', 4),
+                ('2120681694508257646', 'Cover Page of Issue 1 + 2.\n\n#Malfoid', 2),
+                ('2120795258439061615', 'Draconia/Potter Comic Issue 002 (Part 1/5)\n\n#Malfoid', 4),
+                ('2129916498965590108', 'New Pages\n\n#Malfoid', 4),
+                ('2132000000000000001', 'New Pages again\n\n#Malfoid', 4),
+                ('2132000000000000002', 'Give me your Neck Potter\n\n#Malfoid', 1),
+        ):
+            body, media = post(pid, text, count=count)
+            body['author_id'] = blank['author']['id']
+            rows.append((body, media))
+        try:
+            update.ingest_comics(blank, rows)
+            titles = [(ch['arc'], ch['part'], ch['title']) for ch in blank['chapters']]
+            self.assertEqual(titles, [
+                ('issue-001', '0', 'Covers'),
+                ('issue-001', '5', 'Issue 001 Part 5'),
+                ('issue-002', '1', 'Issue 002 Part 1'),
+                ('new-pages', '1', 'New Pages Part 1'),
+                ('new-pages', '2', 'New Pages Part 2'),
+            ])
+            self.assertEqual([a['id'] for a in blank['arcs'] if a['id'] == 'new-pages'], ['new-pages'])
+            self.assertLess(
+                [a['id'] for a in blank['arcs']].index('issue-002'),
+                [a['id'] for a in blank['arcs']].index('new-pages'))
+            self.assertTrue(all(not ch.get('needs_review') and not ch.get('text') for ch in blank['chapters']))
+            self.assertNotIn('new', [ch.get('arc') for ch in blank['chapters']])
+            self.assertEqual(blank['skipped'].get('2120629439058923864'), 'near-duplicate of part 5')
+            self.assertEqual(blank['skipped'].get('2132000000000000002'), 'single-image illustration')
+            side = update.load_sidecar(blank)
+            self.assertTrue(all('text' not in rec for rec in side.values()))
+            self.assertEqual(len(side['2120681694508257646']['media']), 2)
+            self.assertNotIn('needs_review', json.dumps(blank['chapters']))
+        finally:
+            folder = os.path.join(update.ROOT, 'preview-starai-ingest')
+            if os.path.isdir(folder):
+                shutil.rmtree(folder)
 
     def test_deathly_hallows_ingest_keeps_the_caption(self):
         series = {
