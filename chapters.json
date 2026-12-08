@@ -5650,7 +5650,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2129668779106025621",
+   "newest_post_id": "2130162573492248706",
    "updated": "2026-12-06",
    "arcs": [
     {
@@ -5987,6 +5987,16 @@
      "chapter": 11,
      "title": "In his presence, every expectation I had arrived with seemed beneath him, and...",
      "summary": "\"In his presence, every expectation I had arrived with seemed beneath him, and he had not lifted a finger. I did not doubt, for a moment, that he was Albus Dumbledore's equal.\""
+    },
+    {
+     "post_ids": [
+      "2130162573492248706"
+     ],
+     "date": "2026-12-08",
+     "arc": "year-7",
+     "chapter": 12,
+     "title": "How could I have been so blind?",
+     "summary": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\""
     }
    ],
    "excluded": {},
@@ -6021,7 +6031,27 @@
     "2129637172945007090": "reply",
     "2129637221896462390": "reply",
     "2129400472788185520": "standalone non-story illustration",
-    "2129547926951043259": "standalone non-story illustration"
+    "2129547926951043259": "standalone non-story illustration",
+    "2129669819251446237": "reply",
+    "2129723276238733420": "not a comic page",
+    "2129730603289341964": "not a comic page",
+    "2129754591327567956": "reply",
+    "2129875040703311995": "reply",
+    "2129884825536381068": "reply",
+    "2129935051009708463": "reply",
+    "2129991757576491192": "reply",
+    "2129992056160371001": "reply",
+    "2129992340270112898": "reply",
+    "2130000106438955402": "reply",
+    "2130016111076749506": "reply",
+    "2130081731579424997": "reply",
+    "2130108840607973486": "reply",
+    "2130109576661872837": "reply",
+    "2130109761274232906": "reply",
+    "2130110047640289713": "reply",
+    "2130110342101602354": "reply",
+    "2130114743872737433": "reply",
+    "2130118586689617975": "reply"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -6148,6 +6178,10 @@
      "year": 7,
      "part": "2",
      "title": "Year 7, part 2"
+    },
+    "2130162573492248706": {
+     "created_at": "2026-12-08T04:48:28.000Z",
+     "caption": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\""
     }
    }
   },
