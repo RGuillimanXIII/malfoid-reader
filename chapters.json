@@ -4010,6 +4010,20 @@
      "cover_url": "https://pbs.twimg.com/media/HY3L5MXXMAAJkSe.jpg",
      "chapter": 19,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130313156811497574"
+     ],
+     "date": "2026-12-08",
+     "title": "Sanctuarium, Chapter 20: He Chose",
+     "article_title": "Sanctuarium, Chapter 20: He Chose",
+     "article_id": "2129959185735413760",
+     "article_url": "https://x.com/i/article/2129959185735413760",
+     "cover_url": "https://pbs.twimg.com/media/HY8iaizXwAAZlUF.jpg",
+     "chapter": 20,
+     "arc": "sanctuarium"
     }
    ],
    "excluded": {
@@ -4298,7 +4312,7 @@
     "2129715387436507644": "not an X Article",
     "2129925066234245333": "not an X Article"
    },
-   "newest_post_id": "2129961182987534342",
+   "newest_post_id": "2130313156811497574",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -4413,6 +4427,12 @@
      "article_title": "Sanctuarium, Chapter 19: On the Porch",
      "article_id": "2129582385343746048",
      "cover_url": "https://pbs.twimg.com/media/HY3L5MXXMAAJkSe.jpg"
+    },
+    "2130313156811497574": {
+     "created_at": "2026-12-08T14:46:50.000Z",
+     "article_title": "Sanctuarium, Chapter 20: He Chose",
+     "article_id": "2129959185735413760",
+     "cover_url": "https://pbs.twimg.com/media/HY8iaizXwAAZlUF.jpg"
     }
    }
   },

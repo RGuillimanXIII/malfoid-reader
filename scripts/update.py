@@ -5909,15 +5909,15 @@ def self_test(d):
     if index_title not in (comedy.get('non_fic_article_titles') or []):
         sys.exit('self-test: the Malfoid Story Index title is not excluded')
     comedy_chapters = comedy.get('chapters') or []
-    if len(comedy_chapters) != 19:
-        sys.exit('self-test: expected 19 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if len(comedy_chapters) != 20:
+        sys.exit('self-test: expected 20 Sanctuarium chapters, got %d' % len(comedy_chapters))
     if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium']:
         sys.exit('self-test: CatholicComedy has a section other than Sanctuarium')
     if any(ch.get('arc') != 'sanctuarium' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter is outside the one arc')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
-    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 20)):
+    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 21)):
         sys.exit('self-test: Sanctuarium chapters are not in chapter order')
     for ch in comedy_chapters:
         blob = json.dumps(ch)
@@ -5987,18 +5987,31 @@ def self_test(d):
     if (cache19.get('article_title') != 'Sanctuarium, Chapter 19: On the Porch'
             or cache19.get('text') or cache19.get('plain_text') or cache19.get('preview_text')):
         sys.exit('self-test: chapter 19 cache kept the raw title or an announcement')
+    ch20 = next(ch for ch in comedy_chapters if ch.get('chapter') == 20)
+    if ch20.get('title') != 'Sanctuarium, Chapter 20: He Chose' or ch20.get('article_title') != ch20.get('title'):
+        sys.exit('self-test: chapter 20 display title was not normalized')
+    if ch20.get('arc') != 'sanctuarium' or ch20.get('post_ids') != ['2130313156811497574'] or ch20.get('needs_review'):
+        sys.exit('self-test: chapter 20 is not the He Chose announcement in Sanctuarium')
+    if ch20.get('article_id') != '2129959185735413760' or ch20.get('cover_url') != 'https://pbs.twimg.com/media/HY8iaizXwAAZlUF.jpg':
+        sys.exit('self-test: chapter 20 is missing its article card')
+    if ch20.get('text') or ch20.get('plain_text') or ch20.get('preview_text') or ch20.get('summary'):
+        sys.exit('self-test: chapter 20 stored an article body or an announcement')
+    cache20 = (comedy.get('posts_cache') or {}).get('2130313156811497574') or {}
+    if (cache20.get('article_title') != 'Sanctuarium, Chapter 20: He Chose'
+            or cache20.get('text') or cache20.get('plain_text') or cache20.get('preview_text')):
+        sys.exit('self-test: chapter 20 cache kept the raw title or an announcement')
     rendered_comedy = series_arcs(comedy)
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
         sys.exit('self-test: CatholicComedy still has a holding arc')
     _nav, comedy_html, comedy_shown = listing_html(comedy)
-    if comedy_shown != 19:
-        sys.exit('self-test: CatholicComedy page did not render 19 chapters')
+    if comedy_shown != 20:
+        sys.exit('self-test: CatholicComedy page did not render 20 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 19 or comedy_html.count('Announcement post') != 19:
+    if comedy_html.count('Read the article on X') != 20 or comedy_html.count('Announcement post') != 20:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
@@ -6024,6 +6037,13 @@ def self_test(d):
     trouble_at = comedy_html.find('Sanctuarium, Chapter 18: Trouble in Paradise')
     if trouble_at < 0 or porch_at < trouble_at:
         sys.exit('self-test: chapter 19 is not listed after chapter 18')
+    if 'Sanctuarium, Chapter 20: He Chose' not in comedy_html:
+        sys.exit('self-test: CatholicComedy page is missing chapter 20')
+    if 'sanctuarium-c-20' not in comedy_html:
+        sys.exit('self-test: chapter 20 anchor is missing')
+    chose_at = comedy_html.find('Sanctuarium, Chapter 20: He Chose')
+    if porch_at < 0 or chose_at < porch_at:
+        sys.exit('self-test: chapter 20 is not listed after chapter 19')
     if 'catholiccomedys-malfoid-stories' in comedy_html:
         sys.exit('self-test: Sanctuarium listing still uses the old series id')
     if 'Chapter Fifteen' in comedy_html or 'Book One (Sanctuarium)' in comedy_html:
@@ -6068,6 +6088,7 @@ def self_test(d):
         'id="sanctuarium-c-16"',
         'id="sanctuarium-c-17"',
         'id="sanctuarium-c-19"',
+        'id="sanctuarium-c-20"',
         'id="sanctuarium-sanctuarium"',
     ):
         if needle not in series_html:
