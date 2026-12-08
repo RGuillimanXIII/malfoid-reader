@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -723,6 +723,17 @@
      "title": "Part 2",
      "subsection": "muggle-at-the-wedding",
      "summary": "Posted 2026-12-06."
+    },
+    {
+     "arc": "parts",
+     "part": "3",
+     "post_ids": [
+      "2130295630916395056"
+     ],
+     "date": "2026-12-08",
+     "title": "Part 3",
+     "subsection": "muggle-at-the-wedding",
+     "summary": "Posted 2026-12-08."
     }
    ],
    "excluded": {},
@@ -861,7 +872,21 @@
     "2129614118185500998": "reply",
     "2129629132841533734": "reply",
     "2129629271069224976": "reply",
-    "2129641289389879338": "reply"
+    "2129641289389879338": "reply",
+    "2129689142980468906": "not a series part",
+    "2129690458360095068": "reply",
+    "2129693217423507766": "reply",
+    "2129737108726161469": "reply",
+    "2129865401093996578": "reply",
+    "2129869356612075954": "reply",
+    "2130103287076790686": "not a series part",
+    "2130295812420764127": "reply",
+    "2130295967475974361": "reply",
+    "2130297270851551740": "not a series part",
+    "2130297428037288448": "reply",
+    "2130297538624311644": "reply",
+    "2130298230458155242": "reply",
+    "2130299638376763868": "reply"
    },
    "posts_cache": {
     "2127777159951372722": {
@@ -1293,9 +1318,56 @@
     },
     "2129641289389879338": {
      "created_at": "2026-12-06T18:17:04.000Z"
+    },
+    "2129689142980468906": {
+     "created_at": "2026-12-06T21:27:14.000Z"
+    },
+    "2129690458360095068": {
+     "created_at": "2026-12-06T21:32:27.000Z"
+    },
+    "2129693217423507766": {
+     "created_at": "2026-12-06T21:43:25.000Z"
+    },
+    "2129737108726161469": {
+     "created_at": "2026-12-07T00:37:49.000Z"
+    },
+    "2129865401093996578": {
+     "created_at": "2026-12-07T09:07:37.000Z"
+    },
+    "2129869356612075954": {
+     "created_at": "2026-12-07T09:23:20.000Z"
+    },
+    "2130103287076790686": {
+     "created_at": "2026-12-08T00:52:53.000Z"
+    },
+    "2130295630916395056": {
+     "created_at": "2026-12-08T13:37:12.000Z",
+     "part": "3",
+     "caption": "The Muggle at the Wedding - Part 3"
+    },
+    "2130295812420764127": {
+     "created_at": "2026-12-08T13:37:55.000Z"
+    },
+    "2130295967475974361": {
+     "created_at": "2026-12-08T13:38:32.000Z"
+    },
+    "2130297270851551740": {
+     "created_at": "2026-12-08T13:43:43.000Z"
+    },
+    "2130297428037288448": {
+     "created_at": "2026-12-08T13:44:20.000Z"
+    },
+    "2130297538624311644": {
+     "created_at": "2026-12-08T13:44:46.000Z"
+    },
+    "2130298230458155242": {
+     "created_at": "2026-12-08T13:47:31.000Z"
+    },
+    "2130299638376763868": {
+     "created_at": "2026-12-08T13:53:07.000Z"
     }
    },
-   "newest_post_id": "2129641289389879338",
+   "newest_post_id": "2130299638376763868",
    "updated": "2026-12-06"
   },
   {
