@@ -1397,7 +1397,7 @@
    "source_query": "from:Aurondarklord -is:retweet",
    "updated": "2026-12-07",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2130002765263090112",
+   "newest_post_id": "2130336913911357585",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1879,6 +1879,19 @@
      "article_id": "2129431583174119424",
      "article_url": "https://x.com/i/article/2129431583174119424",
      "cover_url": "https://pbs.twimg.com/media/HY1C0qoX0AAyjMD.jpg",
+     "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130336913911357585"
+     ],
+     "date": "2026-12-08",
+     "title": "The Battle of Hogwarts: A Mother's Love",
+     "article_title": "The Battle of Hogwarts: A Mother's Love",
+     "article_id": "2130003326054047744",
+     "article_url": "https://x.com/i/article/2130003326054047744",
+     "cover_url": "https://pbs.twimg.com/media/HY-3XZsWsAA6Hda.jpg",
      "arc": "battle-of-hogwarts"
     }
    ],
@@ -3696,6 +3709,12 @@
     "2130002765263090112": {
      "created_at": "2026-12-07T18:13:27.000Z",
      "title": "@rickhfox When you're in a hero's journey story, and you're "
+    },
+    "2130336913911357585": {
+     "created_at": "2026-12-08T16:21:14.000Z",
+     "article_title": "The Battle of Hogwarts: A Mother's Love",
+     "article_id": "2130003326054047744",
+     "cover_url": "https://pbs.twimg.com/media/HY-3XZsWsAA6Hda.jpg"
     }
    }
   },
