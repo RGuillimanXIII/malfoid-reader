@@ -5378,11 +5378,11 @@ def check_reading_progress(d):
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
-    if ids[-5:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4']:
+    if ids[-6:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4', 'muggle-at-the-wedding-p5']:
         sys.exit('self-test: reading progress does not continue from Part 23 into the wedding parts')
-    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-4/':
+    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-5/':
         sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
-    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 4':
+    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 5':
         sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
     if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
@@ -5398,7 +5398,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c12'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c13'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -5503,7 +5503,8 @@ def self_test(d):
             or 'part-23' not in letter_slugs
             or 'muggle-at-the-wedding/part-1' not in letter_slugs
             or 'muggle-at-the-wedding/part-3' not in letter_slugs
-            or letter_slugs[-1] != 'muggle-at-the-wedding/part-4'):
+            or 'muggle-at-the-wedding/part-5' not in letter_slugs
+            or letter_slugs[-1] != 'muggle-at-the-wedding/part-5'):
         sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
@@ -5573,6 +5574,17 @@ def self_test(d):
                 sys.exit('self-test: The Muggle at the Wedding part 4 extract is missing')
             if 'href="../../muggle-at-the-wedding/part-3/"' not in part_page:
                 sys.exit('self-test: The Muggle at the Wedding part 4 does not link back')
+            if 'href="../../muggle-at-the-wedding/part-5/"' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding part 4 does not continue')
+        if slug == 'muggle-at-the-wedding/part-5':
+            if 'The church courtyard' not in part_page or '2130439646978945144' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding part 5 extract is missing')
+            if 'href="../../muggle-at-the-wedding/part-4/"' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding part 5 does not link back')
+            if part_page.count('part-muggle-at-the-wedding-5-') != 4:
+                sys.exit('self-test: The Muggle at the Wedding part 5 pictures are missing')
+            if 'https://t.co/' in part_page.split('<div class="letter">', 1)[-1].split('</div>', 1)[0]:
+                sys.exit('self-test: The Muggle at the Wedding part 5 body still has a t.co link')
     if dear != 1:
         sys.exit('self-test: letter text was not on exactly one entry page')
     if 'Dear Mr Dursley' in letters_page:
@@ -7327,7 +7339,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2130162573492248706':
+    if comic.get('newest_post_id') != '2130381577729499300':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -7335,7 +7347,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 31:
+    if len(comic['chapters']) != 32:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -7343,13 +7355,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 359:
+    if len(comic_images) != 362:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-12'):
+            or comic_slugs[-1] != 'year-7/chapter-13'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -7372,7 +7384,8 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-12/"' not in comic_toc
+    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-13/"' not in comic_toc
+            or 'href="year-7/chapter-12/"' not in comic_toc
             or 'href="year-7/chapter-11/"' not in comic_toc
             or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc):
         sys.exit('self-test: comics contents links are missing')
@@ -7407,10 +7420,10 @@ def self_test(d):
     chapter11 = comic_page('year-7/chapter-11')
     if chapter11.count('<img ') != 7 or '2129621820542251195' not in chapter11 or 'In his presence' not in chapter11:
         sys.exit('self-test: Year 7 chapter 11 page is wrong')
-    latest = comic_page('year-7/chapter-12')
-    if latest.count('<img ') != 6 or '2130162573492248706' not in latest:
+    latest = comic_page('year-7/chapter-13')
+    if latest.count('<img ') != 3 or '2130381577729499300' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'How could I have been so blind?' not in latest:
+    if 'Fetching Potter to return to Hogwarts for the final time.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
