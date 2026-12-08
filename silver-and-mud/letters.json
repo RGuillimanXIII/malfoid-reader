@@ -1209,6 +1209,45 @@
    }
   ]
  },
+ "2130297270851551740": {
+  "part": "4",
+  "subsection": "muggle-at-the-wedding",
+  "text_source": "note_tweet",
+  "heading": "Muggle at the Wedding - Part 4",
+  "body_offset": 31,
+  "text": "Muggle at the Wedding  - Part 4\n\n\"Mistress!\"\nHodge was standing in the doorway, looking aghast.\n\"The Imperius curse?\" he said. \"On your own mother?\"\n\"Yeah.\"\n\"Miss Pansy! Your father would never approve...he never resorted to-\"\n\"Yeah, well, I'm not my dad,\" Pansy laughed bitterly. \"Haven't you read the papers? I'm notorious.\" She turned back to her mother.\n\"You will let Hodge care for you from now on,\" she said firmly. \"You'll act like an adult. You'll eat three meals a day. And YOU-\" She turned furiously at the elf. \"You will stop pandering to her whims. No more screaming  fits. No more breaking furniture. No more sitting around for hours staring into space!\"\nHer mother let out a shuddering breath. The house elf's eyes filled with tears. \"Miss.... your father-\"\n\"My father is dead. He can't keep her calm anymore. The curse will have to do.\"\n\"It's an unforgivable-\"\n\"This is YOUR fault!\" Pansy waved the wand. \"You let her take that knife! She tried to kill herself, Hodge! I had to do it!\"\nThe elf covered his face and wailed, and Pansy, to her own surprise, felt a wrench of pity. It was the worst thing to say to an elf.\n\"Miss... I deserve clothes...\"\n\"Don't talk nonsense,\" she snapped. \"I need you.\" She pointed the wand at her mother. \"Go and have breakfast.\"\nHer mother rose and shuffled into the kitchen.\nPansy lowered the wand.\n\"It's for her own good,\" she muttered.\nThat afternoon, Dracey's answer came by owl.\nPansy,\n \nI don’t give a toss about the prophet. I need you there. Please.\n \nLove,\n \nDracey",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2130297270851551740"
+  ],
+  "entities_urls": [
+   {
+    "start": 0,
+    "end": 23,
+    "url": "https://t.co/nXqfqkk2i2",
+    "expanded_url": "https://x.com/jardiniernormie/status/2130297270851551740/photo/1",
+    "display_url": "pic.x.com/nXqfqkk2i2",
+    "media_key": "3_2130297267026378752"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2130297267026378752",
+    "alt_text": "",
+    "width": 1792,
+    "height": 1008,
+    "source_url": "https://pbs.twimg.com/media/HZBWE9sXwAAD8sd.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HZBWE9sXwAAD8sd?format=jpg&name=orig",
+    "file": "media/part-muggle-at-the-wedding-4-1.jpg",
+    "repo_path": "silver-and-mud/media/part-muggle-at-the-wedding-4-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2130297270851551740/photo/1",
+    "bytes": 238523,
+    "sha256": "f6b92e7a821e2f01202a264d9b088cd9254b3c4a0385b5991afd843eabe39d39"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1841,5 +1880,17 @@
   ],
   "media": [],
   "heading": null
+ },
+ "2130297538624311644": {
+  "text_source": "text",
+  "heading": null,
+  "body_offset": 0,
+  "text": "Previous Part:",
+  "quoted_post_id": "2130295630916395056",
+  "edit_history_post_ids": [
+   "2130297538624311644"
+  ],
+  "entities_urls": [],
+  "media": []
  }
 }

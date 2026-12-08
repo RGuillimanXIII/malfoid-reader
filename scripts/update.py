@@ -62,7 +62,11 @@ Usage:
       A series may list subsections. Each subsection has a heading, and a post
       that starts with that heading and "Part N" (same dash, spacing, and
       decimal rules) is a part of that subsection. "The Muggle at the Wedding
-      - Part N" is the subsection after the letters. Its pages live under
+      - Part N" is the subsection after the letters. A heading that drops the
+      leading The, or puts extra spaces around the dash, such as
+      "Muggle at the Wedding  - Part 4", is the same subsection. A post that
+      was skipped as not a part is added when the heading now matches.
+      Its pages live under
       the subsection path. Letters URLs stay put. A later part of the same
       heading is inserted in part order inside the subsection and does not
       set needs_review. Reading order runs through the letters, then each
@@ -626,12 +630,21 @@ def series_subsections(series):
 
 
 def compile_subsection_heading(heading):
-    """Same heading shape as Letters: words, a dash or colon, then Part N."""
+    """Same heading shape as Letters: words, a dash or colon, then Part N.
+
+    Extra spaces are already allowed between words and around the dash.
+    A heading that starts with The still matches when that word is left off,
+    so "Muggle at the Wedding  - Part 4" is "The Muggle at the Wedding".
+    """
     words = [w for w in re.split(r'\s+', (heading or '').strip()) if w]
     if not words:
         return None
+    optional = ''
+    if words[0].lower() == 'the' and len(words) > 1:
+        optional = '(?:' + re.escape(words[0]) + r'\s+)?'
+        words = words[1:]
     body = r'\s+'.join(re.escape(w) for w in words)
-    return re.compile(r'^\s*' + body + r'\b' + PART_SEP_RE, re.I)
+    return re.compile(r'^\s*' + optional + body + r'\b' + PART_SEP_RE, re.I)
 
 
 def letter_patterns(series):
@@ -1796,7 +1809,7 @@ def order_letter_record(rec):
     for key in keys:
         if key not in rec:
             continue
-        if rec[key] is None and key != 'quoted_post_id':
+        if rec[key] is None and key not in ('quoted_post_id', 'heading'):
             continue
         out[key] = rec[key]
     for key, val in rec.items():
@@ -3444,15 +3457,28 @@ def ingest_letters(series, rows):
         touch_newest(series, pid, latest)
         part, caption, _offset, sub = match_letter_heading(full_text(p), series)
         if latest in seen:
-            if pid not in seen:
-                why = 'earlier edit of part %s' % part if part else 'earlier edit'
-                remember_skipped(series, seen, pid, why)
-                skipped.append((pid, why, caption or ''))
-            for eid in edit_ids_of(p):
-                if eid != latest and eid not in seen:
+            reason = (series.get('skipped') or {}).get(latest)
+            listed = {x for ch in series['chapters'] for x in ch.get('post_ids') or []}
+            # A wider heading can recognize a post that was skipped as not a part.
+            if (part and reason in ('not a series part', 'not a Letters to My Cousin part')
+                    and latest not in listed and latest not in (series.get('excluded') or {})):
+                series.get('skipped', {}).pop(latest, None)
+                seen.discard(latest)
+            else:
+                if (not part and extracted and side is not None
+                        and lookup_letter(side, latest) is None
+                        and ref_map(p).get('replied_to') in part_post_ids(series, side)):
+                    # A reply to a part that was not a part yet never reached the sidecar.
+                    side[latest] = build_letter_record(series, p, media, part=None)
+                if pid not in seen:
                     why = 'earlier edit of part %s' % part if part else 'earlier edit'
-                    remember_skipped(series, seen, eid, why)
-            continue
+                    remember_skipped(series, seen, pid, why)
+                    skipped.append((pid, why, caption or ''))
+                for eid in edit_ids_of(p):
+                    if eid != latest and eid not in seen:
+                        why = 'earlier edit of part %s' % part if part else 'earlier edit'
+                        remember_skipped(series, seen, eid, why)
+                continue
         for eid in edit_ids_of(p):
             if eid != latest and eid not in seen:
                 why = 'earlier edit of part %s' % part if part else 'earlier edit'
@@ -3705,7 +3731,8 @@ def entry_label(series, ch, pos):
 def format_note(series):
     """Story description for cards, series pages, and link previews.
 
-    Premise, characters, and tone only. The series blurb is that sentence.
+    Premise, characters, and tone only. The series blurb is that text.
+    A newline in the blurb is a line break on the page and in the preview.
     A series with no blurb gets a plain fallback, so a new series or a later
     update does not grow a note about format, ingest, or where the text was found.
     """
@@ -3713,6 +3740,11 @@ def format_note(series):
     if text:
         return text
     return 'A Malfoid story.'
+
+
+def description_html(text):
+    """Visible story description. A newline in the blurb is a line break."""
+    return '<br>\n'.join(esc(line) for line in (text or '').split('\n'))
 
 
 def series_arcs(series):
@@ -4485,13 +4517,13 @@ def build(d):
             '<p class="read-continue" data-for="%s" hidden></p>'
             '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
             % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-               esc(blurb_count), esc(series['id']), esc(href)))
+               description_html(blurb_count), esc(series['id']), esc(href)))
         bits = []
-        # The on-page line is the story blurb, the same sentence as the cards
-        # and the link preview. page_credit is only a fallback.
+        # The on-page text is the story blurb, the same text as the cards
+        # and the link preview. A newline is a line break. page_credit is only a fallback.
         credit = (series.get('blurb') or '').strip() or series.get('page_credit')
         if credit:
-            bits.append('<p class="credit">%s</p>' % esc(credit))
+            bits.append('<p class="credit">%s</p>' % description_html(credit))
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
@@ -5240,11 +5272,11 @@ def check_reading_progress(d):
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
-    if ids[-3:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2']:
+    if ids[-5:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4']:
         sys.exit('self-test: reading progress does not continue from Part 23 into the wedding parts')
-    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-2/':
+    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-4/':
         sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
-    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 2':
+    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 4':
         sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
     if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
@@ -5253,7 +5285,7 @@ def check_reading_progress(d):
     if 'data-read=' in open(os.path.join(ROOT, 'silver-and-mud', 'index.html'), encoding='utf-8').read():
         sys.exit('self-test: a contents link is tracked before the part page')
     flirt_text, flirt = embedded_progress(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'))
-    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c32':
+    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c33':
         sys.exit('self-test: Flirt progress ids are wrong')
     if '../../../assets/progress.js?v=%s' % ver not in flirt_text:
         sys.exit('self-test: a nested chapter page has the wrong script path')
@@ -5364,7 +5396,8 @@ def self_test(d):
     if (len(letters_ordered) != shown or letter_slugs[0] != 'part-1'
             or 'part-23' not in letter_slugs
             or 'muggle-at-the-wedding/part-1' not in letter_slugs
-            or letter_slugs[-1] != 'muggle-at-the-wedding/part-2'):
+            or 'muggle-at-the-wedding/part-3' not in letter_slugs
+            or letter_slugs[-1] != 'muggle-at-the-wedding/part-4'):
         sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
@@ -5393,7 +5426,9 @@ def self_test(d):
             sys.exit('self-test: Letters entry %s lazy-loads the credit embed' % slug)
         if '\u2028' in part_page or '\u2029' in part_page:
             sys.exit('self-test: a line separator was not turned into a newline')
-        if '<div class="letter">Letters to my cousin' in part_page or '<div class="letter">The Muggle at the Wedding' in part_page:
+        if ('<div class="letter">Letters to my cousin' in part_page
+                or '<div class="letter">The Muggle at the Wedding' in part_page
+                or '<div class="letter">Muggle at the Wedding' in part_page):
             sys.exit('self-test: the heading line was left in a letter body')
         back = '../' * entry_depth(slug)
         if ('href="%s">Silver and Mud</a>' % back) not in part_page:
@@ -5424,10 +5459,31 @@ def self_test(d):
                 sys.exit('self-test: The Muggle at the Wedding does not credit its post')
             if '../../media/part-muggle-at-the-wedding-1-1.mp4' not in part_page:
                 sys.exit('self-test: The Muggle at the Wedding video is missing')
+        if slug == 'muggle-at-the-wedding/part-3':
+            if part_page.count('2130295630916395056') < 1:
+                sys.exit('self-test: The Muggle at the Wedding part 3 was duplicated or dropped')
+        if slug == 'muggle-at-the-wedding/part-4':
+            if 'Mistress!' not in part_page or '2130297270851551740' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding part 4 extract is missing')
+            if 'href="../../muggle-at-the-wedding/part-3/"' not in part_page:
+                sys.exit('self-test: The Muggle at the Wedding part 4 does not link back')
     if dear != 1:
         sys.exit('self-test: letter text was not on exactly one entry page')
     if 'Dear Mr Dursley' in letters_page:
         sys.exit('self-test: letter text leaked onto the contents page')
+    if 'Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand' not in letters_page:
+        sys.exit('self-test: Silver and Mud description is missing the new sentence')
+    if 'their lives are never the same afterwards.' not in letters_page:
+        sys.exit('self-test: Silver and Mud description is missing the second new sentence')
+    reply = load_sidecar(letters).get('2130297538624311644') or {}
+    if not (reply.get('text') or '').startswith('Previous Part:') or reply.get('quoted_post_id') != '2130295630916395056':
+        sys.exit('self-test: Part 4 Previous Part reply is not in the sidecar')
+    part4s = [ch for ch in letters['chapters'] if ch.get('subsection') == 'muggle-at-the-wedding' and str(ch.get('part')) == '4']
+    if len(part4s) != 1 or part4s[0].get('post_ids') != ['2130297270851551740'] or part4s[0].get('needs_review'):
+        sys.exit('self-test: Part 4 is not the single wedding part (%s)' % part4s)
+    part3s = [ch for ch in letters['chapters'] if ch.get('subsection') == 'muggle-at-the-wedding' and str(ch.get('part')) == '3']
+    if len(part3s) != 1 or part3s[0].get('post_ids') != ['2130295630916395056']:
+        sys.exit('self-test: Part 3 was duplicated (%s)' % part3s)
     pages_root = site_root(d.get('site') or {})
     home_script = home_hash_script(d['series'])
     if "h === '#letters-to-my-cousin'" not in home_script:
@@ -6177,16 +6233,16 @@ def self_test(d):
     else:
         sys.exit('self-test: a series other than Letters and Flirt was extracted')
     flirt_rows = flirt_saved.get('chapters') or []
-    if len(flirt_rows) != 32:
-        sys.exit('self-test: expected 32 Flirt chapters, got %d' % len(flirt_rows))
-    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 33)):
+    if len(flirt_rows) != 33:
+        sys.exit('self-test: expected 33 Flirt chapters, got %d' % len(flirt_rows))
+    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 34)):
         sys.exit('self-test: Flirt chapters are not in chapter order')
     if any(ch.get('arc') != 'year-4' for ch in flirt_rows):
         sys.exit('self-test: a Flirt chapter is outside Year 4')
     if flirt_rows[0].get('title') != 'Year 4, Chapter 1' or flirt_rows[0].get('post_ids') != ['2108657501407433152']:
         sys.exit('self-test: Flirt chapter 1 is not the Year-only post')
-    if flirt_rows[-1].get('post_ids') != ['2128181703760044522']:
-        sys.exit('self-test: Flirt chapter 32 is not the latest post')
+    if flirt_rows[-1].get('chapter') != 33 or flirt_rows[-1].get('post_ids') != ['2130014491320410352']:
+        sys.exit('self-test: Flirt chapter 33 is not the latest post')
     latest_edits = {
         3: '2109237408558657817',
         4: '2109680916922769738',
@@ -6197,6 +6253,8 @@ def self_test(d):
         30: '2126027424450425101',
     }
     by_num = {ch.get('chapter'): ch for ch in flirt_rows}
+    if by_num[32].get('post_ids') != ['2128181703760044522']:
+        sys.exit('self-test: Flirt chapter 32 post id changed')
     for num, pid in latest_edits.items():
         if by_num[num].get('post_ids') != [pid]:
             sys.exit('self-test: Flirt chapter %s is not the latest edit' % num)
@@ -6224,12 +6282,12 @@ def self_test(d):
     if series_uses_embed(flirt_saved):
         sys.exit('self-test: Flirt still uses official embeds')
     flirt_side = load_sidecar(flirt_saved)
-    if len(flirt_side) != 32:
-        sys.exit('self-test: expected 32 Flirt extracts, got %d' % len(flirt_side))
+    if len(flirt_side) != 33:
+        sys.exit('self-test: expected 33 Flirt extracts, got %d' % len(flirt_side))
     _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
-    if flirt_shown != 32 or '<div class="letter">' in flirt_html:
+    if flirt_shown != 33 or '<div class="letter">' in flirt_html:
         sys.exit('self-test: Flirt contents page is not a chapter list')
-    if flirt_html.count('href="year-4/chapter-') != 32:
+    if flirt_html.count('href="year-4/chapter-') != 33:
         sys.exit('self-test: Flirt contents page does not link every chapter')
     for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X', 'Original post on X'):
         if banned in flirt_html:
@@ -6253,8 +6311,8 @@ def self_test(d):
         if banned in flirt_page:
             sys.exit('self-test: Flirt contents page still carries an extract (%s)' % banned)
     flirt_ordered = ordered_entries(flirt_saved)
-    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 33)]:
-        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-32')
+    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 34)]:
+        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-33')
     flirt_rendered = []
     for ch, _label, slug in flirt_ordered:
         entry_path = os.path.join(ROOT, 'flirt', slug, 'index.html')
@@ -6276,7 +6334,7 @@ def self_test(d):
     ch32_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-32', 'index.html'), encoding='utf-8').read()
     if 'href="../../year-4/chapter-2/"' not in ch1_page or '← Chapter' in ch1_page:
         sys.exit('self-test: Flirt chapter 1 neighbors are wrong')
-    if 'href="../../year-4/chapter-31/"' not in ch32_page or 'Chapter 33' in ch32_page:
+    if 'href="../../year-4/chapter-31/"' not in ch32_page or 'href="../../year-4/chapter-33/"' not in ch32_page:
         sys.exit('self-test: Flirt chapter 32 neighbors are wrong')
     note_mark = re.compile(
         r"(?im)\bpatreon\b|https://t\.co/|^\s*(?:a/n\b|an:\s|a\.n\.(?:\s|$)|author'?s note\b)|(?:^|\s)#[A-Za-z0-9_]+"
@@ -6308,9 +6366,9 @@ def self_test(d):
             flirt_side[flirt_rows[0]['post_ids'][0]].get('text'),
             flirt_side[flirt_rows[0]['post_ids'][0]].get('body_offset') or 0)):
         sys.exit('self-test: Flirt chapter 1 was truncated')
-    ch32_rec = flirt_side[flirt_rows[-1]['post_ids'][0]]
+    ch32_rec = flirt_side[by_num[32]['post_ids'][0]]
     ch32_raw = letter_body(ch32_rec.get('text'), ch32_rec.get('body_offset') or 0)
-    if flirt_lengths[-1] >= len(ch32_raw) or not ch32_raw.startswith(flirt_rendered[-1]):
+    if flirt_lengths[31] >= len(ch32_raw) or not ch32_raw.startswith(flirt_rendered[31]):
         sys.exit('self-test: Flirt chapter 32 trailing note was not removed, or the prose was cut')
     ch32_expanded = ' '.join((u.get('expanded_url') or '') for u in (ch32_rec.get('entities_urls') or []))
     if 'patreon.com' not in ch32_expanded or '/status/' not in ch32_expanded:
@@ -6881,6 +6939,9 @@ def self_test(d):
         sys.exit('self-test: The Muggle at the Wedding heading was not recognized')
     if letter_heading({'text': 'the muggle at the wedding: part 4.5\n\nBody'}, letters)[0] != '4.5':
         sys.exit('self-test: a decimal wedding part was not recognized')
+    if letter_heading({'note_tweet': {'text': 'Muggle at the Wedding  - Part 4\n\n"Mistress!"'}}, letters) != (
+            '4', 'Muggle at the Wedding - Part 4'):
+        sys.exit('self-test: a wedding part that drops The was not recognized')
     if letter_heading({'text': 'Part 3\n\nDear cousin'}, letters)[0]:
         sys.exit('self-test: a bare Part N matched a subsection')
     sub_series = {
@@ -6982,6 +7043,63 @@ def self_test(d):
             sys.exit('self-test: a pointer or bare part became a chapter (%s)' % pid)
     if sub_series.get('skipped', {}).get('9103') != 'reply' or sub_series.get('skipped', {}).get('9105') != 'reply':
         sys.exit('self-test: a series pointer reply was not skipped')
+    promote = {
+        'id': 'letter-promote-trial',
+        'kind': 'extracted',
+        'ingest': 'letter',
+        'author': {'username': 'jardiniernormie', 'id': '1', 'name': 'jardiniernormie'},
+        'arcs': [{'id': 'parts', 'title': 'Parts'}],
+        'subsections': letters['subsections'],
+        'chapters': [{
+            'arc': 'parts', 'part': '3', 'post_ids': ['9101'],
+            'date': '2026-12-08', 'title': 'Part 3', 'summary': 'Posted 2026-12-08.',
+            'subsection': 'muggle-at-the-wedding',
+        }],
+        'skipped': {
+            '9109': 'not a series part',
+            '9110': 'reply',
+        },
+    }
+    try:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            ingest_letters(promote, [
+                ({
+                    'id': '9109',
+                    'created_at': '2026-12-08T13:43:43.000Z',
+                    'author_id': '1',
+                    'text': 'Muggle at the Wedding  - Part 4',
+                    'note_tweet': {'text': 'Muggle at the Wedding  - Part 4\n\n"Mistress!"'},
+                    'edit_history_post_ids': ['9109'],
+                }, {}),
+                ({
+                    'id': '9110',
+                    'created_at': '2026-12-08T13:44:46.000Z',
+                    'author_id': '1',
+                    'text': 'Previous Part:',
+                    'referenced_tweets': [
+                        {'type': 'replied_to', 'id': '9109'},
+                        {'type': 'quoted', 'id': '9101'},
+                    ],
+                    'edit_history_post_ids': ['9110'],
+                }, {}),
+            ])
+        promoted = find_part(promote, '4', promote['subsections'][1])
+        if not promoted or promoted.get('post_ids') != ['9109'] or promoted.get('needs_review'):
+            sys.exit('self-test: a skipped wedding part was not promoted (%s)' % promoted)
+        if promote.get('skipped', {}).get('9109'):
+            sys.exit('self-test: promoted part stayed in skipped')
+        if any(ch.get('part') == '3' and ch.get('post_ids') != ['9101'] for ch in promote['chapters']):
+            sys.exit('self-test: promoting part 4 duplicated part 3')
+        stored = load_sidecar(promote).get('9110') or {}
+        if stored.get('text') != 'Previous Part:' or stored.get('quoted_post_id') != '9101':
+            sys.exit('self-test: the Previous Part reply did not land in the sidecar')
+        if 'needs_review' in buf.getvalue():
+            sys.exit('self-test: promoting a skipped part reported needs_review')
+    finally:
+        trial_dir = os.path.join(ROOT, 'letter-promote-trial')
+        if os.path.isdir(trial_dir):
+            shutil.rmtree(trial_dir)
     if find_part(sub_series, '1') is not None:
         sys.exit('self-test: wedding Part 1 was treated as a Letters part')
     wedding = find_part(sub_series, '1', sub_series['subsections'][1])
