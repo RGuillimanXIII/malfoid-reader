@@ -6684,7 +6684,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2130014473675325508",
+   "newest_post_id": "2130173262495891792",
    "updated": "2026-12-07",
    "arcs": [
     {
@@ -6782,6 +6782,16 @@
      "slug": "this-takes-place-long-before-the-video",
      "summary": "This takes place long before the video.",
      "date": "2026-12-07"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2130173262495891792"
+     ],
+     "title": "So that's Hermoine's been up to",
+     "slug": "so-that-s-hermoine-s-been-up-to",
+     "summary": "So that's Hermoine's been up to.",
+     "date": "2026-12-08"
     }
    ],
    "skipped": {
@@ -6839,6 +6849,11 @@
      "created_at": "2026-12-07T18:59:58.000Z",
      "caption": "This takes place long before the video.",
      "title": "This takes place long before the video"
+    },
+    "2130173262495891792": {
+     "created_at": "2026-12-08T05:30:57.000Z",
+     "caption": "So that's Hermoine's been up to.",
+     "title": "So that's Hermoine's been up to"
     }
    }
   },

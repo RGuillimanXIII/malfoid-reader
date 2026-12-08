@@ -7274,7 +7274,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2130014473675325508':
+    if cliff.get('newest_post_id') != '2130173262495891792':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7284,13 +7284,14 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 9:
+    if len(cliff['chapters']) != 10:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
             '2127796753214882029', '2128236879749550555', '2128873018441216437',
             '2129017350104182813', '2129125822493855750', '2129404653360332839',
-            '2129608498409562493', '2129734628428926994', '2130014473675325508']:
+            '2129608498409562493', '2129734628428926994', '2130014473675325508',
+            '2130173262495891792']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7301,12 +7302,13 @@ def self_test(d):
             'For those unaware, this portrayal of Dudley is based on his characterization...',
             "There's no grand story to tell, I'm just making snippets of the inanse world...",
             'Seeing the kids off',
-            'This takes place long before the video']:
+            'This takes place long before the video',
+            "So that's Hermoine's been up to"]:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
         sys.exit('self-test: Seeing the kids off summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'This takes place long before the video.':
+    if cliff['chapters'][-1].get('summary') != "So that's Hermoine's been up to.":
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7325,15 +7327,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 9 or len(cliff_media) != 16:
+    if len(cliff_side) != 10 or len(cliff_media) != 17:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'this-takes-place-long-before-the-video':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'so-that-s-hermoine-s-been-up-to':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 9 or len(set(cliff_slugs)) != 9:
+    if len(cliff_slugs) != 10 or len(set(cliff_slugs)) != 10:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -7347,6 +7349,8 @@ def self_test(d):
     if 'href="seeing-the-kids-off/"' not in cliff_toc or 'href="my-first-comic/"' not in cliff_toc:
         sys.exit('self-test: Cliff contents links are missing')
     if 'href="this-takes-place-long-before-the-video/"' not in cliff_toc:
+        sys.exit('self-test: Cliff contents links are missing')
+    if 'href="so-that-s-hermoine-s-been-up-to/"' not in cliff_toc:
         sys.exit('self-test: the newest Cliff page is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
@@ -7374,11 +7378,20 @@ def self_test(d):
         sys.exit('self-test: This takes place long before the video page is wrong')
     if 'https://x.com/CliffC27812/status/2130014473675325508' not in before:
         sys.exit('self-test: This takes place long before the video does not link to the original post')
-    if '<h1>This takes place long before the video</h1>' not in before:
-        sys.exit('self-test: the newest Cliff page is numbered or retitled')
     if '<div class="letter">' in before or 'needs_review' in before or 'not yet placed' in before.lower():
         sys.exit('self-test: This takes place long before the video copies prose or is held aside')
-    if '<span class="n">' in before:
+    hermoine = cliff_page('so-that-s-hermoine-s-been-up-to')
+    if hermoine.count('<img ') != 1 or '2130173262495891792' not in hermoine:
+        sys.exit('self-test: So that\'s Hermoine\'s been up to page is wrong')
+    if 'https://x.com/CliffC27812/status/2130173262495891792' not in hermoine:
+        sys.exit('self-test: So that\'s Hermoine\'s been up to does not link to the original post')
+    if 'media/2130173262495891792-1.jpg' not in hermoine:
+        sys.exit('self-test: the newest Cliff page is missing its panel')
+    if '<h1>So that&#x27;s Hermoine&#x27;s been up to</h1>' not in hermoine:
+        sys.exit('self-test: the newest Cliff page is numbered or retitled')
+    if '<div class="letter">' in hermoine or 'needs_review' in hermoine or 'not yet placed' in hermoine.lower():
+        sys.exit('self-test: So that\'s Hermoine\'s been up to copies prose or is held aside')
+    if '<span class="n">' in hermoine:
         sys.exit('self-test: the newest Cliff page is numbered')
     first_comic = cliff_page('my-first-comic')
     if first_comic.count('<img ') != 3:
