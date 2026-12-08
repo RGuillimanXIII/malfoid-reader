@@ -6324,7 +6324,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2129944581068239209",
+   "newest_post_id": "2130365453063315797",
    "updated": "2026-12-07",
    "part_headings": [
     {
@@ -6598,12 +6598,23 @@
      "title": "Deathly Hallows Part 26",
      "summary": "The 26th Deathly Hallows post. 3 strips.",
      "date": "2026-12-07"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "27",
+     "post_ids": [
+      "2130365453063315797"
+     ],
+     "title": "Deathly Hallows Part 27",
+     "summary": "The 27th Deathly Hallows post. 1 strip.",
+     "date": "2026-12-08"
     }
    ],
    "skipped": {
     "2123861905957876181": "not part of the listed comics",
     "2125963235715334552": "earlier edit of part 13",
-    "2127151248885551274": "earlier edit of part 18"
+    "2127151248885551274": "earlier edit of part 18",
+    "2130365389486125439": "earlier edit of part 27"
    },
    "posts_cache": {
     "2123136941143261634": {
@@ -6787,6 +6798,13 @@
      "arc": "deathly-hallows",
      "part": "26",
      "title": "Deathly Hallows Part 26"
+    },
+    "2130365453063315797": {
+     "created_at": "2026-12-08T18:14:38.000Z",
+     "caption": "The 27th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "27",
+     "title": "Deathly Hallows Part 27"
     }
    }
   },

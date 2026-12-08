@@ -5292,7 +5292,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c11'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c12'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -5790,9 +5790,10 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    last = auron['chapters'][-1]
-    bound = auron['chapters'][-2]
-    offense = auron['chapters'][-3]
+    mother = auron['chapters'][-1]
+    choice = auron['chapters'][-2]
+    bound = auron['chapters'][-3]
+    offense = auron['chapters'][-4]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -5802,17 +5803,25 @@ def self_test(d):
             or bound.get('post_ids') != ['2129562602405593579']
             or bound.get('needs_review')):
         sys.exit('self-test: Voldemort, Bound is not the Battle of Hogwarts article before The Choice')
-    if (last.get('arc') != 'battle-of-hogwarts'
-            or last.get('title') != 'The Battle of Hogwarts: The Choice'
-            or last.get('post_ids') != ['2129934257833316401']
-            or last.get('article_id') != '2129431583174119424'
-            or not last.get('cover_url')
-            or last.get('needs_review')
-            or last.get('text') or last.get('summary')):
-        sys.exit('self-test: The Choice is not the last Battle of Hogwarts article')
+    if (choice.get('arc') != 'battle-of-hogwarts'
+            or choice.get('title') != 'The Battle of Hogwarts: The Choice'
+            or choice.get('post_ids') != ['2129934257833316401']
+            or choice.get('article_id') != '2129431583174119424'
+            or not choice.get('cover_url')
+            or choice.get('needs_review')
+            or choice.get('text') or choice.get('summary')):
+        sys.exit('self-test: The Choice is not the Battle of Hogwarts article before A Mother\'s Love')
+    if (mother.get('arc') != 'battle-of-hogwarts'
+            or mother.get('title') != "The Battle of Hogwarts: A Mother's Love"
+            or mother.get('post_ids') != ['2130336913911357585']
+            or mother.get('article_id') != '2130003326054047744'
+            or not mother.get('cover_url')
+            or mother.get('needs_review')
+            or mother.get('text') or mother.get('summary')):
+        sys.exit('self-test: A Mother\'s Love is not the last Battle of Hogwarts article')
     monster_title = 'Auron, you monster!'
-    if king_i + 5 != len(auron['chapters']):
-        sys.exit('self-test: The Choice is not the last Aurondarklord chapter')
+    if king_i + 6 != len(auron['chapters']):
+        sys.exit('self-test: A Mother\'s Love is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -5885,14 +5894,19 @@ def self_test(d):
         sys.exit('self-test: the page does not list The King after The Boy Who Lived')
     bound_at = auron_html.find('Voldemort, Bound')
     choice_at = auron_html.find('The Battle of Hogwarts: The Choice')
+    mother_at = auron_html.find('2130336913911357585')
     if bound_at < 0 or choice_at < bound_at:
         sys.exit('self-test: the page does not list The Choice after Voldemort, Bound')
+    if choice_at < 0 or mother_at < choice_at:
+        sys.exit('self-test: the page does not list A Mother\'s Love after The Choice')
     if ('Auron, you monster!' in auron_html or '2129999511313645689' in auron_html
             or '2129961575586869248' in auron_html
             or 'aurondarklords-malfoid-fics-auron-you-monster' in auron_html):
         sys.exit('self-test: the page still lists Auron, you monster!')
     if 'aurondarklords-malfoid-fics-c-32' not in auron_html:
         sys.exit('self-test: the page dropped The Choice at #32')
+    if 'aurondarklords-malfoid-fics-c-33' not in auron_html:
+        sys.exit('self-test: the page dropped A Mother\'s Love at #33')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
@@ -7186,7 +7200,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2129668779106025621':
+    if comic.get('newest_post_id') != '2130162573492248706':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -7194,7 +7208,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 30:
+    if len(comic['chapters']) != 31:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -7202,13 +7216,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 353:
+    if len(comic_images) != 359:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-11'):
+            or comic_slugs[-1] != 'year-7/chapter-12'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -7231,7 +7245,8 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-11/"' not in comic_toc
+    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-12/"' not in comic_toc
+            or 'href="year-7/chapter-11/"' not in comic_toc
             or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
@@ -7262,10 +7277,13 @@ def self_test(d):
     chapter8 = comic_page('year-7/chapter-8')
     if chapter8.count('<img ') != 3 or '2129260655135895960' not in chapter8:
         sys.exit('self-test: Year 7 chapter 8 page is wrong')
-    latest = comic_page('year-7/chapter-11')
-    if latest.count('<img ') != 7 or '2129621820542251195' not in latest:
+    chapter11 = comic_page('year-7/chapter-11')
+    if chapter11.count('<img ') != 7 or '2129621820542251195' not in chapter11 or 'In his presence' not in chapter11:
+        sys.exit('self-test: Year 7 chapter 11 page is wrong')
+    latest = comic_page('year-7/chapter-12')
+    if latest.count('<img ') != 6 or '2130162573492248706' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'In his presence' not in latest:
+    if 'How could I have been so blind?' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
@@ -7294,7 +7312,7 @@ def self_test(d):
         sys.exit('self-test: DaPacemDomine author handle is wrong')
     if pace.get('title') != "DaPacemDomine's Malfoid Comics":
         sys.exit('self-test: DaPacemDomine home card title is wrong')
-    if pace.get('newest_post_id') != '2129944581068239209':
+    if pace.get('newest_post_id') != '2130365453063315797':
         sys.exit('self-test: DaPacemDomine newest_post_id is wrong')
     if pace.get('source_query') != 'from:da_pacem -is:retweet':
         sys.exit('self-test: DaPacemDomine source_query is wrong')
@@ -7305,9 +7323,9 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows part heading is wrong')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in pace['chapters']):
         sys.exit('self-test: a Deathly Hallows page stores a body, needs review, or sits in the holding arc')
-    if len(pace['chapters']) != 26:
+    if len(pace['chapters']) != 27:
         sys.exit('self-test: Deathly Hallows part count is %d' % len(pace['chapters']))
-    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 27)]:
+    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 28)]:
         sys.exit('self-test: Deathly Hallows parts are out of order')
     if any(ch.get('arc') != 'deathly-hallows' or ch.get('title') != 'Deathly Hallows Part %s' % ch.get('part')
            for ch in pace['chapters']):
@@ -7323,9 +7341,11 @@ def self_test(d):
             sys.exit('self-test: Deathly Hallows description mentions %s' % banned)
     if pace['skipped'].get('2123861905957876181') != 'not part of the listed comics':
         sys.exit('self-test: the bonus illustration was not skipped')
-    if '2125963235715334552' not in pace.get('skipped', {}) or '2127151248885551274' not in pace.get('skipped', {}):
+    if ('2125963235715334552' not in pace.get('skipped', {})
+            or '2127151248885551274' not in pace.get('skipped', {})
+            or '2130365389486125439' not in pace.get('skipped', {})):
         sys.exit('self-test: superseded Deathly Hallows edits were not skipped')
-    for dup in ('2125963235715334552', '2127151248885551274', '2123861905957876181'):
+    for dup in ('2125963235715334552', '2127151248885551274', '2123861905957876181', '2130365389486125439'):
         if any(dup in (ch.get('post_ids') or []) for ch in pace['chapters']):
             sys.exit('self-test: skipped post %s is listed as a part' % dup)
     pace_side = load_sidecar(pace)
@@ -7334,13 +7354,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Deathly Hallows sidecar stores a post body')
         pace_images.extend(rec.get('media') or [])
-    if len(pace_images) != 63:
+    if len(pace_images) != 64:
         sys.exit('self-test: Deathly Hallows panel count is %d' % len(pace_images))
     pace_ordered = ordered_entries(pace)
     pace_slugs = [slug for _ch, _label, slug in pace_ordered]
-    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-26':
+    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-27':
         sys.exit('self-test: Deathly Hallows page paths are %s .. %s' % (pace_slugs[0], pace_slugs[-1]))
-    if len(pace_slugs) != 26 or len(set(pace_slugs)) != 26:
+    if len(pace_slugs) != 27 or len(set(pace_slugs)) != 27:
         sys.exit('self-test: Deathly Hallows page paths are not unique')
     harry_at = home_html.find('href="harrydraconias-malfoid-comics/"')
     pace_at = home_html.find('href="dapacemdomines-malfoid-comics/"')
@@ -7356,6 +7376,8 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows section is missing from the contents')
     if 'href="deathly-hallows/part-26/"' not in pace_toc:
         sys.exit('self-test: Deathly Hallows part 26 is missing from the contents')
+    if 'href="deathly-hallows/part-27/"' not in pace_toc:
+        sys.exit('self-test: Deathly Hallows part 27 is missing from the contents')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
         if banned in pace_toc:
             sys.exit('self-test: Deathly Hallows contents contain %s' % banned)
@@ -7369,6 +7391,7 @@ def self_test(d):
         'deathly-hallows/part-2': 1,
         'deathly-hallows/part-13': 4,
         'deathly-hallows/part-26': 3,
+        'deathly-hallows/part-27': 1,
     }
     for slug, count in pace_counts.items():
         page = pace_page(slug)
@@ -7385,9 +7408,21 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows panels are not credited')
     if 'The very 1st Deathly Hallows post.' not in opening:
         sys.exit('self-test: Deathly Hallows part 1 does not show the caption')
-    closing = pace_page('deathly-hallows/part-26')
-    if '2129944581068239209' not in closing or 'Deathly Hallows Part 26' not in closing:
+    previous = pace_page('deathly-hallows/part-26')
+    if '2129944581068239209' not in previous or 'Deathly Hallows Part 26' not in previous:
         sys.exit('self-test: Deathly Hallows part 26 page is wrong')
+    if 'href="../../deathly-hallows/part-27/"' not in previous:
+        sys.exit('self-test: Deathly Hallows part 26 does not continue to part 27')
+    closing = pace_page('deathly-hallows/part-27')
+    if (closing.count('<img ') != 1
+            or '2130365453063315797' not in closing
+            or '2130365453063315797-1.jpg' not in closing
+            or 'Deathly Hallows Part 27' not in closing
+            or 'The 27th Deathly Hallows post. 1 strip.' not in closing
+            or '2129944581068239209' in closing
+            or 'needs_review' in closing
+            or '<div class="letter">' in closing):
+        sys.exit('self-test: Deathly Hallows part 27 page is wrong')
     for ch, _label, slug in pace_ordered:
         page = pace_page(slug)
         assert_credit_embed(page, pace, ch.get('post_ids') or [], 'dapacemdomines-malfoid-comics/%s' % slug)
@@ -7397,7 +7432,7 @@ def self_test(d):
         ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-1', 'index.html'))
     pace_ids = [c['id'] for c in pace_prog['chapters']]
     if (pace_prog.get('current') != 'deathly-hallowsp1'
-            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 27)]
+            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 28)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
     cliff = next((s for s in d['series'] if s['id'] == 'cliffcosmics-malfoid-comics'), None)
