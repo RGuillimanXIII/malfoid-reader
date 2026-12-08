@@ -5773,7 +5773,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2130162573492248706",
+   "newest_post_id": "2130381577729499300",
    "updated": "2026-12-06",
    "arcs": [
     {
@@ -6120,6 +6120,16 @@
      "chapter": 12,
      "title": "How could I have been so blind?",
      "summary": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\""
+    },
+    {
+     "post_ids": [
+      "2130381577729499300"
+     ],
+     "date": "2026-12-08",
+     "arc": "year-7",
+     "chapter": 13,
+     "title": "Fetching Potter to return to Hogwarts for the final time.",
+     "summary": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\""
     }
    ],
    "excluded": {},
@@ -6305,6 +6315,10 @@
     "2130162573492248706": {
      "created_at": "2026-12-08T04:48:28.000Z",
      "caption": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\""
+    },
+    "2130381577729499300": {
+     "created_at": "2026-12-08T19:18:43.000Z",
+     "caption": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\""
     }
    }
   },
