@@ -12,10 +12,12 @@ redraws them all. Pillow is imported only when an image is actually drawn.
 
 An article series uses Chapter 1's cover_url when that chapter has one,
 otherwise the first chapter cover, darkened. A failed download falls back
-to a generated gradient. Silver and Mud uses a generated silver-and-earth
-parchment card, not a story photo. Flirt, and any other series without a
-cover, uses a generated design. A new series gets an image the next time
-one is missing.
+to a generated gradient. Silver and Mud uses the series cover from
+chapters.json when that file is present, letterboxed so the title already
+on the art stays whole. If the file is missing, it uses a generated
+silver-and-earth parchment card, not a story photo. Flirt, and any other
+series without a cover, uses a generated design. A new series gets an
+image the next time one is missing.
 """
 import argparse
 import hashlib
@@ -618,9 +620,40 @@ def _compose(series, site_title, photo, Image, ImageDraw, ImageFilter, ImageFont
     return base
 
 
+def _letterbox(im, Image, bg):
+    """Fit the whole picture on the card. A portrait cover keeps its title."""
+    im = im.convert('RGB')
+    sw, sh = im.size
+    scale = min(W / float(sw), H / float(sh))
+    nw = max(1, int(round(sw * scale)))
+    nh = max(1, int(round(sh * scale)))
+    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    canvas = Image.new('RGB', (W, H), bg)
+    canvas.paste(im, ((W - nw) // 2, (H - nh) // 2))
+    return canvas
+
+
+def _series_cover_image(series, Image):
+    """The repo cover for this series, when chapters.json names one."""
+    rel = str(series.get('cover') or '').strip()
+    if not rel or rel.startswith('/') or '\\' in rel or '..' in rel.split('/'):
+        return None
+    path = os.path.realpath(os.path.join(ROOT, *rel.split('/')))
+    root = os.path.realpath(ROOT)
+    if path != root and not path.startswith(root + os.sep):
+        return None
+    if not os.path.isfile(path):
+        return None
+    return _open_image(path, Image)
+
+
 def render_series(series, site_title):
     Image, ImageDraw, ImageFilter, ImageFont = _pil()
     if series.get('id') == 'silver-and-mud':
+        cover = _series_cover_image(series, Image)
+        if cover is not None:
+            veil = PRESETS['silver-and-mud']['veil']
+            return _letterbox(cover, Image, veil), 'cover %s' % series.get('cover')
         photo = _silver_and_mud_plate(Image, ImageDraw, ImageFilter)
         basis = 'silver and mud'
     else:

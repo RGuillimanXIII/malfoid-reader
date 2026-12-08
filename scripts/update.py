@@ -40,7 +40,10 @@ Usage:
       for reading progress (assets/progress.js?v=<file hash>). A missing
       og/<series-id>.png is drawn with Pillow (scripts/og.py). That draw can
       download a chapter cover. An image already on disk is left alone, so a
-      rebuild stays offline.
+      rebuild stays offline. A series may set cover and thumbnail to image
+      paths in the repo. The cover is shown on that series page, and the
+      thumbnail (or the cover, when no thumbnail is set) on its home card.
+      Other series are left unchanged.
   python3 scripts/update.py --og
       Redraw every series link-preview image, then rebuild the pages.
   python3 scripts/update.py --fetch-media
@@ -173,7 +176,7 @@ Usage:
       Add a post (e.g. one in excluded/skipped) back; caption comes from posts_cache.
 Every mutating command also rebuilds index.html and each series page.
 """
-import argparse, hashlib, html, json, os, re, shutil, sys
+import argparse, hashlib, html, json, os, re, shutil, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'chapters.json')
@@ -4457,6 +4460,98 @@ def attach_progress(html, payload, depth):
     return html.replace('</body>', tags + '</body>', 1)
 
 
+ART_PATH_RE = re.compile(r'^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$')
+SERIES_COVER_CSS = (
+    '.series-cover{display:block;width:min(100%,420px);height:auto;margin:.8rem auto 1.1rem;'
+    'border-radius:12px;background:#1a1216}'
+)
+SERIES_THUMB_CSS = (
+    '.series-thumb{display:block;width:min(100%,220px);height:auto;margin:0 auto .85rem;'
+    'border-radius:10px;background:#1a1216}'
+)
+
+
+def with_art_css(css, extra):
+    if not extra:
+        return css
+    if css and not css.endswith('\n'):
+        css += '\n'
+    return css + extra + '\n'
+
+
+def series_art_rel(series, key):
+    """Repo-relative cover or thumbnail. A thumbnail falls back to the cover.
+
+    Article series show each chapter cover_url on that chapter's card. A
+    series cover is the image on the series page, and the thumbnail is the
+    image on the home card. Paths stay inside the repo.
+    """
+    rel = series.get(key) or ''
+    if key == 'thumbnail' and not str(rel).strip():
+        rel = series.get('cover') or ''
+    rel = str(rel).strip()
+    if not rel:
+        return ''
+    if not ART_PATH_RE.match(rel):
+        sys.exit('unsafe %s path on %s' % (key, series.get('id')))
+    path = os.path.realpath(os.path.join(ROOT, *rel.split('/')))
+    root = os.path.realpath(ROOT)
+    if path != root and not path.startswith(root + os.sep):
+        sys.exit('unsafe %s path on %s' % (key, series.get('id')))
+    if not os.path.isfile(path):
+        sys.exit('missing %s for %s: %s' % (key, series.get('id'), rel))
+    return rel
+
+
+def series_art_src(series, rel, depth):
+    """Page-relative URL. The home page is depth 0, a series page is depth 1."""
+    prefix = series_dir(series) + '/'
+    if rel.startswith(prefix):
+        rest = rel[len(prefix):]
+        if depth:
+            return ('../' * (depth - 1)) + rest
+        return rel
+    return ('../' * depth) + rel
+
+
+def image_pixel_size(path):
+    """Width and height of a PNG or JPEG, or (None, None)."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    if data.startswith(b'\x89PNG\r\n\x1a\n') and data[12:16] == b'IHDR' and len(data) >= 24:
+        return struct.unpack('>II', data[16:24])
+    if not data.startswith(b'\xff\xd8'):
+        return None, None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            height, width = struct.unpack('>HH', data[i + 5:i + 9])
+            return width, height
+        if marker in (0x01, 0xD8) or 0xD0 <= marker <= 0xD9:
+            i += 2
+            continue
+        if i + 4 > len(data):
+            break
+        seglen = struct.unpack('>H', data[i + 2:i + 4])[0]
+        if seglen < 2:
+            break
+        i += 2 + seglen
+    return None, None
+
+
+def series_art_img(series, rel, depth, css_class, alt):
+    src = series_art_src(series, rel, depth)
+    width, height = image_pixel_size(os.path.join(ROOT, *rel.split('/')))
+    tag = '<img class="%s" src="%s" alt="%s"' % (css_class, esc(src), esc(alt))
+    if width and height:
+        tag += ' width="%d" height="%d"' % (width, height)
+    return tag + '>'
+
+
 def build(d):
     assert_no_removed_series(d)
     ensure_series_og(d, force=False)
@@ -4482,6 +4577,7 @@ def build(d):
     article_total = 0
     embed_total = 0
     extracted_total = 0
+    home_art = False
     for series in d['series']:
         handle = series['author']['username']
         name = series['author'].get('name') or handle
@@ -4510,17 +4606,26 @@ def build(d):
             embed_total += shown
         else:
             article_total += shown
+        thumb_rel = series_art_rel(series, 'thumbnail')
+        thumb_html = ''
+        if thumb_rel:
+            home_art = True
+            thumb_html = '<a href="%s">%s</a>' % (
+                esc(href), series_art_img(series, thumb_rel, 0, 'series-thumb', series['title']))
         cards.append(
-            '<li><h2><a href="%s">%s</a></h2>'
+            '<li>%s<h2><a href="%s">%s</a></h2>'
             '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
             '<p class="sum">%s</p>'
             '<p class="read-continue" data-for="%s" hidden></p>'
             '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
-            % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
+            % (thumb_html, esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
                description_html(blurb_count), esc(series['id']), esc(href)))
         bits = []
         # The on-page text is the story blurb, the same text as the cards
         # and the link preview. A newline is a line break. page_credit is only a fallback.
+        cover_rel = series_art_rel(series, 'cover')
+        if cover_rel:
+            bits.append(series_art_img(series, cover_rel, 1, 'series-cover', series['title']))
         credit = (series.get('blurb') or '').strip() or series.get('page_credit')
         if credit:
             bits.append('<p class="credit">%s</p>' % description_html(credit))
@@ -4533,7 +4638,7 @@ def build(d):
         # The contents page has no extract, so it keeps the CSS the article
         # pages already inline. Entry pages get the letter rules.
         page = render_page(
-            css=css_base,
+            css=with_art_css(css_base, SERIES_COVER_CSS if cover_rel else ''),
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
             canonical=root + href, image=series_image, image_alt=series_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
@@ -4656,7 +4761,8 @@ def build(d):
             '<section class="home-group" id="%s">\n<h2 class="home-section">%s</h2>\n<ul class="series-index">\n%s\n</ul>\n</section>'
             % (esc(key), esc(title), '\n'.join(buckets[key])))
     home = render_page(
-        css=css_base, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=home_image_alt,
+        css=with_art_css(css_base, SERIES_THUMB_CSS if home_art else ''),
+        title=site_title, desc=home_desc, canonical=root, image=image, image_alt=home_image_alt,
         kicker='Unofficial reader', heading=site_title, intro='',
         nav='', body='\n'.join(home_sections),
         footer=home_footer, script='',
@@ -5475,6 +5581,21 @@ def self_test(d):
         sys.exit('self-test: Silver and Mud description is missing the new sentence')
     if 'their lives are never the same afterwards.' not in letters_page:
         sys.exit('self-test: Silver and Mud description is missing the second new sentence')
+    silver_desc = (
+        'After the war, Harry writes to Dudley about the life he is building with Draceana Malfoy. '
+        'The correspondence becomes a cousin&#x27;s friendship, a wedding, and two worlds learning to share a table. '
+        'Warm, plain-spoken, and funny. Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand '
+        'while trying to maintain a pureblood facade.<br>\n'
+        'And the two of them meet at Harry Potter&#x27;s wedding, and their lives are never the same afterwards.'
+    )
+    if silver_desc not in letters_page:
+        sys.exit('self-test: Silver and Mud description order does not match the blurb')
+    if 'share a table. Meanwhile, Pansy' in letters_page:
+        sys.exit('self-test: Silver and Mud description is still the old order')
+    if 'class="series-cover" src="cover.jpg"' not in letters_page:
+        sys.exit('self-test: Silver and Mud page is missing its cover')
+    if 'width="1365" height="2048"' not in letters_page:
+        sys.exit('self-test: Silver and Mud cover size is wrong')
     reply = load_sidecar(letters).get('2130297538624311644') or {}
     if not (reply.get('text') or '').startswith('Previous Part:') or reply.get('quoted_post_id') != '2130295630916395056':
         sys.exit('self-test: Part 4 Previous Part reply is not in the sidecar')
@@ -5530,6 +5651,12 @@ def self_test(d):
         sys.exit('self-test: home page still uses the old display title')
     if 'href="silver-and-mud/"' not in home_html:
         sys.exit('self-test: home page does not link to Silver and Mud')
+    if 'class="series-thumb" src="silver-and-mud/cover.jpg"' not in home_html:
+        sys.exit('self-test: home page card is missing the Silver and Mud thumbnail')
+    if home_html.count('class="series-thumb"') != 1:
+        sys.exit('self-test: a home card other than Silver and Mud gained a thumbnail')
+    if silver_desc not in home_html:
+        sys.exit('self-test: home card description order does not match the blurb')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
     if exact not in (auron.get('non_fic_article_titles') or []):
