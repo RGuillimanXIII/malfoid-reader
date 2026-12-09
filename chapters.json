@@ -6972,7 +6972,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2130468410266182093",
+   "newest_post_id": "2130676446750449682",
    "updated": "2026-12-07",
    "arcs": [
     {
@@ -7099,6 +7099,16 @@
      "slug": "brunch-with-the-girls",
      "summary": "Brunch with the girls.",
      "date": "2026-12-09"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2130676446750449682"
+     ],
+     "title": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s",
+     "slug": "i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t",
+     "summary": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s",
+     "date": "2026-12-09"
     }
    ],
    "skipped": {
@@ -7174,6 +7184,11 @@
      "created_at": "2026-12-09T01:03:45.000Z",
      "caption": "Brunch with the girls.",
      "title": "Brunch with the girls"
+    },
+    "2130676446750449682": {
+     "created_at": "2026-12-09T14:50:25.000Z",
+     "caption": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s",
+     "title": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s"
     }
    }
   },
