@@ -5943,10 +5943,11 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    mother = auron['chapters'][-1]
-    choice = auron['chapters'][-2]
-    bound = auron['chapters'][-3]
-    offense = auron['chapters'][-4]
+    master = auron['chapters'][-1]
+    mother = auron['chapters'][-2]
+    choice = auron['chapters'][-3]
+    bound = auron['chapters'][-4]
+    offense = auron['chapters'][-5]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -5971,10 +5972,19 @@ def self_test(d):
             or not mother.get('cover_url')
             or mother.get('needs_review')
             or mother.get('text') or mother.get('summary')):
-        sys.exit('self-test: A Mother\'s Love is not the last Battle of Hogwarts article')
+        sys.exit('self-test: A Mother\'s Love is not the Battle of Hogwarts article before The Master of Death')
+    if (master.get('arc') != 'battle-of-hogwarts'
+            or master.get('title') != 'The Battle of Hogwarts: The Master of Death'
+            or master.get('post_ids') != ['2130711015495008389']
+            or master.get('article_id') != '2130375866060283904'
+            or master.get('cover_url') != 'https://pbs.twimg.com/media/HZCduNcXoAAH1iU.jpg'
+            or master.get('needs_review')
+            or master.get('text') or master.get('summary')
+            or master.get('plain_text') or master.get('preview_text')):
+        sys.exit('self-test: The Master of Death is not the last Battle of Hogwarts article')
     monster_title = 'Auron, you monster!'
-    if king_i + 6 != len(auron['chapters']):
-        sys.exit('self-test: A Mother\'s Love is not the last Aurondarklord chapter')
+    if king_i + 7 != len(auron['chapters']):
+        sys.exit('self-test: The Master of Death is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -6048,10 +6058,13 @@ def self_test(d):
     bound_at = auron_html.find('Voldemort, Bound')
     choice_at = auron_html.find('The Battle of Hogwarts: The Choice')
     mother_at = auron_html.find('2130336913911357585')
+    master_at = auron_html.find('2130711015495008389')
     if bound_at < 0 or choice_at < bound_at:
         sys.exit('self-test: the page does not list The Choice after Voldemort, Bound')
     if choice_at < 0 or mother_at < choice_at:
         sys.exit('self-test: the page does not list A Mother\'s Love after The Choice')
+    if mother_at < 0 or master_at < mother_at:
+        sys.exit('self-test: the page does not list The Master of Death after A Mother\'s Love')
     if ('Auron, you monster!' in auron_html or '2129999511313645689' in auron_html
             or '2129961575586869248' in auron_html
             or 'aurondarklords-malfoid-fics-auron-you-monster' in auron_html):
@@ -6060,6 +6073,8 @@ def self_test(d):
         sys.exit('self-test: the page dropped The Choice at #32')
     if 'aurondarklords-malfoid-fics-c-33' not in auron_html:
         sys.exit('self-test: the page dropped A Mother\'s Love at #33')
+    if 'aurondarklords-malfoid-fics-c-34' not in auron_html:
+        sys.exit('self-test: the page dropped The Master of Death at #34')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:

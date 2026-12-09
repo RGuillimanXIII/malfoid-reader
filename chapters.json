@@ -1471,7 +1471,7 @@
    "source_query": "from:Aurondarklord -is:retweet",
    "updated": "2026-12-07",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2130336913911357585",
+   "newest_post_id": "2130711221439729691",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1967,6 +1967,19 @@
      "article_url": "https://x.com/i/article/2130003326054047744",
      "cover_url": "https://pbs.twimg.com/media/HY-3XZsWsAA6Hda.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130711015495008389"
+     ],
+     "date": "2026-12-09",
+     "title": "The Battle of Hogwarts: The Master of Death",
+     "article_title": "The Battle of Hogwarts: The Master of Death",
+     "article_id": "2130375866060283904",
+     "article_url": "https://x.com/i/article/2130375866060283904",
+     "cover_url": "https://pbs.twimg.com/media/HZCduNcXoAAH1iU.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -2373,7 +2386,64 @@
     "2129985171420217635": "reply",
     "2129994403074981984": "reply",
     "2129995570487910694": "reply",
-    "2130002765263090112": "reply"
+    "2130002765263090112": "reply",
+    "2130337059810554279": "quote-only chronology label",
+    "2130338218201522367": "reply",
+    "2130339397002256841": "reply",
+    "2130339813991571699": "reply",
+    "2130340113003815047": "reply",
+    "2130340275876979086": "reply",
+    "2130341079786586539": "reply",
+    "2130341686500786306": "reply",
+    "2130342227880837514": "not an X Article",
+    "2130342725186638288": "reply",
+    "2130343701033705636": "quote-only chronology label",
+    "2130344332267761771": "not an X Article",
+    "2130345392239788043": "reply",
+    "2130346814180032618": "quote-only chronology label",
+    "2130347121744199950": "quote-only chronology label",
+    "2130347766702371198": "not an X Article",
+    "2130350405452484701": "reply",
+    "2130353183822348382": "reply",
+    "2130359135107494328": "reply",
+    "2130368490058252760": "quote-only chronology label",
+    "2130370563923214405": "quote-only chronology label",
+    "2130370927951286699": "reply",
+    "2130385923728949561": "quote-only chronology label",
+    "2130387115741691915": "quote-only chronology label",
+    "2130387966199824561": "not an X Article",
+    "2130388781664792698": "quote-only chronology label",
+    "2130390722905833858": "quote-only chronology label",
+    "2130391731904606577": "quote-only chronology label",
+    "2130393054595190888": "reply",
+    "2130394131738558748": "quote-only chronology label",
+    "2130396292136509794": "reply",
+    "2130396734488785318": "reply",
+    "2130409351538168204": "reply",
+    "2130432395799064721": "reply",
+    "2130432717166948403": "reply",
+    "2130438273944203500": "quote-only chronology label",
+    "2130456295862071648": "reply",
+    "2130460721591063014": "not an X Article",
+    "2130464899067232284": "quote-only chronology label",
+    "2130472359530250353": "not an X Article",
+    "2130491233717932213": "reply",
+    "2130492914723860790": "reply",
+    "2130497629243027697": "reply",
+    "2130525367597179188": "not an X Article",
+    "2130570141045793205": "quote-only chronology label",
+    "2130573057194438820": "reply",
+    "2130576096974549255": "reply",
+    "2130578681776972256": "not an X Article",
+    "2130580129055404250": "not a long-form story",
+    "2130589746418336180": "reply",
+    "2130590668137672816": "quote-only chronology label",
+    "2130592833836822784": "quote-only chronology label",
+    "2130593101853118732": "reply",
+    "2130599476612247793": "quote-only chronology label",
+    "2130600780365189561": "quote-only chronology label",
+    "2130615203385753934": "quote-only chronology label",
+    "2130711221439729691": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -3789,6 +3859,240 @@
      "article_title": "The Battle of Hogwarts: A Mother's Love",
      "article_id": "2130003326054047744",
      "cover_url": "https://pbs.twimg.com/media/HY-3XZsWsAA6Hda.jpg"
+    },
+    "2130337059810554279": {
+     "created_at": "2026-12-08T16:21:49.000Z",
+     "title": "The Battle of Hogwarts, part 21:"
+    },
+    "2130338218201522367": {
+     "created_at": "2026-12-08T16:26:25.000Z",
+     "title": "@dtrogers_2 We're expected to.  Men could have a hard patria"
+    },
+    "2130339397002256841": {
+     "created_at": "2026-12-08T16:31:06.000Z",
+     "title": "@WestResists @kasmosd1 All leftist policies, when followed l"
+    },
+    "2130339813991571699": {
+     "created_at": "2026-12-08T16:32:46.000Z",
+     "title": "@LazAndLaffi Yes, of course, but the point is how malicious "
+    },
+    "2130340113003815047": {
+     "created_at": "2026-12-08T16:33:57.000Z",
+     "title": "@RGuillimanXIII @__SerialDesK__ Yes.  A human with unusually"
+    },
+    "2130340275876979086": {
+     "created_at": "2026-12-08T16:34:36.000Z",
+     "title": "@RGuillimanXIII @__SerialDesK__ lol, \"the Elon Inferior\"."
+    },
+    "2130341079786586539": {
+     "created_at": "2026-12-08T16:37:47.000Z",
+     "title": "@knovelprotocol Fleur.  After BEING the impossibly perfect p"
+    },
+    "2130341686500786306": {
+     "created_at": "2026-12-08T16:40:12.000Z",
+     "title": "@Steven_C_Gull JK herself has no control over these decision"
+    },
+    "2130342227880837514": {
+     "created_at": "2026-12-08T16:42:21.000Z",
+     "title": "@TreeOfLiberty19 @LightningShade0 Hermione: WHAT, Malfoy?!  "
+    },
+    "2130342725186638288": {
+     "created_at": "2026-12-08T16:44:20.000Z",
+     "title": "@RGuillimanXIII @__SerialDesK__ Elon really is our IRL Cawl,"
+    },
+    "2130343701033705636": {
+     "created_at": "2026-12-08T16:48:12.000Z",
+     "title": "LA Knight trips over a word every promo, still considered gr"
+    },
+    "2130344332267761771": {
+     "created_at": "2026-12-08T16:50:43.000Z",
+     "title": "No, Ginny would have been the Horcrux murder, that's why she"
+    },
+    "2130345392239788043": {
+     "created_at": "2026-12-08T16:54:56.000Z",
+     "title": "@Grummz I want mine to look like Sydney Sweeney.  In every w"
+    },
+    "2130346814180032618": {
+     "created_at": "2026-12-08T17:00:35.000Z",
+     "title": "I'd never heard of this game.  Was this the studio where the"
+    },
+    "2130347121744199950": {
+     "created_at": "2026-12-08T17:01:48.000Z",
+     "title": "They failed utterly and yet they still get awards and deals "
+    },
+    "2130347766702371198": {
+     "created_at": "2026-12-08T17:04:22.000Z",
+     "title": "Censorship is never a good thing.  I am an adult, I should h"
+    },
+    "2130350405452484701": {
+     "created_at": "2026-12-08T17:14:51.000Z",
+     "title": "@the_seidhr @RGuillimanXIII I see a lore question with an ob"
+    },
+    "2130353183822348382": {
+     "created_at": "2026-12-08T17:25:53.000Z",
+     "title": "@YankDixieDandy They canonically would have been in the same"
+    },
+    "2130359135107494328": {
+     "created_at": "2026-12-08T17:49:32.000Z",
+     "title": "@Azuromesser858 \"And then Bellatrix exploded\" just seemed li"
+    },
+    "2130368490058252760": {
+     "created_at": "2026-12-08T18:26:43.000Z",
+     "title": "\"MY kids are real, bitch!\""
+    },
+    "2130370563923214405": {
+     "created_at": "2026-12-08T18:34:57.000Z",
+     "title": "RIP legend.  Damn, 2026 has SUCKED for celebrity deaths."
+    },
+    "2130370927951286699": {
+     "created_at": "2026-12-08T18:36:24.000Z",
+     "title": "@JoshuaLisec Exactly.  When those rules were invented, it wa"
+    },
+    "2130385923728949561": {
+     "created_at": "2026-12-08T19:35:59.000Z",
+     "title": "Bro tried to play like he was in the anime."
+    },
+    "2130387115741691915": {
+     "created_at": "2026-12-08T19:40:43.000Z",
+     "title": "The forbidden math!"
+    },
+    "2130387966199824561": {
+     "created_at": "2026-12-08T19:44:06.000Z",
+     "title": "I am fully prepared to accept Jean's distinction here.  But "
+    },
+    "2130388781664792698": {
+     "created_at": "2026-12-08T19:47:20.000Z",
+     "title": "TPUSA unfortunately died with Charlie.  It's obvious this or"
+    },
+    "2130390722905833858": {
+     "created_at": "2026-12-08T19:55:03.000Z",
+     "title": "Just like McGonagall taught her."
+    },
+    "2130391731904606577": {
+     "created_at": "2026-12-08T19:59:04.000Z",
+     "title": "\"threats they will leave you\"...it's rape if you don't want "
+    },
+    "2130393054595190888": {
+     "created_at": "2026-12-08T20:04:19.000Z",
+     "title": "@DT2ComicsChat He's also right that the classics couldn't be"
+    },
+    "2130394131738558748": {
+     "created_at": "2026-12-08T20:08:36.000Z",
+     "title": "Is a terminator vulnerable to the Reductor Curse or would it"
+    },
+    "2130396292136509794": {
+     "created_at": "2026-12-08T20:17:11.000Z",
+     "title": "@JeanGen09181213 They're that anyway, but that never seems t"
+    },
+    "2130396734488785318": {
+     "created_at": "2026-12-08T20:18:57.000Z",
+     "title": "@rickhfox Yeah, I think that would work too.  But you have t"
+    },
+    "2130409351538168204": {
+     "created_at": "2026-12-08T21:09:05.000Z",
+     "title": "@JeanGen09181213 They're not meaningfully being put in priso"
+    },
+    "2130432395799064721": {
+     "created_at": "2026-12-08T22:40:39.000Z",
+     "title": "@lordEidolon3rd I should also be able to see gore if I want "
+    },
+    "2130432717166948403": {
+     "created_at": "2026-12-08T22:41:55.000Z",
+     "title": "@ThePrussian1 They just want us to be cogs in a machine that"
+    },
+    "2130438273944203500": {
+     "created_at": "2026-12-08T23:04:00.000Z",
+     "title": "This is why nobody saved Jacky Liang."
+    },
+    "2130456295862071648": {
+     "created_at": "2026-12-09T00:15:37.000Z",
+     "title": "@lordEidolon3rd As long as I'm not harming someone else, of "
+    },
+    "2130460721591063014": {
+     "created_at": "2026-12-09T00:33:12.000Z",
+     "title": "@WestResists Either be a libertarian right that everybody ca"
+    },
+    "2130464899067232284": {
+     "created_at": "2026-12-09T00:49:48.000Z",
+     "title": "Everybody wants them to fight each other, but this is what t"
+    },
+    "2130472359530250353": {
+     "created_at": "2026-12-09T01:19:27.000Z",
+     "title": "What this guy is trying to say is he wants a two-tier system"
+    },
+    "2130491233717932213": {
+     "created_at": "2026-12-09T02:34:27.000Z",
+     "title": "@rickhfox Vecna."
+    },
+    "2130492914723860790": {
+     "created_at": "2026-12-09T02:41:08.000Z",
+     "title": "@rickhfox Dumbledore: This...this is the abomination Tom was"
+    },
+    "2130497629243027697": {
+     "created_at": "2026-12-09T02:59:52.000Z",
+     "title": "@AndrewCFollett She's basically got the hair already.  Sure,"
+    },
+    "2130525367597179188": {
+     "created_at": "2026-12-09T04:50:05.000Z",
+     "title": "And where'd it get them?"
+    },
+    "2130570141045793205": {
+     "created_at": "2026-12-09T07:48:00.000Z",
+     "title": "Watching this woman move...it makes you forget wrestling isn"
+    },
+    "2130573057194438820": {
+     "created_at": "2026-12-09T07:59:35.000Z",
+     "title": "@GoogleDeepMind And how censored is it?"
+    },
+    "2130576096974549255": {
+     "created_at": "2026-12-09T08:11:40.000Z",
+     "title": "@yvancster Why is JD Vance there?"
+    },
+    "2130578681776972256": {
+     "created_at": "2026-12-09T08:21:56.000Z",
+     "title": "I put her with Goyle instead of Ron, but I agree that Pansy "
+    },
+    "2130580129055404250": {
+     "created_at": "2026-12-09T08:27:41.000Z",
+     "title": "No copyright bullshit, and relatively good art."
+    },
+    "2130589746418336180": {
+     "created_at": "2026-12-09T09:05:54.000Z",
+     "title": "@DT2ComicsChat \"Conveniently, when you can't see or prove th"
+    },
+    "2130590668137672816": {
+     "created_at": "2026-12-09T09:09:34.000Z",
+     "title": "But the difference is that YOU don't have to do it.  So you "
+    },
+    "2130592833836822784": {
+     "created_at": "2026-12-09T09:18:10.000Z",
+     "title": "They're not the future, but damn they're pretty cool in the "
+    },
+    "2130593101853118732": {
+     "created_at": "2026-12-09T09:19:14.000Z",
+     "title": "@StarAIStarAI https://t.co/VaWAqpyrjZ I mean, just open goog"
+    },
+    "2130599476612247793": {
+     "created_at": "2026-12-09T09:44:34.000Z",
+     "title": "Because when you don't hire for merit, you don't get it."
+    },
+    "2130600780365189561": {
+     "created_at": "2026-12-09T09:49:45.000Z",
+     "title": "I completely agree.  Early Iron Man felt like a man wearing "
+    },
+    "2130615203385753934": {
+     "created_at": "2026-12-09T10:47:04.000Z",
+     "title": "They shut the stupid shit nobody liked off.  At least for no"
+    },
+    "2130711015495008389": {
+     "created_at": "2026-12-09T17:07:47.000Z",
+     "article_title": "The Battle of Hogwarts: The Master of Death",
+     "article_id": "2130375866060283904",
+     "cover_url": "https://pbs.twimg.com/media/HZCduNcXoAAH1iU.jpg"
+    },
+    "2130711221439729691": {
+     "created_at": "2026-12-09T17:08:36.000Z",
+     "title": "The Battle of Hogwarts, part 22:"
     }
    }
   },
