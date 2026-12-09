@@ -3835,6 +3835,10 @@
      "id": "sanctuarium",
      "title": "Sanctuarium: the Novel",
      "blurb": "In chapter order."
+    },
+    {
+     "id": "malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally"
     }
    ],
    "chapters": [
@@ -4117,6 +4121,19 @@
      "cover_url": "https://pbs.twimg.com/media/HY8iaizXwAAZlUF.jpg",
      "chapter": 20,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130684404335083688"
+     ],
+     "date": "2026-12-09",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally",
+     "article_id": "2130304000478060544",
+     "article_url": "https://x.com/i/article/2130304000478060544",
+     "cover_url": "https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg",
+     "arc": "malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally"
     }
    ],
    "excluded": {
@@ -4403,9 +4420,25 @@
     "2129692505553686742": "not an X Article",
     "2129713751972839842": "not an X Article",
     "2129715387436507644": "not an X Article",
-    "2129925066234245333": "not an X Article"
+    "2129925066234245333": "not an X Article",
+    "2130318491517403623": "not an X Article",
+    "2130321281753202940": "not an X Article",
+    "2130330100566479304": "not an X Article",
+    "2130330306310013310": "not an X Article",
+    "2130340320483147805": "not an X Article",
+    "2130345019865195004": "not an X Article",
+    "2130372313296293889": "not an X Article",
+    "2130376578161066008": "not an X Article",
+    "2130376910232600997": "not an X Article",
+    "2130378224378994902": "not an X Article",
+    "2130379521383977195": "not an X Article",
+    "2130415392661323819": "not an X Article",
+    "2130416065608134807": "not an X Article",
+    "2130649659454390648": "not an X Article",
+    "2130665120724349148": "not an X Article",
+    "2130679703040053733": "not an X Article"
    },
-   "newest_post_id": "2130313156811497574",
+   "newest_post_id": "2130684404335083688",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -4526,6 +4559,12 @@
      "article_title": "Sanctuarium, Chapter 20: He Chose",
      "article_id": "2129959185735413760",
      "cover_url": "https://pbs.twimg.com/media/HY8iaizXwAAZlUF.jpg"
+    },
+    "2130684404335083688": {
+     "created_at": "2026-12-09T15:22:02.000Z",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally",
+     "article_id": "2130304000478060544",
+     "cover_url": "https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg"
     }
    }
   },

@@ -6076,16 +6076,39 @@ def self_test(d):
     if index_title not in (comedy.get('non_fic_article_titles') or []):
         sys.exit('self-test: the Malfoid Story Index title is not excluded')
     comedy_chapters = comedy.get('chapters') or []
-    if len(comedy_chapters) != 20:
-        sys.exit('self-test: expected 20 Sanctuarium chapters, got %d' % len(comedy_chapters))
-    if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium']:
-        sys.exit('self-test: CatholicComedy has a section other than Sanctuarium')
-    if any(ch.get('arc') != 'sanctuarium' for ch in comedy_chapters):
-        sys.exit('self-test: a Sanctuarium chapter is outside the one arc')
+    peacock_title = 'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally'
+    peacock_arc = 'malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally'
+    if len(comedy_chapters) != 21:
+        sys.exit('self-test: expected 21 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium', peacock_arc]:
+        sys.exit('self-test: CatholicComedy sections are not the novel and Book Two')
+    if (comedy.get('arcs') or [])[1].get('title') != peacock_title:
+        sys.exit('self-test: Book Two section title is not the full article title')
+    novel = [ch for ch in comedy_chapters if ch.get('arc') == 'sanctuarium']
+    others = [ch for ch in comedy_chapters if ch.get('arc') != 'sanctuarium']
+    if len(novel) != 20 or len(others) != 1:
+        sys.exit('self-test: a Sanctuarium chapter left the novel or Book Two was not its own section')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
-    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 21)):
+    if [ch.get('chapter') for ch in novel] != list(range(1, 21)):
         sys.exit('self-test: Sanctuarium chapters are not in chapter order')
+    peacock = others[0]
+    if (peacock.get('title') != peacock_title or peacock.get('article_title') != peacock_title
+            or peacock.get('arc') != peacock_arc or peacock.get('needs_review') or peacock.get('chapter')
+            or peacock.get('text') or peacock.get('summary') or peacock.get('plain_text')
+            or peacock.get('preview_text')):
+        sys.exit('self-test: Book Two was not stored as its own article card')
+    if peacock.get('post_ids') != ['2130684404335083688']:
+        sys.exit('self-test: Book Two announcement post is wrong')
+    if (peacock.get('article_id') != '2130304000478060544'
+            or peacock.get('article_url') != 'https://x.com/i/article/2130304000478060544'
+            or peacock.get('cover_url') != 'https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg'):
+        sys.exit('self-test: Book Two article card is missing its id, url, or cover')
+    peacock_cache = (comedy.get('posts_cache') or {}).get('2130684404335083688') or {}
+    if (peacock_cache.get('article_title') != peacock_title or peacock_cache.get('text')
+            or peacock_cache.get('plain_text') or peacock_cache.get('preview_text')
+            or 'Book 2' in json.dumps(peacock_cache)):
+        sys.exit('self-test: Book Two cache stored an announcement or an article body')
     for ch in comedy_chapters:
         blob = json.dumps(ch)
         if 'Santuarium' in blob or 'plain_text' in blob or 'preview_text' in blob or ch.get('text'):
@@ -6171,14 +6194,14 @@ def self_test(d):
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
         sys.exit('self-test: CatholicComedy still has a holding arc')
     _nav, comedy_html, comedy_shown = listing_html(comedy)
-    if comedy_shown != 20:
-        sys.exit('self-test: CatholicComedy page did not render 20 chapters')
+    if comedy_shown != 21:
+        sys.exit('self-test: CatholicComedy page did not render 21 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 20 or comedy_html.count('Announcement post') != 20:
+    if comedy_html.count('Read the article on X') != 21 or comedy_html.count('Announcement post') != 21:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
@@ -6211,6 +6234,13 @@ def self_test(d):
     chose_at = comedy_html.find('Sanctuarium, Chapter 20: He Chose')
     if porch_at < 0 or chose_at < porch_at:
         sys.exit('self-test: chapter 20 is not listed after chapter 19')
+    peacock_at = comedy_html.find('id="sanctuarium-%s"' % peacock_arc)
+    if chose_at < 0 or peacock_at < chose_at or peacock_title not in comedy_html:
+        sys.exit('self-test: Book Two is not listed after the novel')
+    if 'sanctuarium-c-21' not in comedy_html or 'HZBcKu8XcAAu7oV.jpg' not in comedy_html:
+        sys.exit('self-test: Book Two card is missing its anchor or cover')
+    if 'Book 2, Chapter 1' in comedy_html:
+        sys.exit('self-test: the Book Two announcement text was stored on the page')
     if 'catholiccomedys-malfoid-stories' in comedy_html:
         sys.exit('self-test: Sanctuarium listing still uses the old series id')
     if 'Chapter Fifteen' in comedy_html or 'Book One (Sanctuarium)' in comedy_html:
@@ -6256,7 +6286,11 @@ def self_test(d):
         'id="sanctuarium-c-17"',
         'id="sanctuarium-c-19"',
         'id="sanctuarium-c-20"',
+        'id="sanctuarium-c-21"',
         'id="sanctuarium-sanctuarium"',
+        'id="sanctuarium-malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally"',
+        'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally',
+        'https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg',
     ):
         if needle not in series_html:
             sys.exit('self-test: Sanctuarium page is missing %s' % needle)
@@ -6327,6 +6361,9 @@ def self_test(d):
             story_row('9019', '8019',
                       'Malfoid, Book One (Sanctuarium): Chapter Nineteen: On the Porch',
                       '2026-12-07T15:28:13.000Z'),
+            story_row('9201', '8201',
+                      'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally',
+                      '2026-12-09T15:22:02.000Z'),
         ])
     if chapter_by_post(fresh, '2128218628822552600') is not None:
         sys.exit('self-test: the index article was ingested')
@@ -6370,6 +6407,13 @@ def self_test(d):
         sys.exit('self-test: Name, Chapter N did not join a section named Name')
     if not colon or colon.get('arc') in ('sanctuarium', 'new', other.get('arc')):
         sys.exit('self-test: a different story did not start its own section')
+    book_two = chapter_by_post(fresh, '9201')
+    book_two_title = 'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally'
+    if not book_two or book_two.get('arc') in ('sanctuarium', 'new') or book_two.get('needs_review'):
+        sys.exit('self-test: Book Two was placed in the novel or a holding arc')
+    book_two_arc = next(a for a in fresh['arcs'] if a['id'] == book_two['arc'])
+    if book_two_arc.get('title') != book_two_title or book_two.get('title') != book_two_title:
+        sys.exit('self-test: Book Two section is not the full article title')
     if story_prefix(colon.get('title') or '').lower() == 'a colon tale' and colon.get('arc') == 'a-colon-tale':
         sys.exit('self-test: story placement used the colon-prefix arc')
     if chapter_by_post(fresh, '8901') is not None:
