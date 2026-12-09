@@ -1140,5 +1140,28 @@
    }
   ],
   "part": "27"
+ },
+ "2130676519442026818": {
+  "caption": "The 28th Deathly Hallows post. 1 strip.",
+  "edit_history_post_ids": [
+   "2130676519442026818"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2130676503897858048",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZGu_dIaYAA-nIV?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZGu_dIaYAA-nIV?format=jpg&name=orig",
+    "file": "media/2130676519442026818-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2130676519442026818-1.jpg",
+    "bytes": 378570,
+    "sha256": "16527f0cb1d53af9888d1fdaf1a7fa777ff821cc6dbc4d473f5d39c0b3ff6196"
+   }
+  ],
+  "part": "28"
  }
 }

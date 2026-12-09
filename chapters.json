@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -6454,7 +6454,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2130365453063315797",
+   "newest_post_id": "2130676519442026818",
    "updated": "2026-12-07",
    "part_headings": [
     {
@@ -6738,6 +6738,16 @@
      "title": "Deathly Hallows Part 27",
      "summary": "The 27th Deathly Hallows post. 1 strip.",
      "date": "2026-12-08"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "28",
+     "post_ids": [
+      "2130676519442026818"
+     ],
+     "title": "Deathly Hallows Part 28",
+     "summary": "The 28th Deathly Hallows post. 1 strip.",
+     "date": "2026-12-09"
     }
    ],
    "skipped": {
@@ -6935,6 +6945,13 @@
      "arc": "deathly-hallows",
      "part": "27",
      "title": "Deathly Hallows Part 27"
+    },
+    "2130676519442026818": {
+     "created_at": "2026-12-09T14:50:42.000Z",
+     "caption": "The 28th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "28",
+     "title": "Deathly Hallows Part 28"
     }
    }
   },
