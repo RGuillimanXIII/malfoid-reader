@@ -4887,7 +4887,7 @@
     "name": "DodgerWing"
    },
    "source_query": "from:DodgerWing -is:retweet",
-   "updated": "2026-12-07",
+   "updated": "2026-12-09",
    "arcs": [
     {
      "id": "year-4",
@@ -5225,9 +5225,19 @@
      "date": "2026-12-07",
      "title": "Year 4, Chapter 33",
      "summary": "Posted 2026-12-07."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 34,
+     "post_ids": [
+      "2130739259309015148"
+     ],
+     "date": "2026-12-09",
+     "title": "Year 4, Chapter 34",
+     "summary": "Posted 2026-12-09."
     }
    ],
-   "newest_post_id": "2130014491320410352",
+   "newest_post_id": "2130739259309015148",
    "posts_cache": {
     "2108657501407433152": {
      "created_at": "2026-10-09T20:34:59.000Z",
@@ -5513,6 +5523,12 @@
      "year": 4,
      "chapter": 33,
      "caption": "Year 4, Chapter 33"
+    },
+    "2130739259309015148": {
+     "created_at": "2026-12-09T19:00:01.000Z",
+     "year": 4,
+     "chapter": 34,
+     "caption": "Year 4, Chapter 34"
     }
    },
    "skipped": {
