@@ -6248,7 +6248,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2130381577729499300",
+   "newest_post_id": "2130788146031796243",
    "updated": "2026-12-06",
    "arcs": [
     {
@@ -6605,6 +6605,16 @@
      "chapter": 13,
      "title": "Fetching Potter to return to Hogwarts for the final time.",
      "summary": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\""
+    },
+    {
+     "post_ids": [
+      "2130788146031796243"
+     ],
+     "date": "2026-12-09",
+     "arc": "year-7",
+     "chapter": 14,
+     "title": "At first glance, they'd seemed quaint enough.",
+     "summary": "\"At first glance, they'd seemed quaint enough. They understood hierarchy when they saw it. I was a Pure Blood. They were Muggles. All was as it should be.\""
     }
    ],
    "excluded": {},
@@ -6659,7 +6669,40 @@
     "2130110047640289713": "reply",
     "2130110342101602354": "reply",
     "2130114743872737433": "reply",
-    "2130118586689617975": "reply"
+    "2130118586689617975": "reply",
+    "2130394256766366177": "reply",
+    "2130408545975976152": "reply",
+    "2130414939890131195": "reply",
+    "2130430665850081684": "reply",
+    "2130447675178864907": "reply",
+    "2130470318988734585": "reply",
+    "2130473379119648968": "reply",
+    "2130474962586935722": "reply",
+    "2130478805756133868": "reply",
+    "2130489748942684376": "reply",
+    "2130587746590699713": "quote post",
+    "2130592824793972973": "reply",
+    "2130596345899556890": "reply",
+    "2130658300895068346": "reply",
+    "2130659960153366951": "reply",
+    "2130660343244263662": "reply",
+    "2130662002188058638": "reply",
+    "2130665439696933024": "reply",
+    "2130675432928203037": "reply",
+    "2130675620988191184": "reply",
+    "2130677972948435094": "reply",
+    "2130684807017365714": "reply",
+    "2130692865827176611": "quote post",
+    "2130705979679351094": "reply",
+    "2130711186496995817": "reply",
+    "2130712113584709650": "reply",
+    "2130712857981424087": "reply",
+    "2130713149502640150": "reply",
+    "2130752346854457519": "reply",
+    "2130760887166230670": "reply",
+    "2130764150406054220": "reply",
+    "2130765518382485696": "reply",
+    "2130501527613673821": "uncertain classification"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -6794,6 +6837,14 @@
     "2130381577729499300": {
      "created_at": "2026-12-08T19:18:43.000Z",
      "caption": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\""
+    },
+    "2130788146031796243": {
+     "created_at": "2026-12-09T22:14:16.000Z",
+     "caption": "\"At first glance, they'd seemed quaint enough. They understood hierarchy when they saw it. I was a Pure Blood. They were Muggles. All was as it should be.\""
+    },
+    "2130501527613673821": {
+     "created_at": "2026-12-09T03:15:21.000Z",
+     "caption": "A wounded Star-Maiden. She is my entire cosmos. I hate to see her in pain."
     }
    }
   },

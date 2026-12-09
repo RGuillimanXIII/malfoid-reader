@@ -7423,7 +7423,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2130381577729499300':
+    if comic.get('newest_post_id') != '2130788146031796243':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -7431,7 +7431,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 32:
+    if len(comic['chapters']) != 33:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -7439,13 +7439,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 362:
+    if len(comic_images) != 364:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-13'):
+            or comic_slugs[-1] != 'year-7/chapter-14'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -7468,7 +7468,8 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-13/"' not in comic_toc
+    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-14/"' not in comic_toc
+            or 'href="year-7/chapter-13/"' not in comic_toc
             or 'href="year-7/chapter-12/"' not in comic_toc
             or 'href="year-7/chapter-11/"' not in comic_toc
             or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc):
@@ -7504,10 +7505,10 @@ def self_test(d):
     chapter11 = comic_page('year-7/chapter-11')
     if chapter11.count('<img ') != 7 or '2129621820542251195' not in chapter11 or 'In his presence' not in chapter11:
         sys.exit('self-test: Year 7 chapter 11 page is wrong')
-    latest = comic_page('year-7/chapter-13')
-    if latest.count('<img ') != 3 or '2130381577729499300' not in latest:
+    latest = comic_page('year-7/chapter-14')
+    if latest.count('<img ') != 2 or '2130788146031796243' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'Fetching Potter to return to Hogwarts for the final time.' not in latest:
+    if 'At first glance, they&#x27;d seemed quaint enough.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
