@@ -7588,7 +7588,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2130320798149931077':
+    if cliff.get('newest_post_id') != '2130468410266182093':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7598,14 +7598,14 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 11:
+    if len(cliff['chapters']) != 12:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
             '2127796753214882029', '2128236879749550555', '2128873018441216437',
             '2129017350104182813', '2129125822493855750', '2129404653360332839',
             '2129608498409562493', '2129734628428926994', '2130014473675325508',
-            '2130173262495891792', '2130320798149931077']:
+            '2130173262495891792', '2130320798149931077', '2130468410266182093']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7618,12 +7618,13 @@ def self_test(d):
             'Seeing the kids off',
             'This takes place long before the video',
             "So that's Hermoine's been up to",
-            'Untitled']:
+            'Untitled',
+            'Brunch with the girls']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
         sys.exit('self-test: Seeing the kids off summary is not the caption')
-    if cliff['chapters'][-1].get('summary'):
+    if cliff['chapters'][-1].get('summary') != 'Brunch with the girls.':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7642,15 +7643,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 11 or len(cliff_media) != 18:
+    if len(cliff_side) != 12 or len(cliff_media) != 19:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'untitled':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'brunch-with-the-girls':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 11 or len(set(cliff_slugs)) != 11:
+    if len(cliff_slugs) != 12 or len(set(cliff_slugs)) != 12:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
