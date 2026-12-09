@@ -5226,7 +5226,7 @@
     "name": "Boring Battlecry"
    },
    "source_query": "from:BoringBattlecry -is:retweet",
-   "updated": "2026-12-06",
+   "updated": "2026-12-09",
    "non_fic_article_titles": [],
    "arcs": [
     {
@@ -5272,6 +5272,10 @@
     {
      "id": "bloody-wednesday",
      "title": "Bloody Wednesday"
+    },
+    {
+     "id": "full-circle",
+     "title": "Full Circle"
     }
    ],
    "chapters": [
@@ -5547,9 +5551,35 @@
      "article_url": "https://x.com/i/article/2129295309238841344",
      "cover_url": "https://pbs.twimg.com/media/HYzHd4UXcAAdCzk.jpg",
      "arc": "bloody-wednesday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130491982908686601"
+     ],
+     "date": "2026-12-09",
+     "title": "Full Circle, Part One",
+     "article_title": "Full Circle, Part One",
+     "article_id": "2130479758857076736",
+     "article_url": "https://x.com/i/article/2130479758857076736",
+     "cover_url": "https://pbs.twimg.com/media/HZD8dAbW4AEDWMo.jpg",
+     "arc": "full-circle"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2130492262106751458"
+     ],
+     "date": "2026-12-09",
+     "title": "Full Circle, Part Two",
+     "article_title": "Full Circle, Part Two",
+     "article_id": "2130484237971156992",
+     "article_url": "https://x.com/i/article/2130484237971156992",
+     "cover_url": "https://pbs.twimg.com/media/HZEF0riWoAAt7bN.jpg",
+     "arc": "full-circle"
     }
    ],
-   "newest_post_id": "2129644504231620770",
+   "newest_post_id": "2130492262106751458",
    "posts_cache": {
     "2115502100440617297": {
      "created_at": "2026-10-28T17:52:59.000Z",
@@ -5676,6 +5706,18 @@
      "article_title": "Bloody Wednesday",
      "article_id": "2129295309238841344",
      "cover_url": "https://pbs.twimg.com/media/HYzHd4UXcAAdCzk.jpg"
+    },
+    "2130491982908686601": {
+     "created_at": "2026-12-09T02:37:26.000Z",
+     "article_title": "Full Circle, Part One",
+     "article_id": "2130479758857076736",
+     "cover_url": "https://pbs.twimg.com/media/HZD8dAbW4AEDWMo.jpg"
+    },
+    "2130492262106751458": {
+     "created_at": "2026-12-09T02:38:32.000Z",
+     "article_title": "Full Circle, Part Two",
+     "article_id": "2130484237971156992",
+     "cover_url": "https://pbs.twimg.com/media/HZEF0riWoAAt7bN.jpg"
     }
    },
    "skipped": {

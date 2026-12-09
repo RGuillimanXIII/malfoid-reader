@@ -111,6 +111,8 @@ Usage:
       @BoringBattlecry posts are story X Articles only. The story name is
       the title's story prefix: text before ", part N", " -- ", or
       " - Part N" / " - Epilogue", or the quoted name in Part N of "Story".
+      N may be digits, a roman numeral, or an English word, so
+      "Full Circle, Part One" is the Full Circle story.
       "An Ordinary Sunday" is the same story as "An Average Sunday". The
       card joins the arc whose articles already use that prefix, at the end
       of the arc, or starts a section named for the story. A sequel with a
@@ -207,9 +209,12 @@ CHAPTER_WORDS = {
 }
 # "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
 STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
-# BoringBattlecry titles name the story, then a part. "Part 1.5" and "Part V"
-# both count. A double dash separates a subtitle ("Unfinished Story -- …").
-PREFIX_PART_NUM = r'(?:\d+(?:\.\d+)?|[ivxlcdm]+)'
+# BoringBattlecry titles name the story, then a part. "Part 1.5", "Part V",
+# and "Part One" all count. A double dash separates a subtitle
+# ("Unfinished Story -- …").
+PREFIX_PART_WORD = '|'.join(sorted(CHAPTER_WORDS, key=len, reverse=True))
+PREFIX_PART_NUM = (
+    r'(?:\d+(?:\.\d+)?|[ivxlcdm]+|(?:' + PREFIX_PART_WORD + r'))')
 PREFIX_PART_OF_RE = re.compile(
     r'(?i)^part\s+' + PREFIX_PART_NUM + r'\s+of\s+(.+?)\s*$')
 PREFIX_COMMA_PART_RE = re.compile(
@@ -6773,11 +6778,11 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry is missing from the preview alt')
     if battle.get('non_fic_article_titles') not in ([], None):
         sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
-    if battle.get('newest_post_id') != '2129644504231620770':
+    if battle.get('newest_post_id') != '2130492262106751458':
         sys.exit('self-test: BoringBattlecry newest_post_id is not the newest post')
     battle_rows = battle.get('chapters') or []
-    if len(battle_rows) != 21:
-        sys.exit('self-test: expected 21 BoringBattlecry articles, got %d' % len(battle_rows))
+    if len(battle_rows) != 23:
+        sys.exit('self-test: expected 23 BoringBattlecry articles, got %d' % len(battle_rows))
     battle_expect = [
         ('Missed Opportunity', '2115502100440617297', '2115492698559741952', 'Missed Opportunity'),
         ('Properly', '2116213114936971646', '2116211264095461376', 'Properly'),
@@ -6802,6 +6807,8 @@ def self_test(d):
     ]
     live_expect = battle_expect + [
         ('Bloody Wednesday', '2129297795303481384', '2129295309238841344', 'Bloody Wednesday'),
+        ('Full Circle, Part One', '2130491982908686601', '2130479758857076736', 'Full Circle'),
+        ('Full Circle, Part Two', '2130492262106751458', '2130484237971156992', 'Full Circle'),
     ]
     arc_title = {a.get('id'): a.get('title') for a in battle.get('arcs') or []}
     got_battle = [
@@ -6819,7 +6826,7 @@ def self_test(d):
         ('Missed Opportunity', 1), ('Properly', 2), ('I will be home by six', 1),
         ('Yearning is a two way street', 1), ('Unfinished Story', 1), ('Stay a while', 2),
         ('The long way home', 1), ('Settling in', 3), ('An Average Sunday', 7),
-        ("In Merlin's Name", 1), ('Bloody Wednesday', 1),
+        ("In Merlin's Name", 1), ('Bloody Wednesday', 1), ('Full Circle', 2),
     ]
     if section_counts != expect_sections:
         sys.exit('self-test: BoringBattlecry sections are %s' % (section_counts,))
@@ -6840,12 +6847,12 @@ def self_test(d):
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_battle):
         sys.exit('self-test: BoringBattlecry still has a holding arc')
     _nav, battle_html, battle_shown = listing_html(battle)
-    if battle_shown != 21:
-        sys.exit('self-test: BoringBattlecry page did not render 21 articles')
+    if battle_shown != 23:
+        sys.exit('self-test: BoringBattlecry page did not render 23 articles')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'not yet placed'):
         if banned.lower() in battle_html.lower():
             sys.exit('self-test: BoringBattlecry page contains %s' % banned)
-    if battle_html.count('Read the article on X') != 21 or battle_html.count('Announcement post') != 21:
+    if battle_html.count('Read the article on X') != 23 or battle_html.count('Announcement post') != 23:
         sys.exit('self-test: BoringBattlecry cards are missing article or announcement links')
     sunday_at = battle_html.find('An Average Sunday - Part VI: Home at last')
     epilogue_at = battle_html.find('An Ordinary Sunday - Epilogue')
@@ -6862,6 +6869,13 @@ def self_test(d):
         sys.exit('self-test: Bloody Wednesday is not its own section')
     if battle_html.find('Bloody Wednesday') < battle_html.find("In Merlin"):
         sys.exit('self-test: Bloody Wednesday is not after In Merlin\'s Name')
+    if 'id="boringbattlecrys-malfoid-stories-full-circle"' not in battle_html:
+        sys.exit('self-test: Full Circle is not its own section')
+    part_one = battle_html.find('Full Circle, Part One')
+    part_two = battle_html.find('Full Circle, Part Two')
+    bloody = battle_html.find('>Bloody Wednesday<')
+    if bloody < 0 or part_one < bloody or part_two < part_one:
+        sys.exit('self-test: Full Circle is not after Bloody Wednesday, Part One then Part Two')
     if 'boringbattlecrys-malfoid-stories/' not in home_hash_script(d['series']):
         sys.exit('self-test: home hash script lost BoringBattlecry')
     for title, name in (
@@ -6875,6 +6889,8 @@ def self_test(d):
         ('Part 2 of "Properly"', 'Properly'),
         ("In Merlin's Name", "In Merlin's Name"),
         ('A Brand New Tale', 'A Brand New Tale'),
+        ('Full Circle, Part One', 'Full Circle'),
+        ('Full Circle, Part Two', 'Full Circle'),
     ):
         if prefix_story_name(title) != name:
             sys.exit('self-test: story prefix of %r was %r' % (title, prefix_story_name(title)))
