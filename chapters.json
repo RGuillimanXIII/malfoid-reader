@@ -1560,7 +1560,7 @@
    "source_query": "from:Aurondarklord -is:retweet",
    "updated": "2026-12-07",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2130711221439729691",
+   "newest_post_id": "2131028793829863878",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -2069,6 +2069,19 @@
      "article_url": "https://x.com/i/article/2130375866060283904",
      "cover_url": "https://pbs.twimg.com/media/HZCduNcXoAAH1iU.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131028456863346915"
+     ],
+     "date": "2026-12-10",
+     "title": "The Battle of Hogwarts: Two Hearts, One Wand",
+     "article_title": "The Battle of Hogwarts: Two Hearts, One Wand",
+     "article_id": "2130595919846408192",
+     "article_url": "https://x.com/i/article/2130595919846408192",
+     "cover_url": "https://pbs.twimg.com/media/HZFlzNDXsAAhWrh.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -2532,7 +2545,71 @@
     "2130599476612247793": "quote-only chronology label",
     "2130600780365189561": "quote-only chronology label",
     "2130615203385753934": "quote-only chronology label",
-    "2130711221439729691": "quote-only chronology label"
+    "2130711221439729691": "quote-only chronology label",
+    "2130714319323361458": "reply",
+    "2130714373715062955": "reply",
+    "2130715450636144994": "reply",
+    "2130722606269497492": "reply",
+    "2130728665608864148": "reply",
+    "2130730512008487251": "reply",
+    "2130737383100256665": "reply",
+    "2130738444968292713": "not an X Article",
+    "2130739914522399058": "quote-only chronology label",
+    "2130740100980191335": "quote-only chronology label",
+    "2130740873625583837": "reply",
+    "2130745585053618279": "reply",
+    "2130746663706730914": "reply",
+    "2130749388129464715": "not a long-form story",
+    "2130761377744629853": "quote-only chronology label",
+    "2130761874673443179": "quote-only chronology label",
+    "2130761982974283804": "reply",
+    "2130765798759424356": "reply",
+    "2130770399998718382": "reply",
+    "2130770916749803744": "reply",
+    "2130773113914978618": "reply",
+    "2130777859199304066": "quote-only chronology label",
+    "2130778337928937563": "reply",
+    "2130804809594741136": "reply",
+    "2130807086745563551": "reply",
+    "2130812984507445700": "reply",
+    "2130827114630783448": "quote-only chronology label",
+    "2130829233530527986": "reply",
+    "2130850056622559497": "reply",
+    "2130889446803313058": "reply",
+    "2130901855442239504": "quote-only chronology label",
+    "2130902755640303922": "quote-only chronology label",
+    "2130903393355104424": "reply",
+    "2130904261294739767": "quote-only chronology label",
+    "2130904846991802371": "quote-only chronology label",
+    "2130907036070052170": "not a long-form story",
+    "2130907190529781849": "reply",
+    "2130908245305024586": "reply",
+    "2130932403187089910": "not an X Article",
+    "2130932541817594255": "reply",
+    "2130938838730055915": "not an X Article",
+    "2130939107870130277": "reply",
+    "2130939240770936976": "reply",
+    "2130940136028508306": "reply",
+    "2130943229348778012": "reply",
+    "2130991170369282147": "reply",
+    "2130992541936078952": "reply",
+    "2130994764375814620": "quote-only chronology label",
+    "2131002481006313660": "quote-only chronology label",
+    "2131008580790710484": "reply",
+    "2131011010412654658": "quote-only chronology label",
+    "2131012116379226431": "quote-only chronology label",
+    "2131013930075963658": "reply",
+    "2131016306866413690": "quote-only chronology label",
+    "2131016756332523733": "quote-only chronology label",
+    "2131018064208806105": "quote-only chronology label",
+    "2131020690698781057": "reply",
+    "2131022941601387006": "reply",
+    "2131023512877871403": "reply",
+    "2131023800036708736": "reply",
+    "2131024581318029600": "not a long-form story",
+    "2131025029530026257": "reply",
+    "2131027778208199063": "quote-only chronology label",
+    "2131028793829863878": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -4182,6 +4259,268 @@
     "2130711221439729691": {
      "created_at": "2026-12-09T17:08:36.000Z",
      "title": "The Battle of Hogwarts, part 22:"
+    },
+    "2130714319323361458": {
+     "created_at": "2026-12-09T17:20:55.000Z",
+     "title": "@Dkong0128 My Crabbe lived through the RoR and ends up with "
+    },
+    "2130714373715062955": {
+     "created_at": "2026-12-09T17:21:08.000Z",
+     "title": "@Mythaesth9 Fred?  Wow, that one I just can't see."
+    },
+    "2130715450636144994": {
+     "created_at": "2026-12-09T17:25:24.000Z",
+     "title": "@AndrewCFollett Her robe is contempt."
+    },
+    "2130722606269497492": {
+     "created_at": "2026-12-09T17:53:50.000Z",
+     "title": "@ford1114 Underneath all that goofiness, Luna is a VERY dang"
+    },
+    "2130728665608864148": {
+     "created_at": "2026-12-09T18:17:55.000Z",
+     "title": "@RGuillimanXIII When you get the boss's bar down to zero and"
+    },
+    "2130730512008487251": {
+     "created_at": "2026-12-09T18:25:15.000Z",
+     "title": "@ford1114 Well, it's been 50 years.  It was his innovation, "
+    },
+    "2130737383100256665": {
+     "created_at": "2026-12-09T18:52:33.000Z",
+     "title": "@ford1114 I'm not fundamentally changing the magic system.  "
+    },
+    "2130738444968292713": {
+     "created_at": "2026-12-09T18:56:47.000Z",
+     "title": "@RGuillimanXIII As a note, Voldemort is a maniac.  He fundam"
+    },
+    "2130739914522399058": {
+     "created_at": "2026-12-09T19:02:37.000Z",
+     "title": "Okay, but why is he supposed to do this?  Why are you owed t"
+    },
+    "2130740100980191335": {
+     "created_at": "2026-12-09T19:03:21.000Z",
+     "title": "Yep, that's it.  This is what saved the franchise.  I guaran"
+    },
+    "2130740873625583837": {
+     "created_at": "2026-12-09T19:06:26.000Z",
+     "title": "@Azuromesser858 Obviously magic racism had to factor into Ma"
+    },
+    "2130745585053618279": {
+     "created_at": "2026-12-09T19:25:09.000Z",
+     "title": "@kritacul @StarAIStarAI It's a slitted evening dress with so"
+    },
+    "2130746663706730914": {
+     "created_at": "2026-12-09T19:29:26.000Z",
+     "title": "@Poliploidy If it was, it was an extraordinarily risky one."
+    },
+    "2130749388129464715": {
+     "created_at": "2026-12-09T19:40:16.000Z",
+     "title": "\"What, Longbottom?  You've borrowed me from a very important"
+    },
+    "2130761377744629853": {
+     "created_at": "2026-12-09T20:27:54.000Z",
+     "title": "This is absolutely grooming.  You can argue that the motive "
+    },
+    "2130761874673443179": {
+     "created_at": "2026-12-09T20:29:53.000Z",
+     "title": "I saw a vid of Lucia's model shaking her ass and someone cal"
+    },
+    "2130761982974283804": {
+     "created_at": "2026-12-09T20:30:19.000Z",
+     "title": "@Spirit_of_Inaba She's in Gryffindor."
+    },
+    "2130765798759424356": {
+     "created_at": "2026-12-09T20:45:28.000Z",
+     "title": "@Spirit_of_Inaba Lol"
+    },
+    "2130770399998718382": {
+     "created_at": "2026-12-09T21:03:45.000Z",
+     "title": "@wazzledazzle44 If they'd listened to the customer, they wou"
+    },
+    "2130770916749803744": {
+     "created_at": "2026-12-09T21:05:49.000Z",
+     "title": "@YoseiSovereign Honestly opinions on her seem VERY mixed.  S"
+    },
+    "2130773113914978618": {
+     "created_at": "2026-12-09T21:14:32.000Z",
+     "title": "@AlmondRandom Okay but those are less fun."
+    },
+    "2130777859199304066": {
+     "created_at": "2026-12-09T21:33:24.000Z",
+     "title": "So, Hermione's mom is a cheating whore."
+    },
+    "2130778337928937563": {
+     "created_at": "2026-12-09T21:35:18.000Z",
+     "title": "@YoseiSovereign @Poliploidy Yeah, I don't think it was eithe"
+    },
+    "2130804809594741136": {
+     "created_at": "2026-12-09T23:20:29.000Z",
+     "title": "@Jacknight6289 Making a bully cry with a devastating insult "
+    },
+    "2130807086745563551": {
+     "created_at": "2026-12-09T23:29:32.000Z",
+     "title": "@theexileddraco Absolutely.  \"Alright, what happened BEFORE "
+    },
+    "2130812984507445700": {
+     "created_at": "2026-12-09T23:52:58.000Z",
+     "title": "@AndrewCFollett Leave it to Malfoid to actually care about h"
+    },
+    "2130827114630783448": {
+     "created_at": "2026-12-10T00:49:07.000Z",
+     "title": "AI is an incredible tool.  But that's all it is.  A tool.  I"
+    },
+    "2130829233530527986": {
+     "created_at": "2026-12-10T00:57:32.000Z",
+     "title": "@voltairepop That was just a test to see if it would say no "
+    },
+    "2130850056622559497": {
+     "created_at": "2026-12-10T02:20:17.000Z",
+     "title": "@A_The_Ule That's actually immaterial to the fact she blatan"
+    },
+    "2130889446803313058": {
+     "created_at": "2026-12-10T04:56:48.000Z",
+     "title": "@Aesthetic50c It is simply another labor-saving technology, "
+    },
+    "2130901855442239504": {
+     "created_at": "2026-12-10T05:46:07.000Z",
+     "title": "\"The office had the scandal, and Azeroth did the penance\"."
+    },
+    "2130902755640303922": {
+     "created_at": "2026-12-10T05:49:41.000Z",
+     "title": "No, Loony and Malfoid call each other Loony and Malfoid.  An"
+    },
+    "2130903393355104424": {
+     "created_at": "2026-12-10T05:52:13.000Z",
+     "title": "@YoseiSovereign Gamers learned the straight version of this "
+    },
+    "2130904261294739767": {
+     "created_at": "2026-12-10T05:55:40.000Z",
+     "title": "We cannot have a movement to re-enforce 1950s values on only"
+    },
+    "2130904846991802371": {
+     "created_at": "2026-12-10T05:58:00.000Z",
+     "title": "As a lawyer..."
+    },
+    "2130907036070052170": {
+     "created_at": "2026-12-10T06:06:42.000Z",
+     "title": "One thing I think is core to Malfoid stories is that it shou"
+    },
+    "2130907190529781849": {
+     "created_at": "2026-12-10T06:07:19.000Z",
+     "title": "@a_baldwin It had to happen, man."
+    },
+    "2130908245305024586": {
+     "created_at": "2026-12-10T06:11:30.000Z",
+     "title": "@Deadfool6969 Yeah, it's just so intolerably evil."
+    },
+    "2130932403187089910": {
+     "created_at": "2026-12-10T07:47:30.000Z",
+     "title": "@ThePyromancer You're correct.  Voldemort fundamentally misu"
+    },
+    "2130932541817594255": {
+     "created_at": "2026-12-10T07:48:03.000Z",
+     "title": "@YoseiSovereign Why would the homophobic boyfriend even want"
+    },
+    "2130938838730055915": {
+     "created_at": "2026-12-10T08:13:04.000Z",
+     "title": "@ThePyromancer The Order of the Purified Blood."
+    },
+    "2130939107870130277": {
+     "created_at": "2026-12-10T08:14:08.000Z",
+     "title": "@backyardbound1 @lordEidolon3rd Then maybe don't look at so "
+    },
+    "2130939240770936976": {
+     "created_at": "2026-12-10T08:14:40.000Z",
+     "title": "@ThePyromancer Luna would be SO infuriating to actually figh"
+    },
+    "2130940136028508306": {
+     "created_at": "2026-12-10T08:18:14.000Z",
+     "title": "@ThePyromancer Exactly."
+    },
+    "2130943229348778012": {
+     "created_at": "2026-12-10T08:30:31.000Z",
+     "title": "@ThePyromancer Wait, this dude is lying about being a blizza"
+    },
+    "2130991170369282147": {
+     "created_at": "2026-12-10T11:41:01.000Z",
+     "title": "@YoseiSovereign Yeah...that's weird.  I wouldn't go to a gay"
+    },
+    "2130992541936078952": {
+     "created_at": "2026-12-10T11:46:28.000Z",
+     "title": "@DOATEC_OFFICIAL So are you still going to censor everything"
+    },
+    "2130994764375814620": {
+     "created_at": "2026-12-10T11:55:18.000Z",
+     "title": "According to TPUSA and the institutional Christian right, he"
+    },
+    "2131002481006313660": {
+     "created_at": "2026-12-10T12:25:58.000Z",
+     "title": "They hounded Aaron Swartz to his death because he was pro-fr"
+    },
+    "2131008580790710484": {
+     "created_at": "2026-12-10T12:50:12.000Z",
+     "title": "@kukuruyo Over a few months, I can measure my own progress a"
+    },
+    "2131011010412654658": {
+     "created_at": "2026-12-10T12:59:51.000Z",
+     "title": "They’re not joking."
+    },
+    "2131012116379226431": {
+     "created_at": "2026-12-10T13:04:15.000Z",
+     "title": "And Claude will do this.  But ask closed source AI for a pic"
+    },
+    "2131013930075963658": {
+     "created_at": "2026-12-10T13:11:27.000Z",
+     "title": "@rafaeltkinder IMO, nah, these are their general affectionat"
+    },
+    "2131016306866413690": {
+     "created_at": "2026-12-10T13:20:54.000Z",
+     "title": "If all this sin and biblical purity stuff is going to be enf"
+    },
+    "2131016756332523733": {
+     "created_at": "2026-12-10T13:22:41.000Z",
+     "title": "So, MK9, censored like crazy."
+    },
+    "2131018064208806105": {
+     "created_at": "2026-12-10T13:27:53.000Z",
+     "title": "Cloistered entertainment industry leftists CAN be stupid eno"
+    },
+    "2131020690698781057": {
+     "created_at": "2026-12-10T13:38:19.000Z",
+     "title": "@tintillo Who could ever hate Luna?"
+    },
+    "2131022941601387006": {
+     "created_at": "2026-12-10T13:47:16.000Z",
+     "title": "@rickhfox @PLeigh_Presents Yeah.  The \"serious consequences\""
+    },
+    "2131023512877871403": {
+     "created_at": "2026-12-10T13:49:32.000Z",
+     "title": "@EthosHeretica These appear to not be the same window.  Note"
+    },
+    "2131023800036708736": {
+     "created_at": "2026-12-10T13:50:41.000Z",
+     "title": "@rickhfox @PLeigh_Presents Which may also result in Madam Po"
+    },
+    "2131024581318029600": {
+     "created_at": "2026-12-10T13:53:47.000Z",
+     "title": "A preview image from an upcoming Malfoid fic to the first pe"
+    },
+    "2131025029530026257": {
+     "created_at": "2026-12-10T13:55:34.000Z",
+     "title": "@tintillo Luna: It's fine.  Your aunt is actually a lot of f"
+    },
+    "2131027778208199063": {
+     "created_at": "2026-12-10T14:06:29.000Z",
+     "title": "The designated chosen one who the establishment has decided "
+    },
+    "2131028456863346915": {
+     "created_at": "2026-12-10T14:09:11.000Z",
+     "article_title": "The Battle of Hogwarts: Two Hearts, One Wand",
+     "article_id": "2130595919846408192",
+     "cover_url": "https://pbs.twimg.com/media/HZFlzNDXsAAhWrh.jpg"
+    },
+    "2131028793829863878": {
+     "created_at": "2026-12-10T14:10:31.000Z",
+     "title": "The Battle of Hogwarts, part 23:"
     }
    }
   },
