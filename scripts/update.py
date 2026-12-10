@@ -3750,6 +3750,7 @@ def format_note(series):
 
     Premise, characters, and tone only. The series blurb is that text.
     A newline in the blurb is a line break on the page and in the preview.
+    A blank line is its own paragraph on the page.
     A series with no blurb gets a plain fallback, so a new series or a later
     update does not grow a note about format, ingest, or where the text was found.
     """
@@ -3759,9 +3760,44 @@ def format_note(series):
     return 'A Malfoid story.'
 
 
+_DESC_URL_RE = re.compile(r'https?://[^\s<]+')
+_DESC_URL_TRAIL = '.,;:!?)]\'"'
+
+
+def _linkify_http_urls(escaped):
+    """Turn http(s) URLs in already-escaped text into links that open in a new tab."""
+    def repl(match):
+        url = match.group(0)
+        trail = ''
+        while url and url[-1] in _DESC_URL_TRAIL:
+            trail = url[-1] + trail
+            url = url[:-1]
+        if not url:
+            return match.group(0)
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>%s' % (url, url, trail)
+    return _DESC_URL_RE.sub(repl, escaped)
+
+
 def description_html(text):
-    """Visible story description. A newline in the blurb is a line break."""
-    return '<br>\n'.join(esc(line) for line in (text or '').split('\n'))
+    """Inner HTML of one description paragraph.
+
+    A newline is a line break. http(s) URLs open in a new tab.
+    """
+    return '<br>\n'.join(_linkify_http_urls(esc(line)) for line in (text or '').split('\n'))
+
+
+def description_paragraphs(text, css_class):
+    """One <p> per blank-line paragraph. A single newline stays a <br>.
+
+    A blurb with no blank line keeps the previous single-paragraph markup,
+    and a blurb with no URL is unchanged.
+    """
+    raw = text or ''
+    chunks = [chunk.strip() for chunk in re.split(r'\n[ \t]*\n', raw)] if raw else ['']
+    chunks = [chunk for chunk in chunks if chunk] or ['']
+    return ''.join(
+        '<p class="%s">%s</p>' % (css_class, description_html(chunk))
+        for chunk in chunks)
 
 
 def series_arcs(series):
@@ -4629,20 +4665,22 @@ def build(d):
         cards.append(
             '<li>%s<h2><a href="%s">%s</a></h2>'
             '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-            '<p class="sum">%s</p>'
+            '%s'
             '<p class="read-continue" data-for="%s" hidden></p>'
             '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
             % (thumb_html, esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-               description_html(blurb_count), esc(series['id']), esc(href)))
+               description_paragraphs(blurb_count, 'sum'), esc(series['id']), esc(href)))
         bits = []
         # The on-page text is the story blurb, the same text as the cards
-        # and the link preview. A newline is a line break. page_credit is only a fallback.
+        # and the link preview. A newline is a line break. A blank line is
+        # its own paragraph. http(s) URLs in that text open in a new tab.
+        # page_credit is only a fallback.
         cover_rel = series_art_rel(series, 'cover')
         if cover_rel:
             bits.append(series_art_img(series, cover_rel, 1, 'series-cover', series['title']))
         credit = (series.get('blurb') or '').strip() or series.get('page_credit')
         if credit:
-            bits.append('<p class="credit">%s</p>' % description_html(credit))
+            bits.append(description_paragraphs(credit, 'credit'))
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
@@ -5405,14 +5443,14 @@ def check_reading_progress(d):
     if 'data-read=' in open(os.path.join(ROOT, 'silver-and-mud', 'index.html'), encoding='utf-8').read():
         sys.exit('self-test: a contents link is tracked before the part page')
     flirt_text, flirt = embedded_progress(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'))
-    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c33':
+    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c34':
         sys.exit('self-test: Flirt progress ids are wrong')
     if '../../../assets/progress.js?v=%s' % ver not in flirt_text:
         sys.exit('self-test: a nested chapter page has the wrong script path')
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c13'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c14'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -5616,6 +5654,13 @@ def self_test(d):
     )
     if silver_desc not in letters_page:
         sys.exit('self-test: Silver and Mud description order does not match the blurb')
+    silver_move = (
+        'This story will be moving to: '
+        '<a href="https://www.royalroad.com/profile/1131755/fictions" target="_blank" rel="noopener">'
+        'https://www.royalroad.com/profile/1131755/fictions</a>'
+    )
+    if 'afterwards.</p><p class="credit">%s</p>' % silver_move not in letters_page:
+        sys.exit('self-test: Silver and Mud series page is missing the Royal Road paragraph')
     if 'share a table. Meanwhile, Pansy' in letters_page:
         sys.exit('self-test: Silver and Mud description is still the old order')
     if 'class="series-cover" src="cover.jpg"' not in letters_page:
@@ -5683,6 +5728,8 @@ def self_test(d):
         sys.exit('self-test: a home card other than Silver and Mud gained a thumbnail')
     if silver_desc not in home_html:
         sys.exit('self-test: home card description order does not match the blurb')
+    if 'afterwards.</p><p class="sum">%s</p>' % silver_move not in home_html:
+        sys.exit('self-test: home card is missing the Royal Road paragraph')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
     if exact not in (auron.get('non_fic_article_titles') or []):
@@ -6480,16 +6527,16 @@ def self_test(d):
     else:
         sys.exit('self-test: a series other than Letters and Flirt was extracted')
     flirt_rows = flirt_saved.get('chapters') or []
-    if len(flirt_rows) != 33:
-        sys.exit('self-test: expected 33 Flirt chapters, got %d' % len(flirt_rows))
-    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 34)):
+    if len(flirt_rows) != 34:
+        sys.exit('self-test: expected 34 Flirt chapters, got %d' % len(flirt_rows))
+    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 35)):
         sys.exit('self-test: Flirt chapters are not in chapter order')
     if any(ch.get('arc') != 'year-4' for ch in flirt_rows):
         sys.exit('self-test: a Flirt chapter is outside Year 4')
     if flirt_rows[0].get('title') != 'Year 4, Chapter 1' or flirt_rows[0].get('post_ids') != ['2108657501407433152']:
         sys.exit('self-test: Flirt chapter 1 is not the Year-only post')
-    if flirt_rows[-1].get('chapter') != 33 or flirt_rows[-1].get('post_ids') != ['2130014491320410352']:
-        sys.exit('self-test: Flirt chapter 33 is not the latest post')
+    if flirt_rows[-1].get('chapter') != 34 or flirt_rows[-1].get('post_ids') != ['2130739259309015148']:
+        sys.exit('self-test: Flirt chapter 34 is not the latest post')
     latest_edits = {
         3: '2109237408558657817',
         4: '2109680916922769738',
@@ -6502,6 +6549,8 @@ def self_test(d):
     by_num = {ch.get('chapter'): ch for ch in flirt_rows}
     if by_num[32].get('post_ids') != ['2128181703760044522']:
         sys.exit('self-test: Flirt chapter 32 post id changed')
+    if by_num[33].get('post_ids') != ['2130014491320410352']:
+        sys.exit('self-test: Flirt chapter 33 post id changed')
     for num, pid in latest_edits.items():
         if by_num[num].get('post_ids') != [pid]:
             sys.exit('self-test: Flirt chapter %s is not the latest edit' % num)
@@ -6529,12 +6578,12 @@ def self_test(d):
     if series_uses_embed(flirt_saved):
         sys.exit('self-test: Flirt still uses official embeds')
     flirt_side = load_sidecar(flirt_saved)
-    if len(flirt_side) != 33:
-        sys.exit('self-test: expected 33 Flirt extracts, got %d' % len(flirt_side))
+    if len(flirt_side) != 34:
+        sys.exit('self-test: expected 34 Flirt extracts, got %d' % len(flirt_side))
     _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
-    if flirt_shown != 33 or '<div class="letter">' in flirt_html:
+    if flirt_shown != 34 or '<div class="letter">' in flirt_html:
         sys.exit('self-test: Flirt contents page is not a chapter list')
-    if flirt_html.count('href="year-4/chapter-') != 33:
+    if flirt_html.count('href="year-4/chapter-') != 34:
         sys.exit('self-test: Flirt contents page does not link every chapter')
     for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X', 'Original post on X'):
         if banned in flirt_html:
@@ -6558,8 +6607,8 @@ def self_test(d):
         if banned in flirt_page:
             sys.exit('self-test: Flirt contents page still carries an extract (%s)' % banned)
     flirt_ordered = ordered_entries(flirt_saved)
-    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 34)]:
-        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-33')
+    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 35)]:
+        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-34')
     flirt_rendered = []
     for ch, _label, slug in flirt_ordered:
         entry_path = os.path.join(ROOT, 'flirt', slug, 'index.html')
