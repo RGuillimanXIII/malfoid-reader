@@ -7471,7 +7471,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2130896132935213560",
+   "newest_post_id": "2131020274527269296",
    "updated": "2026-12-07",
    "arcs": [
     {
@@ -7618,6 +7618,16 @@
      "slug": "the-first-date",
      "summary": "The first date.",
      "date": "2026-12-10"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131020274527269296"
+     ],
+     "title": "At least the book is selling",
+     "slug": "at-least-the-book-is-selling",
+     "summary": "At least the book is selling.",
+     "date": "2026-12-10"
     }
    ],
    "skipped": {
@@ -7704,6 +7714,11 @@
      "created_at": "2026-12-10T05:23:22.000Z",
      "caption": "The first date.",
      "title": "The first date"
+    },
+    "2131020274527269296": {
+     "created_at": "2026-12-10T13:36:40.000Z",
+     "caption": "At least the book is selling.",
+     "title": "At least the book is selling"
     }
    }
   },

@@ -5430,11 +5430,11 @@ def check_reading_progress(d):
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
-    if ids[-6:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4', 'muggle-at-the-wedding-p5']:
+    if ids[-7:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4', 'muggle-at-the-wedding-p5', 'muggle-at-the-wedding-p6']:
         sys.exit('self-test: reading progress does not continue from Part 23 into the wedding parts')
-    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-5/':
+    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-6/':
         sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
-    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 5':
+    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 6':
         sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
     if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
@@ -5556,7 +5556,7 @@ def self_test(d):
             or 'muggle-at-the-wedding/part-1' not in letter_slugs
             or 'muggle-at-the-wedding/part-3' not in letter_slugs
             or 'muggle-at-the-wedding/part-5' not in letter_slugs
-            or letter_slugs[-1] != 'muggle-at-the-wedding/part-5'):
+            or letter_slugs[-1] != 'muggle-at-the-wedding/part-6'):
         sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
@@ -7725,7 +7725,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2130896132935213560':
+    if cliff.get('newest_post_id') != '2131020274527269296':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7735,7 +7735,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 14:
+    if len(cliff['chapters']) != 15:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -7743,7 +7743,7 @@ def self_test(d):
             '2129017350104182813', '2129125822493855750', '2129404653360332839',
             '2129608498409562493', '2129734628428926994', '2130014473675325508',
             '2130173262495891792', '2130320798149931077', '2130468410266182093',
-            '2130676446750449682', '2130896132935213560']:
+            '2130676446750449682', '2130896132935213560', '2131020274527269296']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7759,12 +7759,13 @@ def self_test(d):
             'Untitled',
             'Brunch with the girls',
             'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s',
-            'The first date']:
+            'The first date',
+            'At least the book is selling']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
         sys.exit('self-test: Seeing the kids off summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'The first date.':
+    if cliff['chapters'][-1].get('summary') != 'At least the book is selling.':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7783,15 +7784,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 14 or len(cliff_media) != 26:
+    if len(cliff_side) != 15 or len(cliff_media) != 27:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-first-date':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'at-least-the-book-is-selling':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 14 or len(set(cliff_slugs)) != 14:
+    if len(cliff_slugs) != 15 or len(set(cliff_slugs)) != 15:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -7813,6 +7814,8 @@ def self_test(d):
     if 'href="i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in cliff_toc:
         sys.exit('self-test: the Hogwarts grading page is missing from the contents')
     if 'href="the-first-date/">The first date</a>' not in cliff_toc:
+        sys.exit('self-test: The first date is missing from the contents')
+    if 'href="at-least-the-book-is-selling/">At least the book is selling</a>' not in cliff_toc:
         sys.exit('self-test: the newest Cliff page is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
@@ -7895,6 +7898,21 @@ def self_test(d):
         sys.exit('self-test: The first date copies prose or is held aside')
     if '<span class="n">' in date:
         sys.exit('self-test: The first date is numbered')
+    if 'href="../at-least-the-book-is-selling/"' not in date:
+        sys.exit('self-test: The first date does not continue to At least the book is selling')
+    selling = cliff_page('at-least-the-book-is-selling')
+    if (selling.count('<img ') != 1
+            or '2131020274527269296-1.jpg' not in selling
+            or '2131020274527269296' not in selling):
+        sys.exit('self-test: At least the book is selling is missing its panel')
+    if '<h1>At least the book is selling</h1>' not in selling:
+        sys.exit('self-test: At least the book is selling kept a hashtag, a link, or the trailing period')
+    if 'https://x.com/CliffC27812/status/2131020274527269296' not in selling:
+        sys.exit('self-test: At least the book is selling does not link to the original post')
+    if '<div class="letter">' in selling or 'needs_review' in selling or 'not yet placed' in selling.lower():
+        sys.exit('self-test: At least the book is selling copies prose or is held aside')
+    if '<span class="n">' in selling:
+        sys.exit('self-test: At least the book is selling is numbered')
     brunch = cliff_page('brunch-with-the-girls')
     if 'href="../i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in brunch:
         sys.exit('self-test: Brunch with the girls does not continue to the Hogwarts grading page')
