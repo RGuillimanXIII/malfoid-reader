@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -7382,7 +7382,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2130676446750449682",
+   "newest_post_id": "2130896132935213560",
    "updated": "2026-12-07",
    "arcs": [
     {
@@ -7519,6 +7519,16 @@
      "slug": "i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t",
      "summary": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s",
      "date": "2026-12-09"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2130896132935213560"
+     ],
+     "title": "The first date",
+     "slug": "the-first-date",
+     "summary": "The first date.",
+     "date": "2026-12-10"
     }
    ],
    "skipped": {
@@ -7534,7 +7544,8 @@
     "2130213524882489850": "reply",
     "2130319748324036830": "reply",
     "2130334382363963555": "reply",
-    "2130378255891136757": "reply"
+    "2130378255891136757": "reply",
+    "2130737280948302317": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -7599,6 +7610,11 @@
      "created_at": "2026-12-09T14:50:25.000Z",
      "caption": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s",
      "title": "I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s"
+    },
+    "2130896132935213560": {
+     "created_at": "2026-12-10T05:23:22.000Z",
+     "caption": "The first date.",
+     "title": "The first date"
     }
    }
   },

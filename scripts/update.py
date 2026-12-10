@@ -7725,7 +7725,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2130676446750449682':
+    if cliff.get('newest_post_id') != '2130896132935213560':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7735,7 +7735,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 13:
+    if len(cliff['chapters']) != 14:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -7743,7 +7743,7 @@ def self_test(d):
             '2129017350104182813', '2129125822493855750', '2129404653360332839',
             '2129608498409562493', '2129734628428926994', '2130014473675325508',
             '2130173262495891792', '2130320798149931077', '2130468410266182093',
-            '2130676446750449682']:
+            '2130676446750449682', '2130896132935213560']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7758,13 +7758,13 @@ def self_test(d):
             "So that's Hermoine's been up to",
             'Untitled',
             'Brunch with the girls',
-            'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s']:
+            'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s',
+            'The first date']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
         sys.exit('self-test: Seeing the kids off summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != (
-            'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s'):
+    if cliff['chapters'][-1].get('summary') != 'The first date.':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7783,15 +7783,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 13 or len(cliff_media) != 22:
+    if len(cliff_side) != 14 or len(cliff_media) != 26:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-first-date':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 13 or len(set(cliff_slugs)) != 13:
+    if len(cliff_slugs) != 14 or len(set(cliff_slugs)) != 14:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -7811,6 +7811,8 @@ def self_test(d):
     if 'href="untitled/"' not in cliff_toc:
         sys.exit('self-test: Untitled is missing from the contents')
     if 'href="i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in cliff_toc:
+        sys.exit('self-test: the Hogwarts grading page is missing from the contents')
+    if 'href="the-first-date/">The first date</a>' not in cliff_toc:
         sys.exit('self-test: the newest Cliff page is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
@@ -7875,9 +7877,27 @@ def self_test(d):
         sys.exit('self-test: the Hogwarts grading page copies prose or is held aside')
     if '<span class="n">' in owls:
         sys.exit('self-test: the Hogwarts grading page is numbered')
+    if 'href="../the-first-date/"' not in owls:
+        sys.exit('self-test: the Hogwarts grading page does not continue to The first date')
+    date = cliff_page('the-first-date')
+    if (date.count('<img ') != 4
+            or '2130896132935213560-1.jpg' not in date
+            or '2130896132935213560-2.jpg' not in date
+            or '2130896132935213560-3.jpg' not in date
+            or '2130896132935213560-4.jpg' not in date
+            or '2130896132935213560' not in date):
+        sys.exit('self-test: The first date is missing a panel')
+    if '<h1>The first date</h1>' not in date:
+        sys.exit('self-test: The first date title kept the trailing period or a hashtag')
+    if 'https://x.com/CliffC27812/status/2130896132935213560' not in date:
+        sys.exit('self-test: The first date does not link to the original post')
+    if '<div class="letter">' in date or 'needs_review' in date or 'not yet placed' in date.lower():
+        sys.exit('self-test: The first date copies prose or is held aside')
+    if '<span class="n">' in date:
+        sys.exit('self-test: The first date is numbered')
     brunch = cliff_page('brunch-with-the-girls')
     if 'href="../i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in brunch:
-        sys.exit('self-test: Brunch with the girls does not continue to the newest page')
+        sys.exit('self-test: Brunch with the girls does not continue to the Hogwarts grading page')
     first_comic = cliff_page('my-first-comic')
     if first_comic.count('<img ') != 3:
         sys.exit('self-test: My first comic does not show 3 panels')
