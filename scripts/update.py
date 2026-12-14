@@ -6,7 +6,9 @@ X Article cards. Silver and Mud and Flirt are the extracted series.
 Letter text and media live in silver-and-mud/letters.json. Flirt chapter
 text and any pictures live in flirt/letters.json. Each entry has its own page
 (part-N, or year-N/chapter-M) with the text, pictures, and a link to the
-original post. Each of those pages also includes a hidden official embed of
+original post. Icon buttons above and below the text go to the previous
+and next chapter. Arrow keys do the same when focus is not in a field.
+The buttons are links, so that works without JavaScript. Each of those pages also includes a hidden official embed of
 every source post on the page, so the view is credited to the author. The
 series page is the table of contents and does not embed. Article bodies are
 never stored.
@@ -4058,6 +4060,20 @@ def reader_bar(index, total, links, bottom):
     return '<nav class="%s" aria-label="Reader controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
 
 
+def chapter_nav_bar(prev_href, next_href, index, total, bottom):
+    """Previous and next chapter, with the position between them."""
+    cls = 'reader-bar reader-bar-bottom' if bottom else 'reader-bar'
+    hidden = ' aria-hidden="true"' if bottom else ''
+    count = '<span class="reader-count" aria-label="Chapter %d of %d">%d / %d</span>' % (
+        index, total, index, total)
+    parts = [
+        reader_control('chapter-prev', prev_href, bottom),
+        count,
+        reader_control('chapter-next', next_href, bottom),
+    ]
+    return '<nav class="%s" aria-label="Chapter controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
+
+
 def comic_page_media(ch, side):
     """Panels for one comic page, in reading order. No post body."""
     ids = [str(x) for x in (ch.get('post_ids') or [])]
@@ -4182,27 +4198,29 @@ def archive_note_html(ch, arc):
     return '<p class="orig">%s</p>' % text
 
 
-def extracted_entry_lines(series, ch, slug, prev, nxt, side):
-    """One entry page: the extract, its pictures, the original post, and neighbors."""
+def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
+    """One entry page: chapter buttons, the extract, its pictures, and the original post."""
     body, media = letter_plain(ch, side)
     if ingest_mode(series) == 'year':
         rec = lookup_letter(side, str(ch['post_ids'][0])) if ch.get('post_ids') else None
         body = clean_flirt_extract(body, (rec or {}).get('entities_urls') or [])
     prefix = '../' * entry_depth(slug)
-    lines = ['<div class="letter">%s</div>' % esc(body)]
+    prev_href = ''
+    next_href = ''
+    if prev is not None:
+        _ch, _label, prev_slug = prev
+        prev_href = prefix + prev_slug + '/'
+    if nxt is not None:
+        _ch, _label, nxt_slug = nxt
+        next_href = prefix + nxt_slug + '/'
+    lines = [chapter_nav_bar(prev_href, next_href, index, total, False)]
+    lines.append('<div class="letter">%s</div>' % esc(body))
     for item in media:
         lines.append(letter_media_html(item, prefix))
+    lines.append(chapter_nav_bar(prev_href, next_href, index, total, True))
     handle = series['author']['username']
     links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
              % (esc(handle), esc(str(ch['post_ids'][0])))]
-    if prev is not None:
-        _ch, _label, prev_slug = prev
-        links.append('<a href="%s">← %s</a>' % (
-            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
-    if nxt is not None:
-        _ch, _label, nxt_slug = nxt
-        links.append('<a href="%s">%s →</a>' % (
-            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(links))
     return '\n'.join(lines)
@@ -5015,12 +5033,13 @@ def build(d):
                 nxt = ordered[i + 1] if i + 1 < len(ordered) else None
                 depth = entry_depth(slug)
                 up = '../' * depth
+                if (comic or extracted) and not css_reader:
+                    sys.exit('reader styles are missing from assets/style.css')
                 if comic:
                     entry_body = comic_entry_lines(series, ch, slug, prev, nxt, side)
-                    if not css_reader:
-                        sys.exit('comic reader styles are missing from assets/style.css')
                 else:
-                    entry_body = extracted_entry_lines(series, ch, slug, prev, nxt, side)
+                    entry_body = extracted_entry_lines(
+                        series, ch, slug, prev, nxt, side, i + 1, len(ordered))
                 entry_footer = reader_footer(series, prof, handle, takedown, depth)
                 entry_title = '%s · %s by @%s' % (series['title'], ch['title'], handle)
                 entry_desc = '%s. %s' % (entry_title, blurb_count)
@@ -5045,9 +5064,9 @@ def build(d):
                     credit = credit_embed_html(
                         series, ch.get('post_ids') or [],
                         credit_username(series, ch) if comic else None)
-                entry_script = credit + (comic_reader_tag(depth + 1) if comic else '')
+                entry_script = credit + (comic_reader_tag(depth + 1) if (comic or extracted) else '')
                 entry = render_page(
-                    css=css_pages + (css_reader if comic else ''),
+                    css=css_pages + (css_reader if (comic or extracted) else ''),
                     title=entry_title, desc=entry_desc,
                     canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
                     kicker=kicker,
@@ -5074,6 +5093,12 @@ def build(d):
                             sys.exit('comic page %s is missing the %s button' % (slug, label))
                 elif '<div class="letter">' not in entry:
                     sys.exit('extracted entry page has no text')
+                else:
+                    for label in ('Previous chapter', 'Next chapter'):
+                        if 'aria-label="%s"' % label not in entry or 'title="%s"' % label not in entry:
+                            sys.exit('extracted page %s is missing the %s button' % (slug, label))
+                    if 'Previous image' in entry or 'Next image' in entry:
+                        sys.exit('extracted page %s has image buttons' % slug)
                 entry = attach_progress(
                     entry,
                     progress_state('chapter', series['id'], catalog, root_path, progress_key(series, ch)),
@@ -5902,8 +5927,8 @@ def assert_comic_reader_pages(d):
     if seen < 5:
         sys.exit('self-test: comic reader was checked on %d pages' % seen)
     letter = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'), encoding='utf-8').read()
-    if 'reader-btn' in letter or 'comic-reader.js' in letter or 'min-height:44px' in letter:
-        sys.exit('self-test: a letter page picked up comic reader controls')
+    if 'Previous image' in letter or 'Next image' in letter or 'class="comic"' in letter:
+        sys.exit('self-test: a letter page picked up comic image controls')
     toc = open(os.path.join(ROOT, 'harrydraconias-malfoid-comics', 'index.html'), encoding='utf-8').read()
     if 'reader-btn' in toc or 'comic-reader.js' in toc:
         sys.exit('self-test: the comics contents page gained reader buttons')
@@ -5922,6 +5947,76 @@ def assert_comic_reader_pages(d):
         sys.exit('self-test: a single-image page does not point Previous image at the previous chapter')
     if 'data-nav="chapter-prev" href="../../deathly-hallows/part-27/"' not in single:
         sys.exit('self-test: a single-image page lost the previous chapter link')
+
+
+def assert_text_reader_pages(d):
+    """Extracted chapter pages use the chapter bar above and below the text."""
+    ver = comic_reader_version()
+    disabled_prev = re.compile(
+        r'<button type="button" class="reader-btn" data-nav="chapter-prev" '
+        r'aria-label="Previous chapter" title="Previous chapter" disabled>')
+    disabled_next = re.compile(
+        r'<button type="button" class="reader-btn" data-nav="chapter-next" '
+        r'aria-label="Next chapter" title="Next chapter" disabled>')
+    text_link = re.compile(r'← [^<]*</a>|>[^<]* →</a>')
+    seen = 0
+    for series in d['series']:
+        if series.get('kind') != 'extracted':
+            continue
+        if (series.get('redirect_url') or '').strip():
+            path = os.path.join(ROOT, series_dir(series), 'index.html')
+            page = open(path, encoding='utf-8').read()
+            if 'reader-btn' in page or '<div class="letter">' in page:
+                sys.exit('self-test: %s redirect gained a reader bar' % series.get('id'))
+            continue
+        ordered = ordered_entries(series)
+        total = len(ordered)
+        if total < 1:
+            sys.exit('self-test: %s has no extracted pages' % series.get('id'))
+        for i, (_ch, _label, slug) in enumerate(ordered):
+            path = os.path.join(ROOT, series_dir(series), slug, 'index.html')
+            if not os.path.isfile(path):
+                sys.exit('self-test: missing text page %s/%s; run --build' % (series['id'], slug))
+            page = open(path, encoding='utf-8').read()
+            where = '%s/%s' % (series['id'], slug)
+            for label in ('Previous chapter', 'Next chapter'):
+                if ('aria-label="%s"' % label) not in page or ('title="%s"' % label) not in page:
+                    sys.exit('self-test: %s is missing the %s button' % (where, label))
+            if 'Previous image' in page or 'Next image' in page:
+                sys.exit('self-test: %s text page has image buttons' % where)
+            if page.count('<nav class="reader-bar') < 2:
+                sys.exit('self-test: %s does not put a chapter bar above and below the text' % where)
+            if page.count('data-nav="chapter-prev"') < 2 or page.count('data-nav="chapter-next"') < 2:
+                sys.exit('self-test: %s is missing a chapter button' % where)
+            counter = '%d / %d' % (i + 1, total)
+            if counter not in page or ('Chapter %d of %d' % (i + 1, total)) not in page:
+                sys.exit('self-test: %s chapter counter is not %s' % (where, counter))
+            if text_link.search(page):
+                sys.exit('self-test: %s still has a text neighbor link' % where)
+            if 'comic-reader.js?v=%s' % ver not in page or 'min-height:44px' not in page:
+                sys.exit('self-test: %s is missing chapter navigation script or styles' % where)
+            if '<div class="letter">' not in page or '<h1>' not in page:
+                sys.exit('self-test: %s lost its text or title' % where)
+            if page.find('<nav class="reader-bar"') > page.find('<div class="letter">'):
+                sys.exit('self-test: %s chapter bar is not above the text' % where)
+            letter_at = page.find('<div class="letter">')
+            if page.rfind('<nav class="reader-bar') < letter_at:
+                sys.exit('self-test: %s chapter bar is not below the text' % where)
+            if i == 0:
+                if not disabled_prev.search(page) or 'data-nav="chapter-next" href="' not in page:
+                    sys.exit('self-test: %s does not open the series' % where)
+            elif i + 1 == total:
+                if not disabled_next.search(page) or 'data-nav="chapter-prev" href="' not in page:
+                    sys.exit('self-test: %s does not end the series' % where)
+            elif ('data-nav="chapter-prev" href="' not in page
+                    or 'data-nav="chapter-next" href="' not in page):
+                sys.exit('self-test: %s chapter buttons are not links' % where)
+            seen += 1
+    if seen < 1:
+        sys.exit('self-test: no text chapter pages were checked')
+    auron = open(os.path.join(ROOT, 'aurondarklords-malfoid-fics', 'index.html'), encoding='utf-8').read()
+    if 'reader-btn' in auron or 'comic-reader.js' in auron:
+        sys.exit('self-test: an article series page gained reader buttons')
 
 
 def self_test(d):
@@ -8777,6 +8872,7 @@ def self_test(d):
     check_series_previews(d)
     check_reading_progress(d)
     assert_comic_reader_pages(d)
+    assert_text_reader_pages(d)
 
     print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
           % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))

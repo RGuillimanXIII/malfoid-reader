@@ -1,9 +1,39 @@
-/* Comic panel controls. Chapter buttons are ordinary links.
-   Arrow keys and a horizontal swipe follow the image buttons.
-   ES5, so the X in-app browser can run it. */
+/* Comic panel controls, and chapter keys on text pages.
+   Chapter buttons are ordinary links.
+   On a comic, arrow keys and a horizontal swipe follow the image buttons.
+   On a text chapter, arrow keys follow the chapter buttons unless focus
+   is in a field. ES5, so the X in-app browser can run it. */
 (function () {
+  function installChapterKeys() {
+    var bar = document.querySelector('.reader-bar');
+    if (!bar) return;
+    document.addEventListener('keydown', function (e) {
+      var key;
+      var dir = 0;
+      var t;
+      var tag;
+      var link;
+      if (!e || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      key = e.key || e.keyCode;
+      if (key === 'ArrowLeft' || key === 37) dir = -1;
+      else if (key === 'ArrowRight' || key === 39) dir = 1;
+      else return;
+      t = e.target;
+      tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'VIDEO' || tag === 'AUDIO') return;
+      if (t && t.isContentEditable) return;
+      link = bar.querySelector(dir < 0 ? 'a[data-nav="chapter-prev"]' : 'a[data-nav="chapter-next"]');
+      if (!link) return;
+      e.preventDefault();
+      location.href = link.href;
+    }, false);
+  }
+
   var root = document.querySelector('.comic');
-  if (!root || !root.querySelector) return;
+  if (!root || !root.querySelector) {
+    installChapterKeys();
+    return;
+  }
 
   function frames() {
     return root.querySelectorAll('.comic-frame');
