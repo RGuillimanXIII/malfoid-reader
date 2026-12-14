@@ -5541,7 +5541,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c17'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c18'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -6166,15 +6166,15 @@ def self_test(d):
     peacock_title = 'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally'
     peacock_arc = 'malfoid-book-two-redi-domum'
     book_two_section = 'Malfoid, Book Two (Redi Domum)'
-    if len(comedy_chapters) != 25:
-        sys.exit('self-test: expected 25 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if len(comedy_chapters) != 26:
+        sys.exit('self-test: expected 26 Sanctuarium chapters, got %d' % len(comedy_chapters))
     if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium', peacock_arc]:
         sys.exit('self-test: CatholicComedy sections are not the novel and Book Two')
     if (comedy.get('arcs') or [])[1].get('title') != book_two_section:
         sys.exit('self-test: Book Two section title is not the book title')
     novel = [ch for ch in comedy_chapters if ch.get('arc') == 'sanctuarium']
     others = [ch for ch in comedy_chapters if ch.get('arc') != 'sanctuarium']
-    if len(novel) != 20 or len(others) != 5:
+    if len(novel) != 20 or len(others) != 6:
         sys.exit('self-test: a Sanctuarium chapter left the novel or Book Two was not its own section')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
@@ -6292,23 +6292,24 @@ def self_test(d):
             'Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay',
             "Malfoid, Book Two (Redi Domum): Chapter Three: There's a Questionnaire",
             "Malfoid, Book Two (Redi Domum): Chapter Four: St. Michael's",
-            'Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest']:
+            'Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest',
+            'Malfoid, Book Two (Redi Domum): Chapter Six: The Window']:
         sys.exit('self-test: Book Two chapters are out of order')
-    if [ch['post_ids'][0] for ch in others[1:]] != [
+    if [ch['post_ids'][0] for ch in others[1:5]] != [
             '2131052259152974010', '2131419326460706972',
             '2131766230386155899', '2132117973317869582']:
         sys.exit('self-test: Book Two chapters two through five have the wrong posts')
     if any(ch.get('article_id') or not str(ch.get('article_url') or '').startswith('https://x.com/i/status/')
-           for ch in others[1:]):
+           for ch in others[1:5]):
         sys.exit('self-test: Book Two chapters two through five did not fall back to the post link')
-    if comedy_shown != 25:
+    if comedy_shown != 26:
         sys.exit('self-test: CatholicComedy page did not render 25 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 25 or comedy_html.count('Announcement post') != 25:
+    if comedy_html.count('Read the article on X') != 26 or comedy_html.count('Announcement post') != 26:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
@@ -7529,7 +7530,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2131809613582405714':
+    if comic.get('newest_post_id') != '2132483452632969482':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -7537,7 +7538,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 36:
+    if len(comic['chapters']) != 37:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -7545,13 +7546,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 376:
+    if len(comic_images) != 381:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-17'):
+            or comic_slugs[-1] != 'year-7/chapter-18'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -7822,7 +7823,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2132451986150977669':
+    if cliff.get('newest_post_id') != '2132585453211762805':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7832,7 +7833,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 27:
+    if len(cliff['chapters']) != 30:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -7844,7 +7845,8 @@ def self_test(d):
             '2131100138223579566', '2131254392917774734', '2131400964070621631',
             '2131568629984759983', '2131767669598921067', '2131848137769939288',
             '2131924765850182061', '2132124029842817457', '2132202756027109887',
-            '2132283783487643770', '2132353893506158939', '2132451986150977669']:
+            '2132283783487643770', '2132353893506158939', '2132451986150977669',
+            '2132509300421795894', '2132544696400728402', '2132585453211762805']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7873,7 +7875,10 @@ def self_test(d):
             'Apparation is nasty',
             'No malfoid appears in this comic, but he does come into play very soon',
             'Welcome back Dr',
-            'A cursed child']:
+            'A cursed child',
+            'The saga continues',
+            'Some habits are genetic',
+            'Wizard pta meetings']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -7881,7 +7886,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'A cursed child':
+    if cliff['chapters'][-1].get('summary') != 'Wizard pta meetings':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7900,15 +7905,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 27 or len(cliff_media) != 40:
+    if len(cliff_side) != 30 or len(cliff_media) != 43:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'a-cursed-child':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'wizard-pta-meetings':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 27 or len(set(cliff_slugs)) != 27:
+    if len(cliff_slugs) != 30 or len(set(cliff_slugs)) != 30:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:

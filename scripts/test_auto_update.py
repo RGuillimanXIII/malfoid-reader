@@ -115,6 +115,7 @@ class QualificationTests(unittest.TestCase):
             'dapacemdomines-malfoid-comics': 'All parts',
             'cliffcosmics-malfoid-comics': 'All parts',
             'starais-malfoid-comics': 'All parts',
+            'gremfoids-malfoid-comics': 'All parts',
         }
         self.assertEqual(set(words), {series['id'] for series in self.data['series']})
         sha8 = SHA[-8:]

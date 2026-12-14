@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
  "updated": "2026-12-14",
  "series": [
@@ -9151,6 +9151,50 @@
      "arc": "new-pages",
      "part": "4",
      "title": "New Pages Part 4"
+    }
+   }
+  },
+  {
+   "id": "gremfoids-malfoid-comics",
+   "title": "Gremfoid's Malfoid Comics",
+   "kind": "comic",
+   "ingest": "comic",
+   "section": "comics",
+   "snippets": true,
+   "include_in_preview_alt": false,
+   "blurb": "Chibi Malfoid comics and art by gremfoid, formerly Gremlinfoid.",
+   "page_credit": "Chibi Malfoid comics and art by gremfoid, formerly Gremlinfoid.",
+   "media_dir": "gremfoids-malfoid-comics/media",
+   "author": {
+    "username": "gremfoid",
+    "id": "2132541999018393600",
+    "name": "gremfoid"
+   },
+   "source_query": "from:gremfoid -is:retweet",
+   "newest_post_id": "2132545814966788214",
+   "updated": "2026-12-14",
+   "arcs": [
+    {
+     "id": "pages",
+     "title": "Pages"
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132545814966788214"
+     ],
+     "title": "Gremlinfoid Escapes Prison",
+     "slug": "gremlinfoid-escapes-prison",
+     "date": "2026-12-14"
+    }
+   ],
+   "posts_cache": {
+    "2132545814966788214": {
+     "created_at": "2026-12-14T18:38:37.000Z",
+     "caption": "Gremlinfoid Escapes Prison",
+     "title": "Gremlinfoid Escapes Prison"
     }
    }
   }

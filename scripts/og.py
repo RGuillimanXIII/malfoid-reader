@@ -47,6 +47,8 @@ LOCAL_PHOTO = {
     'cliffcosmics-malfoid-comics': 'cliffcosmics-malfoid-comics/media/2129734628428926994-1.jpg',
     # Issue 001 cover. The author's own art.
     'starais-malfoid-comics': 'starais-malfoid-comics/media/2120681694508257646-1.jpg',
+    # Gremlinfoid Escapes Prison. The author's own art.
+    'gremfoids-malfoid-comics': 'gremfoids-malfoid-comics/media/2132545814966788214-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -108,6 +110,12 @@ PRESETS = {
         'muted': (186, 200, 196), 'veil': (8, 18, 28), 'photo_dark': 0.42, 'mark': 'bar',
         # The cover prints its own caption along the bottom. Keep the figures.
         'keep_top': 0.72,
+    },
+    'gremfoids-malfoid-comics': {
+        'layout': 'left', 'title': (226, 236, 214), 'accent': (120, 168, 96), 'ink': CREAM,
+        'muted': (176, 196, 164), 'veil': (8, 18, 12), 'photo_dark': 0.38, 'mark': 'bar',
+        # Headline and the celebrating figure. The masthead sits above the crop.
+        'keep_top': 0.82,
     },
 }
 
