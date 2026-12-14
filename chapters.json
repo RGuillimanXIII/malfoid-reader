@@ -8179,7 +8179,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132451986150977669",
+   "newest_post_id": "2132512170974007511",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8456,6 +8456,16 @@
      "slug": "a-cursed-child",
      "summary": "A cursed child",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132509300421795894"
+     ],
+     "title": "The saga continues",
+     "slug": "the-saga-continues",
+     "summary": "The saga continues",
+     "date": "2026-12-14"
     }
    ],
    "skipped": {
@@ -8472,7 +8482,9 @@
     "2130319748324036830": "reply",
     "2130334382363963555": "reply",
     "2130378255891136757": "reply",
-    "2130737280948302317": "reply"
+    "2130737280948302317": "reply",
+    "2132500652706373772": "reply",
+    "2132512170974007511": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -8607,6 +8619,11 @@
      "created_at": "2026-12-14T12:25:47.000Z",
      "caption": "A cursed child",
      "title": "A cursed child"
+    },
+    "2132509300421795894": {
+     "created_at": "2026-12-14T16:13:31.000Z",
+     "caption": "The saga continues",
+     "title": "The saga continues"
     }
    }
   },
