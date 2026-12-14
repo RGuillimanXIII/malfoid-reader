@@ -103,11 +103,13 @@ Usage:
       English word, and Santuarium in the parentheses is the same typo.
       The display title is "Sanctuarium, Chapter N: subtitle". That match
       does not use the colon-prefix rule. The index article title in
-      non_fic_article_titles is skipped. Any other new story article is
-      placed in the section for its own story name, or a new section named
-      for that story, never a holding section.
+      non_fic_article_titles is skipped. "Malfoid, Book Two (Redi Domum):
+      Chapter …" joins the section "Malfoid, Book Two (Redi Domum)". Any
+      other new story article is placed in the section for its own story
+      name, or a new section named for that story, never a holding section.
       Non-articles are skipped and are not embedded. Article plain text and
-      preview text are dropped before a chapter is stored.
+      preview text are dropped before a chapter is stored. When the response
+      has no article id, the card links to the post.
       @BoringBattlecry posts are story X Articles only. The story name is
       the title's story prefix: text before ", part N", " -- ", or
       " - Part N" / " - Epilogue", or the quoted name in Part N of "Story".
@@ -153,10 +155,12 @@ Usage:
       "Draconia/Potter Comic", "Draconia and Potter Comic", "Issue NNN (Part",
       or "New Pages". "Draconia and Potter Comic (Part N" with no issue number
       is Issue 001. "Issue NNN (Part M" is part M of that issue. "New Pages"
-      is the next part of the New Pages section, which stays last. "Cover Page
-      of Issue" is the Covers entry at the start of Issue 001. A single image
-      is an illustration and is skipped. Replies, reposts, and posts that do
-      not match are skipped. The sidecar stores the caption and the panels,
+      is the next part of the New Pages section, which stays last. A #Malfoid
+      post with two or more images and no issue label is that next part too.
+      "Cover Page of Issue" is the Covers entry at the start of Issue 001. A
+      single image is an illustration and is skipped. Replies, reposts, and
+      posts that do not match are skipped. The sidecar stores the caption and
+      the panels,
       never the post body. A new page is not marked needs_review and is not
       put in a holding arc.
       @CliffC27812 posts are unnumbered snippet pages. An original post with
@@ -209,6 +213,13 @@ CHAPTER_WORDS = {
 }
 # "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
 STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
+# Book Two is its own section. The chapter token may be a digit or a word.
+# The section title is the book name, not the first chapter's full title.
+BOOK_TWO_SECTION = 'Malfoid, Book Two (Redi Domum)'
+BOOK_TWO_CHAPTER_RE = re.compile(
+    r'^malfoid,\s*book\s+two\s*\(\s*redi\s+domum\s*\)\s*:\s*chapter\s+'
+    r'(?:\d+|[a-z]+)\b',
+    re.I)
 # BoringBattlecry titles name the story, then a part. "Part 1.5", "Part V",
 # and "Part One" all count. A double dash separates a subtitle
 # ("Unfinished Story -- …").
@@ -877,7 +888,8 @@ def match_starai_heading(text, series):
     "Draconia and Potter Comic (Part N" with no issue number is Issue 001.
     "New Pages" is the next part of that section. "Cover Page of Issue" is
     the Covers entry, part 0, at the start of Issue 001. A comic name with
-    no part number is the next part of the latest issue.
+    no part number is the next part of the latest issue. Any other #Malfoid
+    caption is the next New Pages part. The caller still requires two images.
     """
     raw = text or ''
     if not STARAI_TAG_RE.search(raw):
@@ -901,7 +913,7 @@ def match_starai_heading(text, series):
         issue = latest_starai_issue(series)
         arc = starai_issue_arc(issue)
         return arc, str(next_arc_part(series, arc)), starai_issue_name(issue)
-    return None
+    return 'new-pages', str(next_arc_part(series, 'new-pages')), 'New Pages'
 
 
 def sample_starai_heading(chapter):
@@ -2867,16 +2879,30 @@ def sanctuarium_display_title(series, official):
     return base
 
 
+def post_link(p):
+    """The announcement post, when an article id was not in the response."""
+    url = (p.get('url') or '').strip()
+    if url.startswith('https://'):
+        return url
+    pid = str(p.get('id') or '')
+    if pid.isdigit():
+        return 'https://x.com/i/status/%s' % pid
+    return ''
+
+
 def story_section_name(title):
     """Section for one CatholicComedy story article.
 
     Sanctuarium and Santuarium chapters share one arc. A colon in
     "Sanctuarium, Chapter N: subtitle" does not split that arc, and this
-    series does not use the Aurondarklord colon-prefix rule. Another
+    series does not use the Aurondarklord colon-prefix rule. Book Two
+    chapters share "Malfoid, Book Two (Redi Domum)". Another
     "Name, Chapter N" title shares the section Name. Any other title is
     its own section.
     """
     title = re.sub(r'\s+', ' ', (title or '')).strip()
+    if BOOK_TWO_CHAPTER_RE.match(title):
+        return BOOK_TWO_SECTION
     if sanctuarium_chapter_number(title) is not None:
         return SANCTUARIUM_ARC_TITLE
     m = STORY_CHAPTER_RE.match(title)
@@ -3269,6 +3295,10 @@ def ingest_stories(series, rows):
                 entry['article_url'] = 'https://x.com/i/article/%s' % aid
                 if aid not in seen:
                     seen.add(aid)
+            else:
+                link = post_link(p)
+                if link:
+                    entry['article_url'] = link
             if cover:
                 entry['cover_url'] = cover
             arc_id = place_story_chapter(series, entry, official)
@@ -3417,6 +3447,8 @@ def ingest_years(series, rows):
                 seen.add(old)
                 if extracted:
                     upsert_year_extract(series, side, p, media, year, chapter)
+                    if old != latest:
+                        side.pop(old, None)
                     existing['summary'] = posted_summary(date, (side.get(latest) or {}).get('media'))
                 added.append((latest, caption, 'latest edit, replaces %s' % old))
             else:
@@ -4238,6 +4270,27 @@ def write_html(path, text):
         f.write(text)
 
 
+def external_redirect(url, link_text):
+    """A page that leaves the reader. Silver and Mud uses this for Royal Road."""
+    if not url.startswith('https://') or any(ch in url for ch in '"<>'):
+        sys.exit('unsafe redirect url')
+    if any(ch in link_text for ch in '"<>'):
+        sys.exit('unsafe redirect label')
+    return (
+        '<!doctype html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta http-equiv="refresh" content="0; url=%s">\n'
+        '<title>Redirecting</title>\n'
+        '<script>location.replace("%s");</script>\n'
+        '</head>\n'
+        '<body>\n'
+        '<p><a href="%s">%s</a></p>\n'
+        '</body>\n'
+        '</html>\n' % (url, url, url, link_text))
+
+
 def alias_redirect(series, old_id, root):
     """A tiny page at a previous path. It keeps the hash and rewrites the old id prefix."""
     if not re.match(r'^[a-z0-9-]+$', old_id):
@@ -4635,6 +4688,37 @@ def build(d):
         href = series_dir(series) + '/'
         catalog = progress_chapters(series, root_path)
         progress_blocks.append({'id': series['id'], 'chapters': catalog})
+        redirect_url = (series.get('redirect_url') or '').strip()
+        if redirect_url:
+            moved = external_redirect(
+                redirect_url, 'Continue to %s on Royal Road' % series['title'])
+            write_html(os.path.join(ROOT, series_dir(series), 'index.html'), moved)
+            written = []
+            if series.get('kind') in ('extracted', 'comic'):
+                for _ch, _label, slug in ordered_entries(series):
+                    dest = os.path.join(ROOT, series_dir(series), slug, 'index.html')
+                    series_root = os.path.realpath(os.path.join(ROOT, series_dir(series)))
+                    if not os.path.realpath(os.path.dirname(dest)).startswith(series_root + os.sep):
+                        sys.exit('unsafe entry path: %s' % slug)
+                    write_html(dest, moved)
+                    written.append(slug)
+                prune_entry_pages(series, written)
+            current_dirs = set(series_dir(s) for s in d['series'])
+            for old_id in series.get('former_paths') or []:
+                if old_id in REMOVED_SERIES_IDS:
+                    sys.exit('refusing to rebuild removed path %s' % old_id)
+                if old_id in current_dirs:
+                    sys.exit('former path collides with a series page: %s' % old_id)
+                write_html(os.path.join(ROOT, old_id, 'index.html'), moved)
+                if written:
+                    old_root = os.path.realpath(os.path.join(ROOT, old_id))
+                    for slug in written:
+                        dest = os.path.join(ROOT, old_id, slug, 'index.html')
+                        if not os.path.realpath(os.path.dirname(dest)).startswith(old_root + os.sep):
+                            sys.exit('unsafe former entry path: %s/%s' % (old_id, slug))
+                        write_html(dest, moved)
+            print('Built %s redirect to %s' % (series_dir(series), redirect_url))
+            continue
         label = count_label(series)
         nav, listing, shown = listing_html(series)
         uses_embed = series_uses_embed(series)
@@ -5322,6 +5406,10 @@ def check_series_previews(d):
         if not os.path.isfile(page_path):
             sys.exit('self-test: missing series page %s; run --build' % sid)
         page = open(page_path, encoding='utf-8').read()
+        if series.get('redirect_url'):
+            if 'og:image' in page or 'twitter:image' in page or '<div class="letter">' in page:
+                sys.exit('self-test: %s redirect page carries a preview image or the letter' % sid)
+            continue
         expect_alt = esc(alt)
         needles = (
             ('property="og:image" content="%s"' % url, 'og:image'),
@@ -5407,6 +5495,10 @@ def check_reading_progress(d):
         fresh = progress_chapters(series, root_path)
         if blocks[series['id']] != fresh:
             sys.exit('self-test: %s progress catalog does not match chapters.json' % series['id'])
+        if series.get('redirect_url'):
+            if 'data-for="%s"' % series['id'] in home_text:
+                sys.exit('self-test: %s still has a home continue slot' % series['id'])
+            continue
         if 'data-for="%s"' % series['id'] not in home_text:
             sys.exit('self-test: home has no continue slot for %s' % series['id'])
     love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
@@ -5423,25 +5515,24 @@ def check_reading_progress(d):
         sys.exit('self-test: an announcement post is tracked as reading')
     if 'data-for="love-at-second-sight"' not in love_text:
         sys.exit('self-test: Love at Second Sight has no continue slot')
-    silver_text, silver = embedded_progress(os.path.join(ROOT, 'silver-and-mud', 'part-4-5', 'index.html'))
-    if silver.get('page') != 'chapter' or silver.get('current') != 'p4.5' or silver.get('series') != 'silver-and-mud':
-        sys.exit('self-test: Part 4.5 is not the displayed chapter')
-    ids = [c['id'] for c in silver['chapters']]
+    silver_rows = blocks['silver-and-mud']
+    ids = [c['id'] for c in silver_rows]
     i = ids.index('p4')
     if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
         sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
     if ids[-7:] != ['p23', 'muggle-at-the-wedding-p1', 'muggle-at-the-wedding-p2', 'muggle-at-the-wedding-p3', 'muggle-at-the-wedding-p4', 'muggle-at-the-wedding-p5', 'muggle-at-the-wedding-p6']:
         sys.exit('self-test: reading progress does not continue from Part 23 into the wedding parts')
-    if silver['chapters'][-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-6/':
-        sys.exit('self-test: wedding progress url is %s' % silver['chapters'][-1]['url'])
-    if silver['chapters'][-1]['title'] != 'The Muggle at the Wedding, Part 6':
-        sys.exit('self-test: wedding progress title is %s' % silver['chapters'][-1]['title'])
-    if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
+    if silver_rows[-1]['url'] != '/malfoid-reader/silver-and-mud/muggle-at-the-wedding/part-6/':
+        sys.exit('self-test: wedding progress url is %s' % silver_rows[-1]['url'])
+    if silver_rows[-1]['title'] != 'The Muggle at the Wedding, Part 6':
+        sys.exit('self-test: wedding progress title is %s' % silver_rows[-1]['title'])
+    if silver_rows[i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver_rows[i]['where'] != 'page':
         sys.exit('self-test: Silver and Mud progress urls are wrong')
-    if '../../assets/progress.js?v=%s' % ver not in silver_text:
-        sys.exit('self-test: a part page does not load the cache-busted progress script')
-    if 'data-read=' in open(os.path.join(ROOT, 'silver-and-mud', 'index.html'), encoding='utf-8').read():
-        sys.exit('self-test: a contents link is tracked before the part page')
+    silver_redirect = open(os.path.join(ROOT, 'silver-and-mud', 'part-4-5', 'index.html'), encoding='utf-8').read()
+    if 'malfoid-progress' in silver_redirect or 'progress.js' in silver_redirect or '<div class="letter">' in silver_redirect:
+        sys.exit('self-test: Silver and Mud part page still carries the letter or reading progress')
+    if 'https://www.royalroad.com/fiction/210206/silver-and-mud' not in silver_redirect:
+        sys.exit('self-test: Silver and Mud part page does not redirect to Royal Road')
     flirt_text, flirt = embedded_progress(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'))
     if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c34':
         sys.exit('self-test: Flirt progress ids are wrong')
@@ -5450,7 +5541,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c14'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c17'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -5560,122 +5651,37 @@ def self_test(d):
         sys.exit('self-test: Silver and Mud slugs do not run from part-1 through the wedding part (%s)' % letter_slugs[-1])
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
-    letters_page_path = os.path.join(ROOT, 'silver-and-mud', 'index.html')
-    if not os.path.isfile(letters_page_path):
-        sys.exit('self-test: letters index is missing; run --build')
-    letters_page = open(letters_page_path, encoding='utf-8').read()
-    if letters_html not in letters_page or letters_script not in letters_page:
-        sys.exit('self-test: letters index is stale; run --build')
-    if '<h1>Silver and Mud</h1>' not in letters_page:
-        sys.exit('self-test: Silver and Mud page heading is missing')
-    if 'og/silver-and-mud.png' not in letters_page:
-        sys.exit('self-test: Silver and Mud page does not use its og image')
-    if 'letters-to-my-cousin' in letters_page:
-        sys.exit('self-test: Silver and Mud page still uses the old series id')
-    dear = 0
-    for _ch, _label, slug in letters_ordered:
-        part_path = os.path.join(ROOT, 'silver-and-mud', slug, 'index.html')
-        if not os.path.isfile(part_path):
-            sys.exit('self-test: missing Letters entry page %s' % slug)
-        part_page = open(part_path, encoding='utf-8').read()
-        if part_page.count('<div class="letter">') != 1 or part_page.count('Original post on X') != 1:
-            sys.exit('self-test: Letters entry %s is not one extract with one original-post link' % slug)
-        assert_credit_embed(part_page, letters, _ch.get('post_ids') or [], 'silver-and-mud/%s' % slug)
-        if 'tw-pending' in part_page:
-            sys.exit('self-test: Letters entry %s lazy-loads the credit embed' % slug)
-        if '\u2028' in part_page or '\u2029' in part_page:
-            sys.exit('self-test: a line separator was not turned into a newline')
-        if ('<div class="letter">Letters to my cousin' in part_page
-                or '<div class="letter">The Muggle at the Wedding' in part_page
-                or '<div class="letter">Muggle at the Wedding' in part_page):
-            sys.exit('self-test: the heading line was left in a letter body')
-        back = '../' * entry_depth(slug)
-        if ('href="%s">Silver and Mud</a>' % back) not in part_page:
-            sys.exit('self-test: Letters entry %s does not link back to the series' % slug)
-        if 'Silver and Mud · Part ' not in part_page:
-            sys.exit('self-test: Letters entry %s title does not use the series name' % slug)
-        if 'og/silver-and-mud.png' not in part_page:
-            sys.exit('self-test: Letters entry %s does not use the series og image' % slug)
-        if 'Dear Mr Dursley' in part_page:
-            dear += 1
-        if slug == 'part-5':
-            if '../media/part-5-1.mp4' not in part_page or 'src="media/part-5-1.mp4"' in part_page:
-                sys.exit('self-test: Part 5 video path is not relative to the entry page')
-        if slug == 'part-4' and 'href="../part-4-5/"' not in part_page:
-            sys.exit('self-test: Part 4 does not link to Part 4.5')
-        if slug == 'part-4-5' and ('href="../part-4/"' not in part_page or 'href="../part-5/"' not in part_page):
-            sys.exit('self-test: Part 4.5 neighbors are wrong')
-        if slug == 'part-23' and 'href="../muggle-at-the-wedding/part-1/"' not in part_page:
-            sys.exit('self-test: Part 23 does not continue into The Muggle at the Wedding')
-        if slug == 'muggle-at-the-wedding/part-1':
-            if 'href="../../part-23/"' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding does not link back to Part 23')
-            if 'The Daily Prophet' not in part_page or 'Pansy Parkinson' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding extract is missing')
-            if 'THIS SERIES IS PART OF A BIGGER STORY' in part_page or 'THIS IS THE END OF THIS SERIES' in part_page:
-                sys.exit('self-test: a series pointer reply was included as content')
-            if '2129261809450328520' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding does not credit its post')
-            if '../../media/part-muggle-at-the-wedding-1-1.mp4' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding video is missing')
-        if slug == 'muggle-at-the-wedding/part-3':
-            if part_page.count('2130295630916395056') < 1:
-                sys.exit('self-test: The Muggle at the Wedding part 3 was duplicated or dropped')
-        if slug == 'muggle-at-the-wedding/part-4':
-            if 'Mistress!' not in part_page or '2130297270851551740' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding part 4 extract is missing')
-            if 'href="../../muggle-at-the-wedding/part-3/"' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding part 4 does not link back')
-            if 'href="../../muggle-at-the-wedding/part-5/"' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding part 4 does not continue')
-        if slug == 'muggle-at-the-wedding/part-5':
-            if 'The church courtyard' not in part_page or '2130439646978945144' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding part 5 extract is missing')
-            if 'href="../../muggle-at-the-wedding/part-4/"' not in part_page:
-                sys.exit('self-test: The Muggle at the Wedding part 5 does not link back')
-            if part_page.count('part-muggle-at-the-wedding-5-') != 4:
-                sys.exit('self-test: The Muggle at the Wedding part 5 pictures are missing')
-            if 'https://t.co/' in part_page.split('<div class="letter">', 1)[-1].split('</div>', 1)[0]:
-                sys.exit('self-test: The Muggle at the Wedding part 5 body still has a t.co link')
-    if dear != 1:
-        sys.exit('self-test: letter text was not on exactly one entry page')
-    if 'Dear Mr Dursley' in letters_page:
-        sys.exit('self-test: letter text leaked onto the contents page')
-    if 'Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand' not in letters_page:
+    if letters.get('redirect_url') != 'https://www.royalroad.com/fiction/210206/silver-and-mud':
+        sys.exit('self-test: Silver and Mud does not redirect to Royal Road')
+    silver_blurb = letters.get('blurb') or ''
+    if 'Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand' not in silver_blurb:
         sys.exit('self-test: Silver and Mud description is missing the new sentence')
-    if 'their lives are never the same afterwards.' not in letters_page:
+    if 'their lives are never the same afterwards.' not in silver_blurb:
         sys.exit('self-test: Silver and Mud description is missing the second new sentence')
-    silver_desc = (
-        'After the war, Harry writes to Dudley about the life he is building with Draceana Malfoy. '
-        'The correspondence becomes a cousin&#x27;s friendship, a wedding, and two worlds learning to share a table. '
-        'Warm, plain-spoken, and funny. Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand '
-        'while trying to maintain a pureblood facade.<br>\n'
-        'And the two of them meet at Harry Potter&#x27;s wedding, and their lives are never the same afterwards.'
-    )
-    if silver_desc not in letters_page:
-        sys.exit('self-test: Silver and Mud description order does not match the blurb')
-    silver_move = (
-        'This story will be moving to: '
-        '<a href="https://www.royalroad.com/profile/1131755/fictions" target="_blank" rel="noopener">'
-        'https://www.royalroad.com/profile/1131755/fictions</a>'
-    )
-    if 'afterwards.</p><p class="credit">%s</p>' % silver_move not in letters_page:
-        sys.exit('self-test: Silver and Mud series page is missing the Royal Road paragraph')
-    if 'share a table. Meanwhile, Pansy' in letters_page:
+    if 'https://www.royalroad.com/profile/1131755/fictions' not in silver_blurb:
+        sys.exit('self-test: Silver and Mud description is missing the Royal Road paragraph')
+    if 'share a table. Meanwhile, Pansy' in silver_blurb:
         sys.exit('self-test: Silver and Mud description is still the old order')
-    if 'class="series-cover" src="cover.jpg"' not in letters_page:
-        sys.exit('self-test: Silver and Mud page is missing its cover')
-    if 'width="1365" height="2048"' not in letters_page:
-        sys.exit('self-test: Silver and Mud cover size is wrong')
-    reply = load_sidecar(letters).get('2130297538624311644') or {}
-    if not (reply.get('text') or '').startswith('Previous Part:') or reply.get('quoted_post_id') != '2130295630916395056':
-        sys.exit('self-test: Part 4 Previous Part reply is not in the sidecar')
-    part4s = [ch for ch in letters['chapters'] if ch.get('subsection') == 'muggle-at-the-wedding' and str(ch.get('part')) == '4']
-    if len(part4s) != 1 or part4s[0].get('post_ids') != ['2130297270851551740'] or part4s[0].get('needs_review'):
-        sys.exit('self-test: Part 4 is not the single wedding part (%s)' % part4s)
-    part3s = [ch for ch in letters['chapters'] if ch.get('subsection') == 'muggle-at-the-wedding' and str(ch.get('part')) == '3']
-    if len(part3s) != 1 or part3s[0].get('post_ids') != ['2130295630916395056']:
-        sys.exit('self-test: Part 3 was duplicated (%s)' % part3s)
+    moved = external_redirect(letters['redirect_url'], 'Continue to Silver and Mud on Royal Road')
+    silver_paths = [os.path.join(ROOT, 'silver-and-mud', 'index.html')]
+    cousin_paths = [os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')]
+    for _ch, _label, slug in letters_ordered:
+        silver_paths.append(os.path.join(ROOT, 'silver-and-mud', slug, 'index.html'))
+        cousin_paths.append(os.path.join(ROOT, 'letters-to-my-cousin', slug, 'index.html'))
+    for path in silver_paths + cousin_paths:
+        if not os.path.isfile(path):
+            sys.exit('self-test: missing Silver and Mud redirect %s; run --build' % path)
+        page = open(path, encoding='utf-8').read()
+        if page != moved:
+            sys.exit('self-test: Silver and Mud redirect is stale: %s' % path)
+        if '<div class="letter">' in page or 'Dear Mr Dursley' in page or 'widgets.js' in page:
+            sys.exit('self-test: Silver and Mud redirect still carries the letter: %s' % path)
+    side_blob = json.dumps(load_sidecar(letters))
+    if side_blob.count('Dear Mr Dursley') != 1:
+        sys.exit('self-test: letter text was not in exactly one sidecar record')
+    for needle in ('The Daily Prophet', 'Pansy Parkinson', 'Mistress!', 'The church courtyard'):
+        if needle not in side_blob:
+            sys.exit('self-test: Silver and Mud sidecar is missing %s' % needle)
     pages_root = site_root(d.get('site') or {})
     home_script = home_hash_script(d['series'])
     if "h === '#letters-to-my-cousin'" not in home_script:
@@ -5696,40 +5702,11 @@ def self_test(d):
     ):
         if needle not in series_redirect:
             sys.exit('self-test: Silver and Mud redirect generator is missing %s' % needle)
-    old_index = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')
-    if not os.path.isfile(old_index):
-        sys.exit('self-test: old Silver and Mud path has no redirect; run --build')
-    if open(old_index, encoding='utf-8').read() != series_redirect:
-        sys.exit('self-test: old Silver and Mud path redirect is stale; run --build')
-    for slug in ('part-1', 'part-4-5', 'part-21'):
-        entry_redirect = alias_entry_redirect(letters, 'letters-to-my-cousin', slug, pages_root)
-        entry_old = os.path.join(ROOT, 'letters-to-my-cousin', slug, 'index.html')
-        if not os.path.isfile(entry_old):
-            sys.exit('self-test: old part page %s has no redirect; run --build' % slug)
-        if open(entry_old, encoding='utf-8').read() != entry_redirect:
-            sys.exit('self-test: old part page %s redirect is stale; run --build' % slug)
-        for needle in (
-            'rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/silver-and-mud/%s/"' % slug,
-            'location.replace("../../silver-and-mud/%s/" + (location.hash || \'\'));' % slug,
-            '<title>Silver and Mud</title>',
-        ):
-            if needle not in entry_redirect:
-                sys.exit('self-test: part redirect %s is missing %s' % (slug, needle))
-        if '<div class="letter">' in entry_redirect or 'widgets.js' in entry_redirect or 'twitter-tweet' in entry_redirect:
-            sys.exit('self-test: old part page %s still carries the extract' % slug)
     home_html = open(INDEX, encoding='utf-8').read()
     if 'Letters to My Cousin' in home_html:
         sys.exit('self-test: home page still uses the old display title')
-    if 'href="silver-and-mud/"' not in home_html:
-        sys.exit('self-test: home page does not link to Silver and Mud')
-    if 'class="series-thumb" src="silver-and-mud/cover.jpg"' not in home_html:
-        sys.exit('self-test: home page card is missing the Silver and Mud thumbnail')
-    if home_html.count('class="series-thumb"') != 1:
-        sys.exit('self-test: a home card other than Silver and Mud gained a thumbnail')
-    if silver_desc not in home_html:
-        sys.exit('self-test: home card description order does not match the blurb')
-    if 'afterwards.</p><p class="sum">%s</p>' % silver_move not in home_html:
-        sys.exit('self-test: home card is missing the Royal Road paragraph')
+    if 'href="silver-and-mud/"' in home_html or 'class="series-thumb"' in home_html:
+        sys.exit('self-test: home page still lists Silver and Mud')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
     if exact not in (auron.get('non_fic_article_titles') or []):
@@ -5990,11 +5967,15 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    master = auron['chapters'][-1]
-    mother = auron['chapters'][-2]
-    choice = auron['chapters'][-3]
-    bound = auron['chapters'][-4]
-    offense = auron['chapters'][-5]
+    potter_wed = auron['chapters'][-1]
+    malfoy_wed = auron['chapters'][-2]
+    aftermath = auron['chapters'][-3]
+    hearts = auron['chapters'][-4]
+    master = auron['chapters'][-5]
+    mother = auron['chapters'][-6]
+    choice = auron['chapters'][-7]
+    bound = auron['chapters'][-8]
+    offense = auron['chapters'][-9]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -6028,10 +6009,40 @@ def self_test(d):
             or master.get('needs_review')
             or master.get('text') or master.get('summary')
             or master.get('plain_text') or master.get('preview_text')):
-        sys.exit('self-test: The Master of Death is not the last Battle of Hogwarts article')
+        sys.exit('self-test: The Master of Death is not the Battle of Hogwarts article before Two Hearts')
+    if (hearts.get('arc') != 'battle-of-hogwarts'
+            or hearts.get('title') != 'The Battle of Hogwarts: Two Hearts, One Wand'
+            or hearts.get('post_ids') != ['2131028456863346915']
+            or hearts.get('needs_review')):
+        sys.exit('self-test: Two Hearts, One Wand is not the Battle of Hogwarts article before The Aftermath')
+    if (aftermath.get('arc') != 'battle-of-hogwarts'
+            or aftermath.get('title') != 'The Battle of Hogwarts: The Aftermath'
+            or aftermath.get('post_ids') != ['2131389347005907080']
+            or aftermath.get('article_id') != '2131276993563881472'
+            or aftermath.get('article_url') != 'https://x.com/i/article/2131276993563881472'
+            or aftermath.get('cover_url') != 'https://pbs.twimg.com/media/HZPRMwZWkAA5pg9.jpg'
+            or aftermath.get('needs_review')
+            or aftermath.get('text') or aftermath.get('summary')
+            or aftermath.get('plain_text') or aftermath.get('preview_text')):
+        sys.exit('self-test: The Aftermath is not the last Battle of Hogwarts article')
+    if (malfoy_wed.get('arc') != 'the-wizarding-wedding-of-draconia-malfoy'
+            or malfoy_wed.get('title') != 'The Wizarding Wedding of Draconia Malfoy'
+            or malfoy_wed.get('post_ids') != ['2131750734643298773']
+            or malfoy_wed.get('article_id') != '2131640580014739456'
+            or malfoy_wed.get('needs_review')
+            or malfoy_wed.get('text') or malfoy_wed.get('summary')):
+        sys.exit('self-test: The Wizarding Wedding of Draconia Malfoy was not placed in its own arc')
+    if (potter_wed.get('arc') != 'the-wizarding-wedding-of-draconia-potter'
+            or potter_wed.get('title') != 'The Wizarding Wedding of Draconia Potter'
+            or potter_wed.get('post_ids') != ['2132112723991224543']
+            or potter_wed.get('article_id') != '2131898685055291392'
+            or potter_wed.get('cover_url') != 'https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg'
+            or potter_wed.get('needs_review')
+            or potter_wed.get('text') or potter_wed.get('summary')):
+        sys.exit('self-test: The Wizarding Wedding of Draconia Potter is not the last Aurondarklord chapter')
     monster_title = 'Auron, you monster!'
-    if king_i + 7 != len(auron['chapters']):
-        sys.exit('self-test: The Master of Death is not the last Aurondarklord chapter')
+    if king_i + 11 != len(auron['chapters']):
+        sys.exit('self-test: The Wizarding Wedding of Draconia Potter is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -6112,6 +6123,16 @@ def self_test(d):
         sys.exit('self-test: the page does not list A Mother\'s Love after The Choice')
     if mother_at < 0 or master_at < mother_at:
         sys.exit('self-test: the page does not list The Master of Death after A Mother\'s Love')
+    hearts_at = auron_html.find('2131028456863346915')
+    aftermath_at = auron_html.find('2131389347005907080')
+    malfoy_at = auron_html.find('2131750734643298773')
+    potter_at = auron_html.find('2132112723991224543')
+    if master_at < 0 or hearts_at < master_at:
+        sys.exit('self-test: the page does not list Two Hearts after The Master of Death')
+    if hearts_at < 0 or aftermath_at < hearts_at:
+        sys.exit('self-test: the page does not list The Aftermath after Two Hearts')
+    if aftermath_at < 0 or malfoy_at < aftermath_at or potter_at < malfoy_at:
+        sys.exit('self-test: the weddings are not listed after The Aftermath')
     if ('Auron, you monster!' in auron_html or '2129999511313645689' in auron_html
             or '2129961575586869248' in auron_html
             or 'aurondarklords-malfoid-fics-auron-you-monster' in auron_html):
@@ -6122,6 +6143,10 @@ def self_test(d):
         sys.exit('self-test: the page dropped A Mother\'s Love at #33')
     if 'aurondarklords-malfoid-fics-c-34' not in auron_html:
         sys.exit('self-test: the page dropped The Master of Death at #34')
+    if 'aurondarklords-malfoid-fics-c-36' not in auron_html:
+        sys.exit('self-test: the page dropped The Aftermath at #36')
+    if 'aurondarklords-malfoid-fics-c-38' not in auron_html:
+        sys.exit('self-test: the page dropped The Wizarding Wedding of Draconia Potter at #38')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
@@ -6139,16 +6164,17 @@ def self_test(d):
         sys.exit('self-test: the Malfoid Story Index title is not excluded')
     comedy_chapters = comedy.get('chapters') or []
     peacock_title = 'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally'
-    peacock_arc = 'malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally'
-    if len(comedy_chapters) != 21:
-        sys.exit('self-test: expected 21 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    peacock_arc = 'malfoid-book-two-redi-domum'
+    book_two_section = 'Malfoid, Book Two (Redi Domum)'
+    if len(comedy_chapters) != 25:
+        sys.exit('self-test: expected 25 Sanctuarium chapters, got %d' % len(comedy_chapters))
     if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium', peacock_arc]:
         sys.exit('self-test: CatholicComedy sections are not the novel and Book Two')
-    if (comedy.get('arcs') or [])[1].get('title') != peacock_title:
-        sys.exit('self-test: Book Two section title is not the full article title')
+    if (comedy.get('arcs') or [])[1].get('title') != book_two_section:
+        sys.exit('self-test: Book Two section title is not the book title')
     novel = [ch for ch in comedy_chapters if ch.get('arc') == 'sanctuarium']
     others = [ch for ch in comedy_chapters if ch.get('arc') != 'sanctuarium']
-    if len(novel) != 20 or len(others) != 1:
+    if len(novel) != 20 or len(others) != 5:
         sys.exit('self-test: a Sanctuarium chapter left the novel or Book Two was not its own section')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
@@ -6175,8 +6201,13 @@ def self_test(d):
         blob = json.dumps(ch)
         if 'Santuarium' in blob or 'plain_text' in blob or 'preview_text' in blob or ch.get('text'):
             sys.exit('self-test: a Sanctuarium chapter kept a typo or an article body')
-        if not ch.get('article_id') or not ch.get('cover_url') or not ch.get('article_url'):
+        if not ch.get('cover_url') or not ch.get('article_url'):
             sys.exit('self-test: a Sanctuarium chapter is missing its article card fields')
+        if ch.get('article_id'):
+            if ch.get('article_url') != 'https://x.com/i/article/%s' % ch['article_id']:
+                sys.exit('self-test: a Sanctuarium article url does not match its id')
+        elif '/status/' not in (ch.get('article_url') or ''):
+            sys.exit('self-test: a Sanctuarium chapter with no article id does not link to the post')
         if 'blockquote' in blob or ch.get('kind') == 'embed':
             sys.exit('self-test: a Sanctuarium chapter embeds the announcement')
     if comedy_chapters[0].get('title') != 'Sanctuarium, Chapter 1: Unless Someone Else':
@@ -6256,14 +6287,28 @@ def self_test(d):
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
         sys.exit('self-test: CatholicComedy still has a holding arc')
     _nav, comedy_html, comedy_shown = listing_html(comedy)
-    if comedy_shown != 21:
-        sys.exit('self-test: CatholicComedy page did not render 21 chapters')
+    if [ch.get('title') for ch in others] != [
+            'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally',
+            'Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay',
+            "Malfoid, Book Two (Redi Domum): Chapter Three: There's a Questionnaire",
+            "Malfoid, Book Two (Redi Domum): Chapter Four: St. Michael's",
+            'Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest']:
+        sys.exit('self-test: Book Two chapters are out of order')
+    if [ch['post_ids'][0] for ch in others[1:]] != [
+            '2131052259152974010', '2131419326460706972',
+            '2131766230386155899', '2132117973317869582']:
+        sys.exit('self-test: Book Two chapters two through five have the wrong posts')
+    if any(ch.get('article_id') or not str(ch.get('article_url') or '').startswith('https://x.com/i/status/')
+           for ch in others[1:]):
+        sys.exit('self-test: Book Two chapters two through five did not fall back to the post link')
+    if comedy_shown != 25:
+        sys.exit('self-test: CatholicComedy page did not render 25 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 21 or comedy_html.count('Announcement post') != 21:
+    if comedy_html.count('Read the article on X') != 25 or comedy_html.count('Announcement post') != 25:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
@@ -6350,8 +6395,11 @@ def self_test(d):
         'id="sanctuarium-c-20"',
         'id="sanctuarium-c-21"',
         'id="sanctuarium-sanctuarium"',
-        'id="sanctuarium-malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally"',
+        'id="sanctuarium-malfoid-book-two-redi-domum"',
+        'Malfoid, Book Two (Redi Domum)',
         'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally',
+        'Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest',
+        'https://x.com/i/status/2132117973317869582',
         'https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg',
     ):
         if needle not in series_html:
@@ -6426,6 +6474,9 @@ def self_test(d):
             story_row('9201', '8201',
                       'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally',
                       '2026-12-09T15:22:02.000Z'),
+            story_row('9202', '8202',
+                      'Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay',
+                      '2026-12-10T15:43:46.000Z'),
         ])
     if chapter_by_post(fresh, '2128218628822552600') is not None:
         sys.exit('self-test: the index article was ingested')
@@ -6470,12 +6521,18 @@ def self_test(d):
     if not colon or colon.get('arc') in ('sanctuarium', 'new', other.get('arc')):
         sys.exit('self-test: a different story did not start its own section')
     book_two = chapter_by_post(fresh, '9201')
+    book_two_next = chapter_by_post(fresh, '9202')
+    book_two_section = 'Malfoid, Book Two (Redi Domum)'
     book_two_title = 'Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally'
     if not book_two or book_two.get('arc') in ('sanctuarium', 'new') or book_two.get('needs_review'):
         sys.exit('self-test: Book Two was placed in the novel or a holding arc')
     book_two_arc = next(a for a in fresh['arcs'] if a['id'] == book_two['arc'])
-    if book_two_arc.get('title') != book_two_title or book_two.get('title') != book_two_title:
-        sys.exit('self-test: Book Two section is not the full article title')
+    if book_two_arc.get('title') != book_two_section or book_two.get('title') != book_two_title:
+        sys.exit('self-test: Book Two section is not the book title')
+    if (not book_two_next or book_two_next.get('arc') != book_two.get('arc')
+            or book_two_next.get('title') != 'Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay'
+            or fresh['chapters'].index(book_two) > fresh['chapters'].index(book_two_next)):
+        sys.exit('self-test: Book Two chapters did not share one section in order')
     if story_prefix(colon.get('title') or '').lower() == 'a colon tale' and colon.get('arc') == 'a-colon-tale':
         sys.exit('self-test: story placement used the colon-prefix arc')
     if chapter_by_post(fresh, '8901') is not None:
@@ -6535,8 +6592,8 @@ def self_test(d):
         sys.exit('self-test: a Flirt chapter is outside Year 4')
     if flirt_rows[0].get('title') != 'Year 4, Chapter 1' or flirt_rows[0].get('post_ids') != ['2108657501407433152']:
         sys.exit('self-test: Flirt chapter 1 is not the Year-only post')
-    if flirt_rows[-1].get('chapter') != 34 or flirt_rows[-1].get('post_ids') != ['2130739259309015148']:
-        sys.exit('self-test: Flirt chapter 34 is not the latest post')
+    if flirt_rows[-1].get('chapter') != 34 or flirt_rows[-1].get('post_ids') != ['2131094845536272418']:
+        sys.exit('self-test: Flirt chapter 34 is not the corrected post')
     latest_edits = {
         3: '2109237408558657817',
         4: '2109680916922769738',
@@ -6557,7 +6614,7 @@ def self_test(d):
     superseded = {
         '2109235223598899490', '2109676338215084387', '2110056334829973573',
         '2110824776197615792', '2110825401417359660', '2117311142544781363',
-        '2120592406492192864', '2126026497295053001',
+        '2120592406492192864', '2126026497295053001', '2130739259309015148',
     }
     stored_ids = {pid for ch in flirt_rows for pid in ch.get('post_ids') or []}
     if stored_ids & superseded:
@@ -7472,7 +7529,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2130788146031796243':
+    if comic.get('newest_post_id') != '2131809613582405714':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -7480,7 +7537,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 33:
+    if len(comic['chapters']) != 36:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -7488,13 +7545,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 364:
+    if len(comic_images) != 376:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-14'):
+            or comic_slugs[-1] != 'year-7/chapter-17'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -7503,7 +7560,7 @@ def self_test(d):
         sys.exit('self-test: home page has no Comics section')
     if 'href="harrydraconias-malfoid-comics/"' not in home_html or 'HarryDraconia' not in home_html:
         sys.exit('self-test: home page does not list the comics series')
-    if 'id="stories"' not in home_html or 'href="silver-and-mud/"' not in home_html:
+    if 'id="stories"' not in home_html or 'href="love-at-second-sight/"' not in home_html:
         sys.exit('self-test: home page lost the stories section')
     comic_index = os.path.join(ROOT, 'harrydraconias-malfoid-comics', 'index.html')
     if not os.path.isfile(comic_index):
@@ -7517,7 +7574,10 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-14/"' not in comic_toc
+    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-17/"' not in comic_toc
+            or 'href="year-7/chapter-16/"' not in comic_toc
+            or 'href="year-7/chapter-15/"' not in comic_toc
+            or 'href="year-7/chapter-14/"' not in comic_toc
             or 'href="year-7/chapter-13/"' not in comic_toc
             or 'href="year-7/chapter-12/"' not in comic_toc
             or 'href="year-7/chapter-11/"' not in comic_toc
@@ -7554,10 +7614,23 @@ def self_test(d):
     chapter11 = comic_page('year-7/chapter-11')
     if chapter11.count('<img ') != 7 or '2129621820542251195' not in chapter11 or 'In his presence' not in chapter11:
         sys.exit('self-test: Year 7 chapter 11 page is wrong')
-    latest = comic_page('year-7/chapter-14')
-    if latest.count('<img ') != 2 or '2130788146031796243' not in latest:
+    chapter14 = comic_page('year-7/chapter-14')
+    if chapter14.count('<img ') != 2 or '2130788146031796243' not in chapter14:
+        sys.exit('self-test: Year 7 chapter 14 page is wrong')
+    if 'At first glance, they&#x27;d seemed quaint enough.' not in chapter14:
+        sys.exit('self-test: Year 7 chapter 14 title is missing')
+    chapter15 = comic_page('year-7/chapter-15')
+    if (chapter15.count('<img ') != 5 or '2131130496427933772' not in chapter15
+            or 'It was a chair.' not in chapter15):
+        sys.exit('self-test: Year 7 chapter 15 page is wrong')
+    chapter16 = comic_page('year-7/chapter-16')
+    if (chapter16.count('<img ') != 5 or '2131420431370399976' not in chapter16
+            or 'I could see it in Draconia&#x27;s eyes.' not in chapter16):
+        sys.exit('self-test: Year 7 chapter 16 page is wrong')
+    latest = comic_page('year-7/chapter-17')
+    if latest.count('<img ') != 2 or '2131809613582405714' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'At first glance, they&#x27;d seemed quaint enough.' not in latest:
+    if 'I saw it in his eyes.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
@@ -7586,7 +7659,7 @@ def self_test(d):
         sys.exit('self-test: DaPacemDomine author handle is wrong')
     if pace.get('title') != "DaPacemDomine's Malfoid Comics":
         sys.exit('self-test: DaPacemDomine home card title is wrong')
-    if pace.get('newest_post_id') != '2130676519442026818':
+    if pace.get('newest_post_id') != '2132125677407379729':
         sys.exit('self-test: DaPacemDomine newest_post_id is wrong')
     if pace.get('source_query') != 'from:da_pacem -is:retweet':
         sys.exit('self-test: DaPacemDomine source_query is wrong')
@@ -7597,9 +7670,9 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows part heading is wrong')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in pace['chapters']):
         sys.exit('self-test: a Deathly Hallows page stores a body, needs review, or sits in the holding arc')
-    if len(pace['chapters']) != 28:
+    if len(pace['chapters']) != 32:
         sys.exit('self-test: Deathly Hallows part count is %d' % len(pace['chapters']))
-    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 29)]:
+    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 33)]:
         sys.exit('self-test: Deathly Hallows parts are out of order')
     if any(ch.get('arc') != 'deathly-hallows' or ch.get('title') != 'Deathly Hallows Part %s' % ch.get('part')
            for ch in pace['chapters']):
@@ -7628,13 +7701,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Deathly Hallows sidecar stores a post body')
         pace_images.extend(rec.get('media') or [])
-    if len(pace_images) != 65:
+    if len(pace_images) != 73:
         sys.exit('self-test: Deathly Hallows panel count is %d' % len(pace_images))
     pace_ordered = ordered_entries(pace)
     pace_slugs = [slug for _ch, _label, slug in pace_ordered]
-    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-28':
+    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-32':
         sys.exit('self-test: Deathly Hallows page paths are %s .. %s' % (pace_slugs[0], pace_slugs[-1]))
-    if len(pace_slugs) != 28 or len(set(pace_slugs)) != 28:
+    if len(pace_slugs) != 32 or len(set(pace_slugs)) != 32:
         sys.exit('self-test: Deathly Hallows page paths are not unique')
     harry_at = home_html.find('href="harrydraconias-malfoid-comics/"')
     pace_at = home_html.find('href="dapacemdomines-malfoid-comics/"')
@@ -7654,6 +7727,8 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows part 27 is missing from the contents')
     if 'href="deathly-hallows/part-28/"' not in pace_toc:
         sys.exit('self-test: Deathly Hallows part 28 is missing from the contents')
+    if 'href="deathly-hallows/part-32/"' not in pace_toc:
+        sys.exit('self-test: Deathly Hallows part 32 is missing from the contents')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
         if banned in pace_toc:
             sys.exit('self-test: Deathly Hallows contents contain %s' % banned)
@@ -7669,6 +7744,8 @@ def self_test(d):
         'deathly-hallows/part-26': 3,
         'deathly-hallows/part-27': 1,
         'deathly-hallows/part-28': 1,
+        'deathly-hallows/part-29': 2,
+        'deathly-hallows/part-32': 2,
     }
     for slug, count in pace_counts.items():
         page = pace_page(slug)
@@ -7700,6 +7777,12 @@ def self_test(d):
             or 'needs_review' in closing
             or '<div class="letter">' in closing):
         sys.exit('self-test: Deathly Hallows part 28 page is wrong')
+    newest_pace = pace_page('deathly-hallows/part-32')
+    if (newest_pace.count('<img ') != 2
+            or '2132125677407379729' not in newest_pace
+            or 'Deathly Hallows Part 32' not in newest_pace
+            or 'The 32nd Deathly Hallows post. 2 strips.' not in newest_pace):
+        sys.exit('self-test: Deathly Hallows part 32 page is wrong')
     for ch, _label, slug in pace_ordered:
         page = pace_page(slug)
         assert_credit_embed(page, pace, ch.get('post_ids') or [], 'dapacemdomines-malfoid-comics/%s' % slug)
@@ -7709,7 +7792,7 @@ def self_test(d):
         ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-1', 'index.html'))
     pace_ids = [c['id'] for c in pace_prog['chapters']]
     if (pace_prog.get('current') != 'deathly-hallowsp1'
-            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 29)]
+            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 33)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
     cliff = next((s for s in d['series'] if s['id'] == 'cliffcosmics-malfoid-comics'), None)
@@ -7725,7 +7808,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2131020274527269296':
+    if cliff.get('newest_post_id') != '2132451986150977669':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -7735,7 +7818,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 15:
+    if len(cliff['chapters']) != 27:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -7743,7 +7826,11 @@ def self_test(d):
             '2129017350104182813', '2129125822493855750', '2129404653360332839',
             '2129608498409562493', '2129734628428926994', '2130014473675325508',
             '2130173262495891792', '2130320798149931077', '2130468410266182093',
-            '2130676446750449682', '2130896132935213560', '2131020274527269296']:
+            '2130676446750449682', '2130896132935213560', '2131020274527269296',
+            '2131100138223579566', '2131254392917774734', '2131400964070621631',
+            '2131568629984759983', '2131767669598921067', '2131848137769939288',
+            '2131924765850182061', '2132124029842817457', '2132202756027109887',
+            '2132283783487643770', '2132353893506158939', '2132451986150977669']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -7760,12 +7847,27 @@ def self_test(d):
             'Brunch with the girls',
             'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s',
             'The first date',
-            'At least the book is selling']:
+            'At least the book is selling',
+            'All Hermoines are cute, no matter the universe',
+            'Oh look',
+            'Time for grandad to spend time with the kids',
+            'Meant to post it like this',
+            'Poor Ron',
+            'No one must know',
+            'In her defense it is a catchy tune',
+            'Dishing out tough love',
+            'Apparation is nasty',
+            'No malfoid appears in this comic, but he does come into play very soon',
+            'Welcome back Dr',
+            'A cursed child']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
         sys.exit('self-test: Seeing the kids off summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'At least the book is selling.':
+    selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
+    if selling_row.get('summary') != 'At least the book is selling.':
+        sys.exit('self-test: At least the book is selling summary is not the caption')
+    if cliff['chapters'][-1].get('summary') != 'A cursed child':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -7784,15 +7886,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 15 or len(cliff_media) != 27:
+    if len(cliff_side) != 27 or len(cliff_media) != 40:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'at-least-the-book-is-selling':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'a-cursed-child':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 15 or len(set(cliff_slugs)) != 15:
+    if len(cliff_slugs) != 27 or len(set(cliff_slugs)) != 27:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -7816,7 +7918,11 @@ def self_test(d):
     if 'href="the-first-date/">The first date</a>' not in cliff_toc:
         sys.exit('self-test: The first date is missing from the contents')
     if 'href="at-least-the-book-is-selling/">At least the book is selling</a>' not in cliff_toc:
+        sys.exit('self-test: At least the book is selling is missing from the contents')
+    if 'href="a-cursed-child/">A cursed child</a>' not in cliff_toc:
         sys.exit('self-test: the newest Cliff page is missing from the contents')
+    if 'href="meant-to-post-it-like-this/"' not in cliff_toc:
+        sys.exit('self-test: Meant to post it like this is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
@@ -7913,6 +8019,8 @@ def self_test(d):
         sys.exit('self-test: At least the book is selling copies prose or is held aside')
     if '<span class="n">' in selling:
         sys.exit('self-test: At least the book is selling is numbered')
+    if 'href="../all-hermoines-are-cute-no-matter-the-universe/"' not in selling:
+        sys.exit('self-test: At least the book is selling does not continue to the next snippet')
     brunch = cliff_page('brunch-with-the-girls')
     if 'href="../i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in brunch:
         sys.exit('self-test: Brunch with the girls does not continue to the Hogwarts grading page')
@@ -7959,7 +8067,7 @@ def self_test(d):
         sys.exit('self-test: StarAI author name is wrong')
     if star.get('title') != "StarAI's Draconia/Potter Comics":
         sys.exit('self-test: StarAI home card title is wrong')
-    if star.get('newest_post_id') != '2129916498965590108':
+    if star.get('newest_post_id') != '2132455887285461210':
         sys.exit('self-test: StarAI newest_post_id is wrong')
     if star.get('source_query') != 'from:StarAIStarAI -is:retweet':
         sys.exit('self-test: StarAI source_query is wrong')
@@ -7970,7 +8078,7 @@ def self_test(d):
         sys.exit('self-test: StarAI sections are %s' % [a.get('id') for a in star.get('arcs') or []])
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in star['chapters']):
         sys.exit('self-test: a StarAI page stores a body, needs review, or sits in the holding arc')
-    if len(star['chapters']) != 22:
+    if len(star['chapters']) != 25:
         sys.exit('self-test: StarAI page count is %d' % len(star['chapters']))
     star_ids = [ch['post_ids'][0] for ch in star['chapters']]
     if star_ids != [
@@ -7983,7 +8091,8 @@ def self_test(d):
             '2122233655254827329', '2122444708043432387',
             '2122593385479377120', '2122811865218617606', '2122965212122829304',
             '2123159134162092445', '2123351809666191500',
-            '2129916498965590108']:
+            '2129916498965590108', '2130246668293427565',
+            '2130609396107333762', '2132455887285461210']:
         sys.exit('self-test: StarAI pages are not in story order')
     if star['chapters'][0].get('title') != 'Covers' or star['chapters'][0].get('part') != '0':
         sys.exit('self-test: Issue 001 does not open with Covers')
@@ -7993,7 +8102,7 @@ def self_test(d):
             'Issue 003 Part 1', 'Issue 003 Part 2', 'Issue 003 Part 3',
             'Issue 003 Part 4', 'Issue 003 Part 5']:
         sys.exit('self-test: Issue 003 is not labeled Part 1-5')
-    if star['chapters'][-1].get('arc') != 'new-pages' or star['chapters'][-1].get('title') != 'New Pages Part 1':
+    if star['chapters'][-1].get('arc') != 'new-pages' or star['chapters'][-1].get('title') != 'New Pages Part 4':
         sys.exit('self-test: New Pages is not the last section')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((star.get('blurb') or '') + ' ' + (star.get('page_credit') or '')).lower()
@@ -8014,17 +8123,17 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: StarAI sidecar stores a post body')
         star_images.extend(rec.get('media') or [])
-    if len(star_side) != 22 or len(star_images) != 88:
+    if len(star_side) != 25 or len(star_images) != 104:
         sys.exit('self-test: StarAI panel count is %d posts, %d images' % (len(star_side), len(star_images)))
     if any(item.get('type') != 'photo' for item in star_images):
         sys.exit('self-test: a StarAI page vendored something other than a photo')
     star_ordered = ordered_entries(star)
     star_slugs = [slug for _ch, _label, slug in star_ordered]
-    if star_slugs[0] != 'issue-001/part-0' or star_slugs[-1] != 'new-pages/part-1':
+    if star_slugs[0] != 'issue-001/part-0' or star_slugs[-1] != 'new-pages/part-4':
         sys.exit('self-test: StarAI page paths are %s .. %s' % (star_slugs[0], star_slugs[-1]))
     if 'issue-002/part-1' not in star_slugs or 'issue-004/part-5' not in star_slugs:
         sys.exit('self-test: a StarAI issue path is missing')
-    if len(star_slugs) != 22 or len(set(star_slugs)) != 22:
+    if len(star_slugs) != 25 or len(set(star_slugs)) != 25:
         sys.exit('self-test: StarAI page paths are not unique')
     star_at = home_html.find('href="starais-malfoid-comics/"')
     if star_at < 0 or star_at < cliff_at:
@@ -8037,7 +8146,7 @@ def self_test(d):
     star_toc = open(star_index, encoding='utf-8').read()
     if 'Issue 001' not in star_toc or 'New Pages' not in star_toc:
         sys.exit('self-test: StarAI sections are missing from the contents')
-    if 'href="issue-001/part-0/"' not in star_toc or 'href="new-pages/part-1/"' not in star_toc:
+    if 'href="issue-001/part-0/"' not in star_toc or 'href="new-pages/part-4/"' not in star_toc:
         sys.exit('self-test: StarAI contents links are missing')
     if 'href="issue-001/part-0/"><span class="n">0</span>' in star_toc:
         sys.exit('self-test: Covers is numbered 0 in the contents')
@@ -8058,6 +8167,8 @@ def self_test(d):
         'issue-003/part-5': 3,
         'issue-004/part-1': 5,
         'new-pages/part-1': 4,
+        'new-pages/part-2': 8,
+        'new-pages/part-4': 4,
     }
     for slug, count in star_counts.items():
         page = star_page(slug)
@@ -8072,9 +8183,9 @@ def self_test(d):
         sys.exit('self-test: StarAI images are not credited')
     if opening.count('<img ') != 2:
         sys.exit('self-test: Covers does not keep both cover images')
-    newest = star_page('new-pages/part-1')
-    if '2129916498965590108' not in newest or 'New Pages Part 1' not in newest:
-        sys.exit('self-test: New Pages part 1 is wrong')
+    newest = star_page('new-pages/part-4')
+    if '2132455887285461210' not in newest or 'New Pages Part 4' not in newest:
+        sys.exit('self-test: New Pages part 4 is wrong')
     if 'Pansy wasted no time' in newest or 'The Room of Requirement had outdone itself' in newest:
         sys.exit('self-test: New Pages copies the story prose')
     for ch, _label, slug in star_ordered:
@@ -8091,7 +8202,7 @@ def self_test(d):
             ('issue-002', ['1', '2', '3', '4', '5']),
             ('issue-003', ['1', '2', '3', '4', '5']),
             ('issue-004', ['1', '2', '3', '4', '5']),
-            ('new-pages', ['1'])):
+            ('new-pages', ['1', '2', '3', '4'])):
         for part in parts:
             expect_prog.append('%sp%s' % (arc_name, part))
     if (star_prog.get('current') != 'issue-001p0'

@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-10",
+ "updated": "2026-12-14",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -423,6 +423,7 @@
     "letters-to-my-cousin"
    ],
    "title": "Silver and Mud",
+   "redirect_url": "https://www.royalroad.com/fiction/210206/silver-and-mud",
    "kind": "extracted",
    "ingest": "letter",
    "blurb": "After the war, Harry writes to Dudley about the life he is building with Draceana Malfoy. The correspondence becomes a cousin's friendship, a wedding, and two worlds learning to share a table. Warm, plain-spoken, and funny. Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand while trying to maintain a pureblood facade.\nAnd the two of them meet at Harry Potter's wedding, and their lives are never the same afterwards.\n\nThis story will be moving to: https://www.royalroad.com/profile/1131755/fictions",
@@ -1558,9 +1559,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
-   "updated": "2026-12-07",
+   "updated": "2026-12-14",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2131028793829863878",
+   "newest_post_id": "2132112723991224543",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1652,6 +1653,14 @@
     {
      "id": "not-canon",
      "title": "Definitely (probably) not canon"
+    },
+    {
+     "id": "the-wizarding-wedding-of-draconia-malfoy",
+     "title": "The Wizarding Wedding of Draconia Malfoy"
+    },
+    {
+     "id": "the-wizarding-wedding-of-draconia-potter",
+     "title": "The Wizarding Wedding of Draconia Potter"
     }
    ],
    "chapters": [
@@ -2082,6 +2091,45 @@
      "article_url": "https://x.com/i/article/2130595919846408192",
      "cover_url": "https://pbs.twimg.com/media/HZFlzNDXsAAhWrh.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131389347005907080"
+     ],
+     "date": "2026-12-11",
+     "title": "The Battle of Hogwarts: The Aftermath",
+     "article_title": "The Battle of Hogwarts: The Aftermath",
+     "article_id": "2131276993563881472",
+     "article_url": "https://x.com/i/article/2131276993563881472",
+     "cover_url": "https://pbs.twimg.com/media/HZPRMwZWkAA5pg9.jpg",
+     "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131750734643298773"
+     ],
+     "date": "2026-12-12",
+     "title": "The Wizarding Wedding of Draconia Malfoy",
+     "article_title": "The Wizarding Wedding of Draconia Malfoy",
+     "article_id": "2131640580014739456",
+     "article_url": "https://x.com/i/article/2131640580014739456",
+     "cover_url": "https://pbs.twimg.com/media/HZUeD23XcAAbTIR.jpg",
+     "arc": "the-wizarding-wedding-of-draconia-malfoy"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2132112723991224543"
+     ],
+     "date": "2026-12-13",
+     "title": "The Wizarding Wedding of Draconia Potter",
+     "article_title": "The Wizarding Wedding of Draconia Potter",
+     "article_id": "2131898685055291392",
+     "article_url": "https://x.com/i/article/2131898685055291392",
+     "cover_url": "https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg",
+     "arc": "the-wizarding-wedding-of-draconia-potter"
     }
    ],
    "excluded": {
@@ -4521,6 +4569,24 @@
     "2131028793829863878": {
      "created_at": "2026-12-10T14:10:31.000Z",
      "title": "The Battle of Hogwarts, part 23:"
+    },
+    "2131389347005907080": {
+     "created_at": "2026-12-11T14:03:14.000Z",
+     "article_title": "The Battle of Hogwarts: The Aftermath",
+     "article_id": "2131276993563881472",
+     "cover_url": "https://pbs.twimg.com/media/HZPRMwZWkAA5pg9.jpg"
+    },
+    "2131750734643298773": {
+     "created_at": "2026-12-12T13:59:15.000Z",
+     "article_title": "The Wizarding Wedding of Draconia Malfoy",
+     "article_id": "2131640580014739456",
+     "cover_url": "https://pbs.twimg.com/media/HZUeD23XcAAbTIR.jpg"
+    },
+    "2132112723991224543": {
+     "created_at": "2026-12-13T13:57:40.000Z",
+     "article_title": "The Wizarding Wedding of Draconia Potter",
+     "article_id": "2131898685055291392",
+     "cover_url": "https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg"
     }
    }
   },
@@ -4541,7 +4607,7 @@
     "name": "CatholicComedy"
    },
    "source_query": "from:catholic_comedy -is:retweet",
-   "updated": "2026-12-07",
+   "updated": "2026-12-14",
    "non_fic_article_titles": [
     "The Malfoid Story Index: every story, in one place"
    ],
@@ -4569,8 +4635,8 @@
      "blurb": "In chapter order."
     },
     {
-     "id": "malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally",
-     "title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally"
+     "id": "malfoid-book-two-redi-domum",
+     "title": "Malfoid, Book Two (Redi Domum)"
     }
    ],
    "chapters": [
@@ -4865,7 +4931,55 @@
      "article_id": "2130304000478060544",
      "article_url": "https://x.com/i/article/2130304000478060544",
      "cover_url": "https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg",
-     "arc": "malfoid-book-two-redi-domum-chapter-one-a-peacock-naturally"
+     "arc": "malfoid-book-two-redi-domum"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131052259152974010"
+     ],
+     "date": "2026-12-10",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay",
+     "article_url": "https://x.com/i/status/2131052259152974010",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg",
+     "arc": "malfoid-book-two-redi-domum"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131419326460706972"
+     ],
+     "date": "2026-12-11",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter Three: There's a Questionnaire",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Three: There's a Questionnaire",
+     "article_url": "https://x.com/i/status/2131419326460706972",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg",
+     "arc": "malfoid-book-two-redi-domum"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2131766230386155899"
+     ],
+     "date": "2026-12-12",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter Four: St. Michael's",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Four: St. Michael's",
+     "article_url": "https://x.com/i/status/2131766230386155899",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg",
+     "arc": "malfoid-book-two-redi-domum"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2132117973317869582"
+     ],
+     "date": "2026-12-13",
+     "title": "Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest",
+     "article_url": "https://x.com/i/status/2132117973317869582",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg",
+     "arc": "malfoid-book-two-redi-domum"
     }
    ],
    "excluded": {
@@ -5170,7 +5284,7 @@
     "2130665120724349148": "not an X Article",
     "2130679703040053733": "not an X Article"
    },
-   "newest_post_id": "2130684404335083688",
+   "newest_post_id": "2132117973317869582",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -5297,6 +5411,26 @@
      "article_title": "Malfoid, Book Two (Redi Domum): Chapter One: A Peacock, Naturally",
      "article_id": "2130304000478060544",
      "cover_url": "https://pbs.twimg.com/media/HZBcKu8XcAAu7oV.jpg"
+    },
+    "2131052259152974010": {
+     "created_at": "2026-12-10T15:43:46.000Z",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Two: Minimal Delay",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg"
+    },
+    "2131419326460706972": {
+     "created_at": "2026-12-11T16:02:21.000Z",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Three: There's a Questionnaire",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg"
+    },
+    "2131766230386155899": {
+     "created_at": "2026-12-12T15:00:50.000Z",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Four: St. Michael's",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg"
+    },
+    "2132117973317869582": {
+     "created_at": "2026-12-13T14:18:32.000Z",
+     "article_title": "Malfoid, Book Two (Redi Domum): Chapter Five: Since the Norman Conquest",
+     "cover_url": "https://pbs.twimg.com/media/HZGtiHBW0AADxml.jpg"
     }
    }
   },
@@ -5315,7 +5449,7 @@
     "name": "DodgerWing"
    },
    "source_query": "from:DodgerWing -is:retweet",
-   "updated": "2026-12-09",
+   "updated": "2026-12-14",
    "arcs": [
     {
      "id": "year-4",
@@ -5658,14 +5792,14 @@
      "arc": "year-4",
      "chapter": 34,
      "post_ids": [
-      "2130739259309015148"
+      "2131094845536272418"
      ],
-     "date": "2026-12-09",
+     "date": "2026-12-10",
      "title": "Year 4, Chapter 34",
-     "summary": "Posted 2026-12-09."
+     "summary": "Posted 2026-12-10."
     }
    ],
-   "newest_post_id": "2130739259309015148",
+   "newest_post_id": "2131094845536272418",
    "posts_cache": {
     "2108657501407433152": {
      "created_at": "2026-10-09T20:34:59.000Z",
@@ -5957,6 +6091,12 @@
      "year": 4,
      "chapter": 34,
      "caption": "Year 4, Chapter 34"
+    },
+    "2131094845536272418": {
+     "created_at": "2026-12-10T18:32:59.000Z",
+     "year": 4,
+     "chapter": 34,
+     "caption": "Year 4, Chapter 34"
     }
    },
    "skipped": {
@@ -5996,7 +6136,8 @@
     "2129973186586644885": "scheduling or apology post, not a chapter",
     "2129983685466497089": "reply",
     "2129985680503980354": "reply",
-    "2129993691674886508": "reply"
+    "2129993691674886508": "reply",
+    "2130739259309015148": "superseded edit of year 4 chapter 34"
    }
   },
   {
@@ -6676,8 +6817,8 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2130788146031796243",
-   "updated": "2026-12-06",
+   "newest_post_id": "2131809613582405714",
+   "updated": "2026-12-14",
    "arcs": [
     {
      "id": "year-1",
@@ -7043,6 +7184,36 @@
      "chapter": 14,
      "title": "At first glance, they'd seemed quaint enough.",
      "summary": "\"At first glance, they'd seemed quaint enough. They understood hierarchy when they saw it. I was a Pure Blood. They were Muggles. All was as it should be.\""
+    },
+    {
+     "post_ids": [
+      "2131130496427933772"
+     ],
+     "date": "2026-12-10",
+     "arc": "year-7",
+     "chapter": 15,
+     "title": "It was a chair.",
+     "summary": "\"It was a chair. Or lack thereof. And everything that lack thereof implied.\""
+    },
+    {
+     "post_ids": [
+      "2131420431370399976"
+     ],
+     "date": "2026-12-11",
+     "arc": "year-7",
+     "chapter": 16,
+     "title": "I could see it in Draconia's eyes.",
+     "summary": "I could see it in Draconia's eyes. The pain. The anguish. The guilt. Everything she'd done to me and to herself. And even the things she had yet to do."
+    },
+    {
+     "post_ids": [
+      "2131809613582405714"
+     ],
+     "date": "2026-12-12",
+     "arc": "year-7",
+     "chapter": 17,
+     "title": "I saw it in his eyes.",
+     "summary": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\""
     }
    ],
    "excluded": {},
@@ -7273,6 +7444,18 @@
     "2130501527613673821": {
      "created_at": "2026-12-09T03:15:21.000Z",
      "caption": "A wounded Star-Maiden. She is my entire cosmos. I hate to see her in pain."
+    },
+    "2131130496427933772": {
+     "created_at": "2026-12-10T20:54:39.000Z",
+     "caption": "\"It was a chair. Or lack thereof. And everything that lack thereof implied.\""
+    },
+    "2131420431370399976": {
+     "created_at": "2026-12-11T16:06:45.000Z",
+     "caption": "I could see it in Draconia's eyes. The pain. The anguish. The guilt. Everything she'd done to me and to herself. And even the things she had yet to do."
+    },
+    "2131809613582405714": {
+     "created_at": "2026-12-12T17:53:13.000Z",
+     "caption": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\""
     }
    }
   },
@@ -7292,8 +7475,8 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2130676519442026818",
-   "updated": "2026-12-07",
+   "newest_post_id": "2132125677407379729",
+   "updated": "2026-12-14",
    "part_headings": [
     {
      "arc": "deathly-hallows",
@@ -7586,6 +7769,46 @@
      "title": "Deathly Hallows Part 28",
      "summary": "The 28th Deathly Hallows post. 1 strip.",
      "date": "2026-12-09"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "29",
+     "post_ids": [
+      "2131057533066576010"
+     ],
+     "title": "Deathly Hallows Part 29",
+     "summary": "The 29th Deathly Hallows post. 2 strips.",
+     "date": "2026-12-10"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "30",
+     "post_ids": [
+      "2131402209040662798"
+     ],
+     "title": "Deathly Hallows Part 30",
+     "summary": "The 30th Deathly Hallows post. 2 strips.",
+     "date": "2026-12-11"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "31",
+     "post_ids": [
+      "2131777297124610096"
+     ],
+     "title": "Deathly Hallows Part 31",
+     "summary": "The 31st Deathly Hallows post. 2 strips.",
+     "date": "2026-12-12"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "32",
+     "post_ids": [
+      "2132125677407379729"
+     ],
+     "title": "Deathly Hallows Part 32",
+     "summary": "The 32nd Deathly Hallows post. 2 strips.",
+     "date": "2026-12-13"
     }
    ],
    "skipped": {
@@ -7790,6 +8013,34 @@
      "arc": "deathly-hallows",
      "part": "28",
      "title": "Deathly Hallows Part 28"
+    },
+    "2131057533066576010": {
+     "created_at": "2026-12-10T16:04:43.000Z",
+     "caption": "The 29th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "29",
+     "title": "Deathly Hallows Part 29"
+    },
+    "2131402209040662798": {
+     "created_at": "2026-12-11T14:54:20.000Z",
+     "caption": "The 30th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "30",
+     "title": "Deathly Hallows Part 30"
+    },
+    "2131777297124610096": {
+     "created_at": "2026-12-12T15:44:48.000Z",
+     "caption": "The 31st Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "31",
+     "title": "Deathly Hallows Part 31"
+    },
+    "2132125677407379729": {
+     "created_at": "2026-12-13T14:49:09.000Z",
+     "caption": "The 32nd Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "32",
+     "title": "Deathly Hallows Part 32"
     }
    }
   },
@@ -7810,8 +8061,8 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2131020274527269296",
-   "updated": "2026-12-07",
+   "newest_post_id": "2132451986150977669",
+   "updated": "2026-12-14",
    "arcs": [
     {
      "id": "scenes",
@@ -7967,6 +8218,126 @@
      "slug": "at-least-the-book-is-selling",
      "summary": "At least the book is selling.",
      "date": "2026-12-10"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131100138223579566"
+     ],
+     "title": "All Hermoines are cute, no matter the universe",
+     "slug": "all-hermoines-are-cute-no-matter-the-universe",
+     "summary": "All Hermoines are cute, no matter the universe.",
+     "date": "2026-12-10"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131254392917774734"
+     ],
+     "title": "Oh look",
+     "slug": "oh-look",
+     "summary": "Oh look. She has a fan.",
+     "date": "2026-12-11"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131400964070621631"
+     ],
+     "title": "Time for grandad to spend time with the kids",
+     "slug": "time-for-grandad-to-spend-time-with-the-kids",
+     "summary": "Time for grandad to spend time with the kids. And Narcissa's hair went gray.",
+     "date": "2026-12-11"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131568629984759983"
+     ],
+     "title": "Meant to post it like this",
+     "slug": "meant-to-post-it-like-this",
+     "summary": "Meant to post it like this.",
+     "date": "2026-12-12"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131767669598921067"
+     ],
+     "title": "Poor Ron",
+     "slug": "poor-ron",
+     "summary": "Poor Ron",
+     "date": "2026-12-12"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131848137769939288"
+     ],
+     "title": "No one must know",
+     "slug": "no-one-must-know",
+     "summary": "No one must know.",
+     "date": "2026-12-12"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2131924765850182061"
+     ],
+     "title": "In her defense it is a catchy tune",
+     "slug": "in-her-defense-it-is-a-catchy-tune",
+     "summary": "In her defense it is a catchy tune.",
+     "date": "2026-12-13"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132124029842817457"
+     ],
+     "title": "Dishing out tough love",
+     "slug": "dishing-out-tough-love",
+     "summary": "Dishing out tough love",
+     "date": "2026-12-13"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132202756027109887"
+     ],
+     "title": "Apparation is nasty",
+     "slug": "apparation-is-nasty",
+     "summary": "Apparation is nasty.",
+     "date": "2026-12-13"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132283783487643770"
+     ],
+     "title": "No malfoid appears in this comic, but he does come into play very soon",
+     "slug": "no-malfoid-appears-in-this-comic-but-he-does-come-into-play-very-soon",
+     "summary": "No malfoid appears in this comic, but he does come into play very soon.",
+     "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132353893506158939"
+     ],
+     "title": "Welcome back Dr",
+     "slug": "welcome-back-dr",
+     "summary": "Welcome back Dr. Granger And welcome back Cedric",
+     "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132451986150977669"
+     ],
+     "title": "A cursed child",
+     "slug": "a-cursed-child",
+     "summary": "A cursed child",
+     "date": "2026-12-14"
     }
    ],
    "skipped": {
@@ -8058,6 +8429,66 @@
      "created_at": "2026-12-10T13:36:40.000Z",
      "caption": "At least the book is selling.",
      "title": "At least the book is selling"
+    },
+    "2131100138223579566": {
+     "created_at": "2026-12-10T18:54:01.000Z",
+     "caption": "All Hermoines are cute, no matter the universe.",
+     "title": "All Hermoines are cute, no matter the universe"
+    },
+    "2131254392917774734": {
+     "created_at": "2026-12-11T05:06:58.000Z",
+     "caption": "Oh look. She has a fan.",
+     "title": "Oh look"
+    },
+    "2131400964070621631": {
+     "created_at": "2026-12-11T14:49:24.000Z",
+     "caption": "Time for grandad to spend time with the kids. And Narcissa's hair went gray.",
+     "title": "Time for grandad to spend time with the kids"
+    },
+    "2131568629984759983": {
+     "created_at": "2026-12-12T01:55:38.000Z",
+     "caption": "Meant to post it like this.",
+     "title": "Meant to post it like this"
+    },
+    "2131767669598921067": {
+     "created_at": "2026-12-12T15:06:33.000Z",
+     "caption": "Poor Ron",
+     "title": "Poor Ron"
+    },
+    "2131848137769939288": {
+     "created_at": "2026-12-12T20:26:18.000Z",
+     "caption": "No one must know.",
+     "title": "No one must know"
+    },
+    "2131924765850182061": {
+     "created_at": "2026-12-13T01:30:48.000Z",
+     "caption": "In her defense it is a catchy tune.",
+     "title": "In her defense it is a catchy tune"
+    },
+    "2132124029842817457": {
+     "created_at": "2026-12-13T14:42:36.000Z",
+     "caption": "Dishing out tough love",
+     "title": "Dishing out tough love"
+    },
+    "2132202756027109887": {
+     "created_at": "2026-12-13T19:55:26.000Z",
+     "caption": "Apparation is nasty.",
+     "title": "Apparation is nasty"
+    },
+    "2132283783487643770": {
+     "created_at": "2026-12-14T01:17:24.000Z",
+     "caption": "No malfoid appears in this comic, but he does come into play very soon.",
+     "title": "No malfoid appears in this comic, but he does come into play very soon"
+    },
+    "2132353893506158939": {
+     "created_at": "2026-12-14T05:56:00.000Z",
+     "caption": "Welcome back Dr. Granger And welcome back Cedric",
+     "title": "Welcome back Dr"
+    },
+    "2132451986150977669": {
+     "created_at": "2026-12-14T12:25:47.000Z",
+     "caption": "A cursed child",
+     "title": "A cursed child"
     }
    }
   },
@@ -8078,8 +8509,8 @@
     "name": "StarAI"
    },
    "source_query": "from:StarAIStarAI -is:retweet",
-   "newest_post_id": "2129916498965590108",
-   "updated": "2026-12-07",
+   "newest_post_id": "2132455887285461210",
+   "updated": "2026-12-14",
    "arcs": [
     {
      "id": "issue-001",
@@ -8322,6 +8753,36 @@
      "title": "New Pages Part 1",
      "summary": "New Pages 😉 Should i really continue it like this? 🙈 I feel unsure somehow...",
      "date": "2026-12-07"
+    },
+    {
+     "arc": "new-pages",
+     "part": "2",
+     "post_ids": [
+      "2130246668293427565"
+     ],
+     "title": "New Pages Part 2",
+     "summary": "It gets warm in here or is it just me? 🥵🥰 Pictures in the end 😉",
+     "date": "2026-12-08"
+    },
+    {
+     "arc": "new-pages",
+     "part": "3",
+     "post_ids": [
+      "2130609396107333762"
+     ],
+     "title": "New Pages Part 3",
+     "summary": "Christmas Setting",
+     "date": "2026-12-09"
+    },
+    {
+     "arc": "new-pages",
+     "part": "4",
+     "post_ids": [
+      "2132455887285461210"
+     ],
+     "title": "New Pages Part 4",
+     "summary": "Sorry for posting not as often. I am in a creative down at the moment 🙈😟",
+     "date": "2026-12-14"
     }
    ],
    "skipped": {
@@ -8483,6 +8944,27 @@
      "arc": "new-pages",
      "part": "1",
      "title": "New Pages Part 1"
+    },
+    "2130246668293427565": {
+     "created_at": "2026-12-08T10:22:38.000Z",
+     "caption": "It gets warm in here or is it just me? 🥵🥰 Pictures in the end 😉",
+     "arc": "new-pages",
+     "part": "2",
+     "title": "New Pages Part 2"
+    },
+    "2130609396107333762": {
+     "created_at": "2026-12-09T10:23:59.000Z",
+     "caption": "Christmas Setting",
+     "arc": "new-pages",
+     "part": "3",
+     "title": "New Pages Part 3"
+    },
+    "2132455887285461210": {
+     "created_at": "2026-12-14T12:41:17.000Z",
+     "caption": "Sorry for posting not as often. I am in a creative down at the moment 🙈😟",
+     "arc": "new-pages",
+     "part": "4",
+     "title": "New Pages Part 4"
     }
    }
   }
