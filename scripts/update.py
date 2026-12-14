@@ -17,7 +17,10 @@ arc can be another section on that author page. Cliff Cosmic's Malfoid Comics
 is the same kind of page, with snippets instead of numbered parts: one page
 per post, oldest first, titled from the caption. A video on a snippet page is
 vendored the same way as a letter video. Those pages show the author's
-panels in order and the short caption that labels the page. They do not copy
+panels in order, one at a time, and the short caption that labels the page.
+Icon buttons move to the previous or next panel and to the previous or next
+chapter. Arrow keys and a horizontal swipe move between panels. The buttons
+are links, so chapter changes work without JavaScript. They do not copy
 post prose. Each comic page includes the same hidden embed for every post
 whose panels it shows. The series page does not.
 The panels live under the series media_dir. The sidecar holds captions and
@@ -1669,6 +1672,7 @@ def year_skip_reason(p):
 STATUS_RE = re.compile(r'/(?:status|statuses)/\d+')
 TCO_TAIL_RE = re.compile(r'\s*(https://t\.co/\w+)\s*$')
 LETTER_CSS_MARK = '/* extracted letters */\n'
+COMIC_READER_MARK = '/* comic reader */\n'
 
 
 def entities_of(p):
@@ -3965,7 +3969,7 @@ def media_src(path, prefix):
     return (prefix or '') + path
 
 
-def letter_media_html(item, prefix='', figure_class='letter-media'):
+def letter_media_html(item, prefix='', figure_class='letter-media', loading='lazy'):
     alt = item.get('alt_text') or ''
     width = item.get('width')
     height = item.get('height')
@@ -3985,7 +3989,9 @@ def letter_media_html(item, prefix='', figure_class='letter-media'):
         img += ' width="%s"' % esc(str(width))
     if height:
         img += ' height="%s"' % esc(str(height))
-    img += ' loading="lazy" decoding="async">'
+    if loading not in ('lazy', 'eager'):
+        loading = 'lazy'
+    img += ' loading="%s" decoding="async">' % loading
     link = item.get('x_media_permalink')
     if link:
         inner = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(link), img)
@@ -4006,8 +4012,54 @@ def comic_alt(series, ch, item):
     return '%s, panel %s. Art by %s (@%s).' % (title, n, name, handle)
 
 
-def comic_entry_lines(series, ch, slug, prev, nxt, side):
-    """One comic page: the author's panels in order, then the original post."""
+READER_LABELS = {
+    'chapter-prev': 'Previous chapter',
+    'image-prev': 'Previous image',
+    'image-next': 'Next image',
+    'chapter-next': 'Next chapter',
+}
+READER_GLYPHS = {
+    'image-prev': '<path d="M14.5 6.5 8.5 12l6 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    'image-next': '<path d="M9.5 6.5 15.5 12l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    'chapter-prev': '<path d="M7 6.5v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 6.8 9.5 12l8 5.2z" fill="currentColor"/>',
+    'chapter-next': '<path d="M17 6.5v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 6.8 14.5 12l-8 5.2z" fill="currentColor"/>',
+}
+
+
+def reader_glyph(kind):
+    return ('<svg class="reader-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">%s</svg>'
+            % READER_GLYPHS[kind])
+
+
+def reader_control(kind, href, tab):
+    """A round icon button. A real link when there is somewhere to go."""
+    label = READER_LABELS[kind]
+    icon = reader_glyph(kind)
+    extra = ' tabindex="-1"' if tab else ''
+    if href:
+        return ('<a class="reader-btn" data-nav="%s" href="%s" aria-label="%s" title="%s"%s>%s</a>'
+                % (kind, esc(href), esc(label), esc(label), extra, icon))
+    return ('<button type="button" class="reader-btn" data-nav="%s" aria-label="%s" title="%s" disabled%s>%s</button>'
+            % (kind, esc(label), esc(label), extra, icon))
+
+
+def reader_bar(index, total, links, bottom):
+    cls = 'reader-bar reader-bar-bottom' if bottom else 'reader-bar'
+    hidden = ' aria-hidden="true"' if bottom else ''
+    count = '<span class="reader-count" aria-label="Image %d of %d">%d / %d</span>' % (
+        index, total, index, total)
+    parts = [
+        reader_control('chapter-prev', links['chapter-prev'], bottom),
+        reader_control('image-prev', links['image-prev'], bottom),
+        count,
+        reader_control('image-next', links['image-next'], bottom),
+        reader_control('chapter-next', links['chapter-next'], bottom),
+    ]
+    return '<nav class="%s" aria-label="Reader controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
+
+
+def comic_page_media(ch, side):
+    """Panels for one comic page, in reading order. No post body."""
     ids = [str(x) for x in (ch.get('post_ids') or [])]
     if not ids:
         sys.exit('comic page %s has no post id' % ch.get('title'))
@@ -4021,9 +4073,34 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
         media.extend(rec.get('media') or [])
     if not media:
         sys.exit('comic page %s has no panels' % ids[0])
+    return ids, media
+
+
+def comic_entry_lines(series, ch, slug, prev, nxt, side):
+    """One comic page: one panel at a time, then the original post.
+
+    Chapter buttons are links to the neighboring pages. Image buttons are
+    links too: another panel on this page, or the last or first panel of the
+    neighboring chapter. A missing neighbor is a disabled button.
+    """
+    ids, media = comic_page_media(ch, side)
     prefix = '../' * entry_depth(slug)
+    total = len(media)
+    chapter_prev = ''
+    chapter_next = ''
+    prev_last = ''
+    next_first = ''
+    if prev is not None:
+        _ch, _label, prev_slug = prev
+        chapter_prev = prefix + prev_slug + '/'
+        _prev_ids, prev_media = comic_page_media(_ch, side)
+        prev_last = '%s%s/#panel-%d' % (prefix, prev_slug, len(prev_media))
+    if nxt is not None:
+        _ch, _label, nxt_slug = nxt
+        chapter_next = prefix + nxt_slug + '/'
+        next_first = chapter_next + '#panel-1'
     lines = ['<div class="comic">']
-    for item in media:
+    for index, item in enumerate(media, start=1):
         shown = dict(item)
         shown['alt_text'] = comic_alt(series, ch, item)
         figure = 'comic-panel letter-media'
@@ -4031,24 +4108,36 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
         height = item.get('height') or 0
         if height and width and height > width:
             figure += ' portrait'
-        lines.append(letter_media_html(shown, prefix, figure))
+        if index == 1:
+            image_prev = prev_last
+        else:
+            image_prev = '#panel-%d' % (index - 1)
+        if index == total:
+            image_next = next_first
+        else:
+            image_next = '#panel-%d' % (index + 1)
+        links = {
+            'chapter-prev': chapter_prev,
+            'image-prev': image_prev,
+            'image-next': image_next,
+            'chapter-next': chapter_next,
+        }
+        lines.append(
+            '<section class="comic-frame" id="panel-%d" tabindex="-1" aria-label="Image %d of %d">'
+            % (index, index, total))
+        lines.append(reader_bar(index, total, links, False))
+        lines.append(letter_media_html(shown, prefix, figure, 'eager' if index == 1 else 'lazy'))
+        lines.append(reader_bar(index, total, links, True))
+        lines.append('</section>')
     lines.append('</div>')
     handle = credit_username(series, ch)
     lost = bool(ch.get('lost_post'))
-    links = []
+    foot = []
     if not lost:
-        links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
-                 % (esc(handle), esc(pid)) for pid in ids]
-    if prev is not None:
-        _ch, _label, prev_slug = prev
-        links.append('<a href="%s">← %s</a>' % (
-            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
-    if nxt is not None:
-        _ch, _label, nxt_slug = nxt
-        links.append('<a href="%s">%s →</a>' % (
-            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
-    links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
-    lines.append('<p class="orig">%s</p>' % ' · '.join(links))
+        foot = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
+                % (esc(handle), esc(pid)) for pid in ids]
+    foot.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
+    lines.append('<p class="orig">%s</p>' % ' · '.join(foot))
     note = archive_note_html(ch, chapter_arc(series, ch))
     if note:
         lines.append(note)
@@ -4639,6 +4728,19 @@ def progress_js_version():
     return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:10]
 
 
+def comic_reader_version():
+    path = os.path.join(ROOT, 'assets', 'comic-reader.js')
+    if not os.path.isfile(path):
+        sys.exit('missing assets/comic-reader.js')
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:10]
+
+
+def comic_reader_tag(asset_depth):
+    """Page-relative script. asset_depth is how many directories up the repo root is."""
+    src = ('../' * asset_depth) + 'assets/comic-reader.js?v=' + comic_reader_version()
+    return '<script src="%s"></script>\n' % esc(src)
+
+
 def progress_tags(payload, depth):
     raw = json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
     raw = raw.replace('<', '\\u003c')
@@ -4763,8 +4865,16 @@ def build(d):
     css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
     # Letter rules are appended after this marker. Other pages keep the CSS
     # that was already inlined, so a rebuild does not touch them.
-    cut = css_all.find(LETTER_CSS_MARK)
-    css_base = css_all if cut == -1 else css_all[:cut]
+    # Comic reader rules sit after that, and only comic pages inline them.
+    reader_at = css_all.find(COMIC_READER_MARK)
+    if reader_at == -1:
+        css_pages = css_all
+        css_reader = ''
+    else:
+        css_pages = css_all[:reader_at]
+        css_reader = css_all[reader_at:]
+    cut = css_pages.find(LETTER_CSS_MARK)
+    css_base = css_pages if cut == -1 else css_pages[:cut]
     updated = d.get('updated', '')
     takedown = ('If you wrote one of these and want this page changed or taken down, ask '
                 '<a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> '
@@ -4907,6 +5017,8 @@ def build(d):
                 up = '../' * depth
                 if comic:
                     entry_body = comic_entry_lines(series, ch, slug, prev, nxt, side)
+                    if not css_reader:
+                        sys.exit('comic reader styles are missing from assets/style.css')
                 else:
                     entry_body = extracted_entry_lines(series, ch, slug, prev, nxt, side)
                 entry_footer = reader_footer(series, prof, handle, takedown, depth)
@@ -4933,13 +5045,14 @@ def build(d):
                     credit = credit_embed_html(
                         series, ch.get('post_ids') or [],
                         credit_username(series, ch) if comic else None)
+                entry_script = credit + (comic_reader_tag(depth + 1) if comic else '')
                 entry = render_page(
-                    css=css_all,
+                    css=css_pages + (css_reader if comic else ''),
                     title=entry_title, desc=entry_desc,
                     canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
                     kicker=kicker,
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
-                    footer=entry_footer, script=credit,
+                    footer=entry_footer, script=entry_script,
                     meta='Last checked %s.' % esc(series.get('updated') or updated))
                 if comic and ch.get('lost_post'):
                     if ('class="twitter-tweet"' in entry or 'platform.twitter.com/widgets.js' in entry
@@ -4956,6 +5069,9 @@ def build(d):
                     if '<div class="comic">' not in entry or (
                             not ch.get('lost_post') and 'Original post on X' not in entry):
                         sys.exit('comic page is missing its panels or the original post')
+                    for label in READER_LABELS.values():
+                        if 'aria-label="%s"' % label not in entry or 'title="%s"' % label not in entry:
+                            sys.exit('comic page %s is missing the %s button' % (slug, label))
                 elif '<div class="letter">' not in entry:
                     sys.exit('extracted entry page has no text')
                 entry = attach_progress(
@@ -5725,6 +5841,87 @@ def check_reading_progress(d):
             sys.exit('self-test: %s is not tracked from its article links' % sid)
         if 'platform.twitter.com/widgets.js' in text:
             sys.exit('self-test: %s progress page loaded widgets.js' % sid)
+
+
+def assert_comic_reader_pages(d):
+    """Every comic page renders the four icon buttons, above and below the panel."""
+    js_path = os.path.join(ROOT, 'assets', 'comic-reader.js')
+    js = open(js_path, encoding='utf-8').read()
+    if re.search(r'=>|\bconst\b|\blet\b|`', js):
+        sys.exit('self-test: comic reader script is not ES5')
+    for needle in ('ArrowLeft', 'ArrowRight', 'touchend'):
+        if needle not in js:
+            sys.exit('self-test: comic reader script is missing %s' % needle)
+    ver = comic_reader_version()
+    labels = ('Previous image', 'Next image', 'Previous chapter', 'Next chapter')
+    disabled = {}
+    for nav in ('chapter-prev', 'image-prev', 'chapter-next', 'image-next'):
+        disabled[nav] = re.compile(
+            r'<button type="button" class="reader-btn" data-nav="%s" '
+            r'aria-label="[^"]*" title="[^"]*" disabled>' % nav)
+    seen = 0
+    for series in d['series']:
+        if series.get('kind') != 'comic':
+            continue
+        ordered = ordered_entries(series)
+        if not ordered:
+            sys.exit('self-test: %s has no comic pages' % series.get('id'))
+        for i, (_ch, _label, slug) in enumerate(ordered):
+            path = os.path.join(ROOT, series_dir(series), slug, 'index.html')
+            if not os.path.isfile(path):
+                sys.exit('self-test: missing comic page %s/%s; run --build' % (series['id'], slug))
+            page = open(path, encoding='utf-8').read()
+            where = '%s/%s' % (series['id'], slug)
+            for label in labels:
+                if ('aria-label="%s"' % label) not in page or ('title="%s"' % label) not in page:
+                    sys.exit('self-test: %s is missing the %s button' % (where, label))
+            if page.count('class="reader-btn"') < 8 or page.count('class="reader-glyph"') < 8:
+                sys.exit('self-test: %s does not render four icon buttons above and below the panel' % where)
+            n = page.count('class="comic-frame"')
+            if n < 1 or ('1 / %d' % n) not in page or ('%d / %d' % (n, n)) not in page:
+                sys.exit('self-test: %s image counter is wrong' % where)
+            if n > 1 and 'href="#panel-2"' not in page:
+                sys.exit('self-test: %s image buttons do not move within the page' % where)
+            if 'comic-reader.js?v=%s' % ver not in page:
+                sys.exit('self-test: %s does not load the comic reader script' % where)
+            if 'min-height:44px' not in page or '.reader-bar{' not in page:
+                sys.exit('self-test: %s is missing comic reader styles' % where)
+            if '<h1>' not in page:
+                sys.exit('self-test: %s lost its title' % where)
+            if i == 0:
+                if not disabled['chapter-prev'].search(page) or not disabled['image-prev'].search(page):
+                    sys.exit('self-test: %s does not disable the previous controls' % where)
+            elif 'data-nav="chapter-prev" href="' not in page:
+                sys.exit('self-test: %s previous chapter button is not a link' % where)
+            if i + 1 == len(ordered):
+                if not disabled['chapter-next'].search(page) or not disabled['image-next'].search(page):
+                    sys.exit('self-test: %s does not disable the next controls' % where)
+            elif 'data-nav="chapter-next" href="' not in page:
+                sys.exit('self-test: %s next chapter button is not a link' % where)
+            seen += 1
+    if seen < 5:
+        sys.exit('self-test: comic reader was checked on %d pages' % seen)
+    letter = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'), encoding='utf-8').read()
+    if 'reader-btn' in letter or 'comic-reader.js' in letter or 'min-height:44px' in letter:
+        sys.exit('self-test: a letter page picked up comic reader controls')
+    toc = open(os.path.join(ROOT, 'harrydraconias-malfoid-comics', 'index.html'), encoding='utf-8').read()
+    if 'reader-btn' in toc or 'comic-reader.js' in toc:
+        sys.exit('self-test: the comics contents page gained reader buttons')
+    multi = open(os.path.join(
+        ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'), encoding='utf-8').read()
+    if multi.count('class="comic-frame"') < 2 or 'href="#panel-2"' not in multi or '1 / 4' not in multi:
+        sys.exit('self-test: Year 1 part 1 does not page between images')
+    single = open(os.path.join(
+        ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-28', 'index.html'), encoding='utf-8').read()
+    if single.count('class="comic-frame"') != 1 or '1 / 1' not in single:
+        sys.exit('self-test: Deathly Hallows part 28 is not a single image')
+    if ('href="../../deathly-hallows/part-29/#panel-1"' not in single
+            or 'data-nav="chapter-next" href="../../deathly-hallows/part-29/"' not in single):
+        sys.exit('self-test: a single-image page does not point at the next chapter')
+    if not re.search(r'href="\.\./\.\./deathly-hallows/part-27/#panel-\d+"', single):
+        sys.exit('self-test: a single-image page does not point Previous image at the previous chapter')
+    if 'data-nav="chapter-prev" href="../../deathly-hallows/part-27/"' not in single:
+        sys.exit('self-test: a single-image page lost the previous chapter link')
 
 
 def self_test(d):
@@ -8579,6 +8776,7 @@ def self_test(d):
 
     check_series_previews(d)
     check_reading_progress(d)
+    assert_comic_reader_pages(d)
 
     print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
           % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))
