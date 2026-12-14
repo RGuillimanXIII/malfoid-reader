@@ -8200,7 +8200,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132544696400728402",
+   "newest_post_id": "2132585453211762805",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8497,6 +8497,16 @@
      "slug": "some-habits-are-genetic",
      "summary": "Some habits are genetic.",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132585453211762805"
+     ],
+     "title": "Wizard pta meetings",
+     "slug": "wizard-pta-meetings",
+     "summary": "Wizard pta meetings",
+     "date": "2026-12-14"
     }
    ],
    "skipped": {
@@ -8660,6 +8670,11 @@
      "created_at": "2026-12-14T18:34:11.000Z",
      "caption": "Some habits are genetic.",
      "title": "Some habits are genetic"
+    },
+    "2132585453211762805": {
+     "created_at": "2026-12-14T21:16:08.000Z",
+     "caption": "Wizard pta meetings",
+     "title": "Wizard pta meetings"
     }
    }
   },
