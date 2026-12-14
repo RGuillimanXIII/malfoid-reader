@@ -4148,13 +4148,19 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
     lines.append('</div>')
     handle = credit_username(series, ch)
     lost = bool(ch.get('lost_post'))
+    source = status_source(media) if lost else None
     foot = []
     if not lost:
         foot = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
                 % (esc(handle), esc(pid)) for pid in ids]
+    elif source:
+        user, pid = source
+        foot.append(
+            '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Source post on X</a>'
+            % (esc(user), esc(pid)))
     foot.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(foot))
-    note = archive_note_html(ch, chapter_arc(series, ch))
+    note = archive_note_html(ch, chapter_arc(series, ch), source)
     if note:
         lines.append(note)
     return '\n'.join(lines)
@@ -4177,8 +4183,35 @@ def credit_username(series, ch):
     return handle
 
 
-def archive_note_html(ch, arc):
-    """Small line on a page whose source account is gone and whose art was archived."""
+STATUS_SOURCE_RE = re.compile(
+    r'^https://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status/(\d+)/?$'
+)
+
+
+def status_source(media):
+    """X post named as the image source when the original status id was not recovered.
+
+    Every panel on the page has to name the same post. A download URL from the
+    artwork archive is not a status, so those pages stay unchanged.
+    """
+    found = None
+    for item in media or []:
+        match = STATUS_SOURCE_RE.match((item.get('source_url') or '').strip())
+        if not match:
+            continue
+        pair = (match.group(1), match.group(2))
+        if found and found != pair:
+            sys.exit('comic page names two source posts')
+        found = pair
+    return found
+
+
+def archive_note_html(ch, arc, source=None):
+    """Small line on a page whose source account is gone and whose art was archived.
+
+    source is (username, post id) when a later post re-shared the image and
+    the original status id was not recovered. That post is the source credit.
+    """
     url = (arc or {}).get('archive_url') or ''
     if not url:
         return ''
@@ -4189,7 +4222,13 @@ def archive_note_html(ch, arc):
     if not who:
         sys.exit('archive note has no account')
     link = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(url), esc(label))
-    if ch.get('lost_post'):
+    if ch.get('lost_post') and source:
+        user, pid = source
+        post = ('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">@%s</a>'
+                % (esc(user), esc(pid), esc(user)))
+        text = ('The @%s account was suspended, and this post\'s id was not recovered. '
+                'This image was re-shared by %s.' % (esc(who), post))
+    elif ch.get('lost_post'):
         text = ('The @%s account was suspended, and this post\'s id was not recovered. '
                 'This image is from %s.' % (esc(who), link))
     else:
@@ -8804,13 +8843,13 @@ def self_test(d):
         sys.exit('self-test: the archive section does not credit @gremlinfoid')
     archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
     current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
-    if len(archived) != 67 or len(current) != 2 or len(grem['chapters']) != 69:
+    if len(archived) != 74 or len(current) != 2 or len(grem['chapters']) != 76:
         sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
     if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
         sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
     recovered = [ch for ch in archived if not ch.get('lost_post')]
     losts = [ch for ch in archived if ch.get('lost_post')]
-    if len(recovered) != 34 or len(losts) != 33:
+    if len(recovered) != 34 or len(losts) != 40:
         sys.exit('self-test: archived split is %d recovered, %d lost' % (len(recovered), len(losts)))
     rec_ids = [ch['post_ids'][0] for ch in recovered]
     if rec_ids != sorted(rec_ids, key=int):
@@ -8829,7 +8868,7 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Gremfoid sidecar stores a post body')
         grem_images.extend(rec.get('media') or [])
-    if len(grem_images) != 69:
+    if len(grem_images) != 76:
         sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
 
     def grem_page(slug):
@@ -8860,11 +8899,55 @@ def self_test(d):
         sys.exit('self-test: a lost archive page embeds a missing post')
     if 'not recovered' not in lost_html or 'The Malfoid Artwork Archive' not in lost_html:
         sys.exit('self-test: a lost archive page is missing its note')
+    if losts[0].get('post_ids') != ['404-01']:
+        sys.exit('self-test: the first lost archive page changed')
+    reshare = 'https://x.com/4rchangel07/status/2132566371385196551'
+    want_tail = [
+        ('2132566371385196551-01', 'am wizard.', 'am-wizard', '2132566371385196551-01.jpg'),
+        ('2132566371385196551-03', "don't tell Snape.", 'don-t-tell-snape', '2132566371385196551-03.jpg'),
+        ('2132566371385196551-04', 'Inflatus!', 'inflatus', '2132566371385196551-04.jpg'),
+        ('2132566371385196551-13', 'boo!', 'boo', '2132566371385196551-13.jpg'),
+        ('2132566371385196551-14', 'dementor! dementor!', 'dementor-dementor', '2132566371385196551-14.jpg'),
+        ('2132566371385196551-17', 'Slytherin umbrella', 'slytherin-umbrella', '2132566371385196551-17.jpg'),
+        ('2132566371385196551-19', 'Target practice', 'target-practice', '2132566371385196551-19.jpg'),
+    ]
+    tail = archived[-len(want_tail):]
+    if [ch.get('post_ids') for ch in tail] != [[row[0]] for row in want_tail]:
+        sys.exit('self-test: reshared archive pages are not at the end of the archive')
+    for ch, (pid, title, slug, filename) in zip(tail, want_tail):
+        if (ch.get('title') != title or ch.get('slug') != slug or not ch.get('lost_post')
+                or ch.get('needs_review') or ch.get('date') or ch.get('text')
+                or ch.get('arc') != 'archived' or len(ch) != 5):
+            sys.exit('self-test: reshared archive page %s is modeled wrong' % pid)
+        page = grem_page(slug)
+        if (filename not in page or reshare not in page or 're-shared by' not in page
+                or 'Source post on X' not in page or page.count('<img ') != 1):
+            sys.exit('self-test: reshared archive page %s does not credit the source post' % pid)
+        if ('class="twitter-tweet"' in page or 'widgets.js' in page
+                or 'Original post on X' in page or 'The Malfoid Artwork Archive' in page
+                or 'gremlinfoid/status/' in page):
+            sys.exit('self-test: reshared archive page %s embeds a post or cites the artwork archive' % pid)
+        rec = grem_side.get(pid) or {}
+        media = rec.get('media') or []
+        if (rec.get('text') or rec.get('caption') != title or len(media) != 1
+                or media[0].get('file') != 'media/' + filename
+                or media[0].get('source_url') != reshare
+                or media[0].get('downloaded_from') != reshare):
+            sys.exit('self-test: reshared archive media %s is stored wrong' % pid)
     grem_toc = open(os.path.join(ROOT, 'gremfoids-malfoid-comics', 'index.html'), encoding='utf-8').read()
     if 'Archived (as @gremlinfoid)' not in grem_toc or 'X prison was merely a minor inconvenience' not in grem_toc:
         sys.exit('self-test: Gremfoid contents are missing a section')
     if grem_toc.find('Archived (as @gremlinfoid)') > grem_toc.find('Gremlinfoid Escapes Prison'):
         sys.exit('self-test: the archive section is not first')
+    if (grem_toc.find('>am wizard.<') < grem_toc.find('Gremlinfoid archive #29')
+            or grem_toc.find('>Target practice<') > grem_toc.find('Gremlinfoid Escapes Prison')
+            or grem_toc.find('>am wizard.<') > grem_toc.find('>don&#x27;t tell Snape.<')
+            or grem_toc.find('>don&#x27;t tell Snape.<') > grem_toc.find('>Inflatus!<')
+            or grem_toc.find('>Inflatus!<') > grem_toc.find('>boo!<')
+            or grem_toc.find('>boo!<') > grem_toc.find('>dementor! dementor!<')
+            or grem_toc.find('>dementor! dementor!<') > grem_toc.find('>Slytherin umbrella<')
+            or grem_toc.find('>Slytherin umbrella<') > grem_toc.find('>Target practice<')):
+        sys.exit('self-test: reshared archive pages are out of order in the contents')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="comic">', 'not yet placed'):
         if banned in grem_toc:
             sys.exit('self-test: Gremfoid contents contain %s' % banned)

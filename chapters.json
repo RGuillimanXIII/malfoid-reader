@@ -9792,6 +9792,69 @@
      "lost_post": true
     },
     {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-01"
+     ],
+     "title": "am wizard.",
+     "slug": "am-wizard",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-03"
+     ],
+     "title": "don't tell Snape.",
+     "slug": "don-t-tell-snape",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-04"
+     ],
+     "title": "Inflatus!",
+     "slug": "inflatus",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-13"
+     ],
+     "title": "boo!",
+     "slug": "boo",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-14"
+     ],
+     "title": "dementor! dementor!",
+     "slug": "dementor-dementor",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-17"
+     ],
+     "title": "Slytherin umbrella",
+     "slug": "slytherin-umbrella",
+     "lost_post": true
+    },
+    {
+     "arc": "archived",
+     "post_ids": [
+      "2132566371385196551-19"
+     ],
+     "title": "Target practice",
+     "slug": "target-practice",
+     "lost_post": true
+    },
+    {
      "arc": "pages",
      "post_ids": [
       "2132545814966788214"
