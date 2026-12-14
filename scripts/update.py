@@ -4033,9 +4033,12 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
             figure += ' portrait'
         lines.append(letter_media_html(shown, prefix, figure))
     lines.append('</div>')
-    handle = series['author']['username']
-    links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
-             % (esc(handle), esc(pid)) for pid in ids]
+    handle = credit_username(series, ch)
+    lost = bool(ch.get('lost_post'))
+    links = []
+    if not lost:
+        links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
+                 % (esc(handle), esc(pid)) for pid in ids]
     if prev is not None:
         _ch, _label, prev_slug = prev
         links.append('<a href="%s">← %s</a>' % (
@@ -4046,7 +4049,48 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
             esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch, ch))))
     links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(links))
+    note = archive_note_html(ch, chapter_arc(series, ch))
+    if note:
+        lines.append(note)
     return '\n'.join(lines)
+
+
+def chapter_arc(series, ch):
+    arc_id = ch.get('arc')
+    for arc in series.get('arcs') or []:
+        if arc.get('id') == arc_id:
+            return arc
+    return {}
+
+
+def credit_username(series, ch):
+    """Handle for the original post. An archived page can name the old account."""
+    arc = chapter_arc(series, ch)
+    handle = ch.get('credit_username') or arc.get('credit_username') or series['author']['username']
+    if not re.match(r'^[A-Za-z0-9_]{1,15}$', handle or ''):
+        sys.exit('credit embed handle is not a username: %s' % handle)
+    return handle
+
+
+def archive_note_html(ch, arc):
+    """Small line on a page whose source account is gone and whose art was archived."""
+    url = (arc or {}).get('archive_url') or ''
+    if not url:
+        return ''
+    if not url.startswith('https://') or any(c in url for c in ' "<>'):
+        sys.exit('unsafe archive url')
+    label = (arc or {}).get('archive_name') or 'The Malfoid Artwork Archive'
+    who = (arc or {}).get('credit_username') or ''
+    if not who:
+        sys.exit('archive note has no account')
+    link = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(url), esc(label))
+    if ch.get('lost_post'):
+        text = ('The @%s account was suspended, and this post\'s id was not recovered. '
+                'This image is from %s.' % (esc(who), link))
+    else:
+        text = ('The @%s account was suspended. These images are from %s.'
+                % (esc(who), link))
+    return '<p class="orig">%s</p>' % text
 
 
 def extracted_entry_lines(series, ch, slug, prev, nxt, side):
@@ -4882,7 +4926,13 @@ def build(d):
                 # Every post id whose text or panels this page shows. A later
                 # part, chapter, or comic page picked up by ingest goes through
                 # here, so the embed is not a one-time edit of the HTML.
-                credit = credit_embed_html(series, ch.get('post_ids') or [])
+                if comic and ch.get('lost_post'):
+                    # No status id survived, so there is no post to embed.
+                    credit = ''
+                else:
+                    credit = credit_embed_html(
+                        series, ch.get('post_ids') or [],
+                        credit_username(series, ch) if comic else None)
                 entry = render_page(
                     css=css_all,
                     title=entry_title, desc=entry_desc,
@@ -4891,13 +4941,20 @@ def build(d):
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
                     footer=entry_footer, script=credit,
                     meta='Last checked %s.' % esc(series.get('updated') or updated))
-                assert_credit_embed(
-                    entry, series, ch.get('post_ids') or [],
-                    '%s/%s' % (series_dir(series), slug))
+                if comic and ch.get('lost_post'):
+                    if ('class="twitter-tweet"' in entry or 'platform.twitter.com/widgets.js' in entry
+                            or 'Original post on X' in entry):
+                        sys.exit('lost archive page %s must not embed or link a missing post' % slug)
+                else:
+                    assert_credit_embed(
+                        entry, series, ch.get('post_ids') or [],
+                        '%s/%s' % (series_dir(series), slug),
+                        credit_username(series, ch) if comic else None)
                 if comic:
                     if '<div class="letter">' in entry:
                         sys.exit('comic page must not copy a post body')
-                    if '<div class="comic">' not in entry or 'Original post on X' not in entry:
+                    if '<div class="comic">' not in entry or (
+                            not ch.get('lost_post') and 'Original post on X' not in entry):
                         sys.exit('comic page is missing its panels or the original post')
                 elif '<div class="letter">' not in entry:
                     sys.exit('extracted entry page has no text')
@@ -5000,14 +5057,15 @@ CREDIT_BLOCK_RE = re.compile(
     re.S)
 
 
-def credit_embed_html(series, post_ids):
+def credit_embed_html(series, post_ids, handle=None):
     """Invisible official embeds for every post this page reproduces.
 
     One blockquote per id, in that order, and widgets.js once. The box is
     off-screen. It is not display:none, visibility:hidden, or loading=lazy,
     because widgets.js skips those. A contents page does not call this.
+    handle overrides the series author when the post belongs to an old account.
     """
-    handle = (series.get('author') or {}).get('username') or ''
+    handle = handle or (series.get('author') or {}).get('username') or ''
     if not re.match(r'^[A-Za-z0-9_]{1,15}$', handle):
         sys.exit('credit embed handle is not a username: %s' % handle)
     ids = []
@@ -5029,9 +5087,9 @@ def credit_embed_html(series, post_ids):
         % ('\n'.join(quotes), CREDIT_WIDGET_SCRIPT))
 
 
-def assert_credit_embed(page, series, post_ids, where):
+def assert_credit_embed(page, series, post_ids, where, handle=None):
     """The page credits exactly these status ids, hidden, with widgets.js once."""
-    handle = series['author']['username']
+    handle = handle or series['author']['username']
     want = [str(pid) for pid in (post_ids or [])]
     block = CREDIT_BLOCK_RE.search(page or '')
     if not block:
@@ -8428,6 +8486,96 @@ def self_test(d):
         sys.exit('self-test: a page with two posts loaded widgets.js twice')
     if 'display:none' in multi_html or 'visibility:hidden' in multi_html or 'loading=' in multi_html:
         sys.exit('self-test: the credit embed is hidden in a way widgets.js skips')
+    archive_credit = (
+        '<style>.x-credit{position:absolute;left:-10000px;top:0;width:550px;height:1px;'
+        'overflow:hidden;opacity:0;pointer-events:none}</style>\n'
+        + credit_embed_html({'author': {'username': 'Ada'}}, ['2115813195361243323'], 'gremlinfoid'))
+    assert_credit_embed(
+        archive_credit, {'author': {'username': 'Ada'}}, ['2115813195361243323'],
+        'archived credit', 'gremlinfoid')
+    if 'twitter.com/gremfoid/' in archive_credit:
+        sys.exit('self-test: an archived credit embed uses the new account')
+
+    grem = next(s for s in d['series'] if s['id'] == 'gremfoids-malfoid-comics')
+    want_blurb = (
+        'Chibi Malfoid comics and art by gremfoid (formerly Gremlinfoid), '
+        'including archived work from the suspended @gremlinfoid account.')
+    if grem.get('blurb') != want_blurb or grem.get('page_credit') != want_blurb:
+        sys.exit('self-test: Gremfoid description is wrong')
+    if grem.get('newest_post_id') != '2132575192559882316':
+        sys.exit('self-test: Gremfoid newest post is %s' % grem.get('newest_post_id'))
+    if [a.get('id') for a in grem.get('arcs') or []] != ['archived', 'pages']:
+        sys.exit('self-test: Gremfoid sections are out of order')
+    if grem['arcs'][0].get('title') != 'Archived (as @gremlinfoid)':
+        sys.exit('self-test: the archive section is mistitled')
+    if grem['arcs'][0].get('credit_username') != 'gremlinfoid':
+        sys.exit('self-test: the archive section does not credit @gremlinfoid')
+    archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
+    current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
+    if len(archived) != 67 or len(current) != 2 or len(grem['chapters']) != 69:
+        sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
+    if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
+        sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
+    recovered = [ch for ch in archived if not ch.get('lost_post')]
+    losts = [ch for ch in archived if ch.get('lost_post')]
+    if len(recovered) != 34 or len(losts) != 33:
+        sys.exit('self-test: archived split is %d recovered, %d lost' % (len(recovered), len(losts)))
+    rec_ids = [ch['post_ids'][0] for ch in recovered]
+    if rec_ids != sorted(rec_ids, key=int):
+        sys.exit('self-test: archived posts are not in post-id order')
+    if (current[0].get('post_ids') != ['2132545814966788214']
+            or current[0].get('title') != 'Gremlinfoid Escapes Prison'
+            or current[1].get('post_ids') != ['2132575192559882316']
+            or current[1].get('title') != 'X prison was merely a minor inconvenience'):
+        sys.exit('self-test: the @gremfoid pages are wrong')
+    if (recovered[0].get('post_ids') != ['2115813195361243323']
+            or recovered[0].get('title') != 'Two creatures. Zero thoughts.'):
+        sys.exit('self-test: the first archived page is wrong')
+    grem_side = load_sidecar(grem)
+    grem_images = []
+    for rec in grem_side.values():
+        if rec.get('text'):
+            sys.exit('self-test: Gremfoid sidecar stores a post body')
+        grem_images.extend(rec.get('media') or [])
+    if len(grem_images) != 69:
+        sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
+
+    def grem_page(slug):
+        path = os.path.join(ROOT, 'gremfoids-malfoid-comics', slug, 'index.html')
+        if not os.path.isfile(path):
+            sys.exit('self-test: missing Gremfoid page %s; run --build' % slug)
+        return open(path, encoding='utf-8').read()
+
+    first = grem_page(recovered[0]['slug'])
+    if 'https://x.com/gremlinfoid/status/2115813195361243323' not in first:
+        sys.exit('self-test: the first archived page does not link the old account')
+    if 'https://twitter.com/gremlinfoid/status/2115813195361243323' not in first:
+        sys.exit('self-test: the first archived page hides the wrong embed')
+    if 'twitter.com/gremfoid/status/2115813195361243323' in first:
+        sys.exit('self-test: an archived embed points at @gremfoid')
+    if ('The Malfoid Artwork Archive' not in first or 'account was suspended' not in first
+            or 'topovn.github.io/malfoid-artwork-archive/?artist=gremlinfoid' not in first):
+        sys.exit('self-test: the archive note is missing')
+    newest = grem_page(current[1]['slug'])
+    if ('https://x.com/gremfoid/status/2132575192559882316' not in newest
+            or '2132575192559882316-1.jpg' not in newest
+            or newest.count('<img ') != 1):
+        sys.exit('self-test: the newest Gremfoid page is wrong')
+    if 'gremlinfoid/status/' in newest or 'Artwork Archive' in newest or 'account was suspended' in newest:
+        sys.exit('self-test: the newest page carries the archive note')
+    lost_html = grem_page(losts[0]['slug'])
+    if ('class="twitter-tweet"' in lost_html or 'widgets.js' in lost_html or 'Original post on X' in lost_html):
+        sys.exit('self-test: a lost archive page embeds a missing post')
+    if 'not recovered' not in lost_html or 'The Malfoid Artwork Archive' not in lost_html:
+        sys.exit('self-test: a lost archive page is missing its note')
+    grem_toc = open(os.path.join(ROOT, 'gremfoids-malfoid-comics', 'index.html'), encoding='utf-8').read()
+    if 'Archived (as @gremlinfoid)' not in grem_toc or 'X prison was merely a minor inconvenience' not in grem_toc:
+        sys.exit('self-test: Gremfoid contents are missing a section')
+    if grem_toc.find('Archived (as @gremlinfoid)') > grem_toc.find('Gremlinfoid Escapes Prison'):
+        sys.exit('self-test: the archive section is not first')
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="comic">', 'not yet placed'):
+        if banned in grem_toc:
+            sys.exit('self-test: Gremfoid contents contain %s' % banned)
 
     check_series_previews(d)
     check_reading_progress(d)
