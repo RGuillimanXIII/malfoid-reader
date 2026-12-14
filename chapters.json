@@ -8200,7 +8200,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132512170974007511",
+   "newest_post_id": "2132544696400728402",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8487,6 +8487,16 @@
      "slug": "the-saga-continues",
      "summary": "The saga continues",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132544696400728402"
+     ],
+     "title": "Some habits are genetic",
+     "slug": "some-habits-are-genetic",
+     "summary": "Some habits are genetic.",
+     "date": "2026-12-14"
     }
    ],
    "skipped": {
@@ -8645,6 +8655,11 @@
      "created_at": "2026-12-14T16:13:31.000Z",
      "caption": "The saga continues",
      "title": "The saga continues"
+    },
+    "2132544696400728402": {
+     "created_at": "2026-12-14T18:34:11.000Z",
+     "caption": "Some habits are genetic.",
+     "title": "Some habits are genetic"
     }
    }
   },
