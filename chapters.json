@@ -6175,6 +6175,7 @@
    "title": "BoringBattlecry's Malfoid Stories",
    "kind": "article",
    "ingest": "prefix",
+   "hide_from_home": true,
    "include_in_preview_alt": true,
    "blurb": "Shorter Malfoid stories: a missed chance, the long way home, and an ordinary Sunday at the Burrow. Tender, domestic, and often funny.",
    "page_credit": "Shorter Malfoid stories: a missed chance, the long way home, and an ordinary Sunday at the Burrow. Tender, domestic, and often funny.",

@@ -1,4 +1,8 @@
-"""Build assets/og-image.png, the 1200x630 link-preview card. Run: python3 tools/build_og_image.py"""
+"""Build assets/og-image.png, the 1200x630 link-preview card.
+
+The card is the site title only. It does not name an author or a series.
+Run: python3 tools/build_og_image.py
+"""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -11,12 +15,16 @@ CANDIDATES = {
         '/usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf',
         '/usr/share/fonts/truetype/macos/Inter-Medium.ttf',
         '/usr/share/fonts/truetype/macos/Inter-Regular.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
     ],
     'italic': [
         '/usr/share/fonts/truetype/sand-box/google/Playfair Display/PlayfairDisplay-Italic-VariableFont_wght.ttf',
         '/usr/share/fonts/truetype/sand-box/google/Cormorant Garamond/CormorantGaramond-Italic-VariableFont_wght.ttf',
         '/usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf',
         '/usr/share/fonts/truetype/macos/Inter-Italic.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
     ],
 }
 
@@ -56,29 +64,20 @@ def fit(kind, text, start, minimum):
     return font(kind, minimum)
 
 
-series_lines = [
-    "Love at Second Sight  ·  Silver and Mud",
-    "Aurondarklord's Malfoid Fics  ·  Sanctuarium",
-    "BoringBattlecry's Malfoid Stories",
-]
-author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy  ·  @DodgerWing  ·  @BoringBattlecry'
+# Site title lockup only. Do not add an author handle or a series title.
 kicker = font('sans', 26)
-title = fit('italic', 'Malfoid story reader', 84, 56)
-sub = fit('italic', series_lines[1], 30, 18)
-by = fit('sans', author_line, 24, 16)
+title = fit('italic', 'Malfoid story reader', 92, 56)
+sub = font('italic', 34)
 small = font('sans', 22)
 
-center('A N   U N O F F I C I A L   R E A D E R', 96, kicker, GOLD)
-center('Malfoid story reader', 148, title, ROSE)
-cy = 286
+center('A N   U N O F F I C I A L   R E A D E R', 168, kicker, GOLD)
+center('Malfoid story reader', 220, title, ROSE)
+cy = 360
 d.line((W / 2 - 180, cy, W / 2 - 22, cy), fill=GOLD, width=2)
 d.line((W / 2 + 22, cy, W / 2 + 180, cy), fill=GOLD, width=2)
 d.polygon([(W / 2, cy - 8), (W / 2 + 8, cy), (W / 2, cy + 8), (W / 2 - 8, cy)], fill=GOLD)
-center(series_lines[0], 318, sub, CREAM)
-center(series_lines[1], 362, sub, CREAM)
-center(series_lines[2], 406, sub, CREAM)
-center(author_line, 462, by, CREAM)
-center('rguillimanxiii.github.io/malfoid-reader', 524, small, MUTED)
+center('In story order', 392, sub, CREAM)
+center('rguillimanxiii.github.io/malfoid-reader', 470, small, MUTED)
 
 out = os.path.join(ROOT, 'assets', 'og-image.png')
 img.save(out, optimize=True)

@@ -43,6 +43,13 @@ Usage:
       rebuild stays offline. A series may set cover and thumbnail to image
       paths in the repo. The cover is shown on that series page, and the
       thumbnail (or the cover, when no thumbnail is set) on its home card.
+      A series with hide_from_home still gets its pages. The home page
+      omits its card and omits its chapters from the home reading-progress
+      catalog. The home og:image and twitter:image URLs append ?v= plus
+      the last 8 characters of `git rev-parse HEAD` at build time. A commit
+      cannot contain its own SHA, so that value is the parent of the commit
+      that records the build. The next rebuild refreshes it. See
+      home_preview_version.
       Other series are left unchanged.
   python3 scripts/update.py --og
       Redraw every series link-preview image, then rebuild the pages.
@@ -182,7 +189,7 @@ Usage:
       Add a post (e.g. one in excluded/skipped) back; caption comes from posts_cache.
 Every mutating command also rebuilds index.html and each series page.
 """
-import argparse, hashlib, html, json, os, re, shutil, struct, sys
+import argparse, hashlib, html, json, os, re, shutil, struct, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'chapters.json')
@@ -320,15 +327,17 @@ REMOVED_AUTHOR_IDS = frozenset((
 REMOVED_USERNAMES = frozenset((
     'karlaboban97',
 ))
-# This sentence matches assets/og-image.png. The home page inlines it.
-# A series page uses og/<id>.png and its own alt, so this string stays put
-# until the home image itself changes.
-FROZEN_SERIES_IMAGE_ALT = (
-    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-    '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
-)
+# This sentence matches assets/og-image.png. The picture is the site title
+# only: no author handles and no series titles. The home page inlines it.
+# A series page uses og/<id>.png and its own alt.
+# The home og:image and twitter:image URLs append ?v= plus the last 8
+# characters of `git rev-parse HEAD` when --build runs. See
+# home_preview_version. A commit cannot contain its own SHA, so the value
+# stored in a commit is the parent that was HEAD at build time. The next
+# rebuild, once that commit is HEAD, writes a new value.
+FROZEN_SERIES_IMAGE_ALT = 'Malfoid story reader.'
 # sha256 of assets/og-image.png. The home page keeps this file.
-SITE_OG_SHA256 = '015c61f2efaad9c52402a1259e1a5e36b73ba5cd43f72ecc56794f175ccc8551'
+SITE_OG_SHA256 = '7b89957303f2b66a8508c95defbf3ac422d7f917b79eecf54e8a0fc4d8c6535b'
 
 
 def removed_series_reason(series):
@@ -4361,14 +4370,53 @@ def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, 
 
 
 def preview_alt(site_title, series_list):
-    names = ['@' + s['author']['username'] for s in series_list if s.get('include_in_preview_alt', True)]
-    if len(names) > 2:
-        who = '%s, and %s' % (', '.join(names[:-1]), names[-1])
-    elif len(names) == 2:
-        who = '%s and %s' % (names[0], names[1])
-    else:
-        who = names[0] if names else ''
-    return site_title + '. Stories by ' + who + '.'
+    """Home preview alt. The home image is the site title only.
+
+    series_list stays in the signature so callers do not change.
+    include_in_preview_alt no longer adds handles: assets/og-image.png
+    does not name an author or a series.
+    """
+    if series_list is None:
+        series_list = []
+    return (site_title or 'Malfoid story reader') + '.'
+
+
+def shown_on_home(series):
+    """False when hide_from_home is set. The series pages are still built."""
+    return not series.get('hide_from_home')
+
+
+def home_preview_version():
+    """Last 8 hex characters for ?v= on the home og:image and twitter:image.
+
+    Reply links use the same shape: ?v= plus the last 8 characters of a
+    commit SHA. A commit cannot contain its own SHA, so this reads
+    `git rev-parse HEAD` at build time. The HTML recorded by the following
+    commit therefore names that parent. The next rebuild, after the new
+    commit is HEAD, writes a new value, so every rebuild refreshes it.
+
+    If git cannot be read, the last 8 characters of the sha256 of
+    assets/og-image.png are used, so the query still changes when the
+    image file changes.
+    """
+    sha = ''
+    try:
+        proc = subprocess.run(
+            ['git', 'rev-parse', 'HEAD'],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True)
+    except OSError:
+        proc = None
+    if proc is not None and proc.returncode == 0:
+        sha = (proc.stdout or '').strip().lower()
+    if re.fullmatch(r'[0-9a-f]{8,}', sha or ''):
+        return sha[-8:]
+    path = os.path.join(ROOT, 'assets', 'og-image.png')
+    if not os.path.isfile(path):
+        sys.exit('missing assets/og-image.png')
+    return hashlib.sha256(open(path, 'rb').read()).hexdigest()[-8:]
 
 
 def prune_removed_pages():
@@ -4663,7 +4711,8 @@ def build(d):
     root_path = pages_path(site)
     progress_blocks = []
     site_title = site.get('title', 'Malfoid story reader')
-    image = root + 'assets/og-image.png'
+    # ?v= is the last 8 characters of HEAD at build time. See home_preview_version.
+    image = root + 'assets/og-image.png?v=' + home_preview_version()
     # The home page keeps assets/og-image.png and the frozen alt.
     # Each series page, and each extracted entry page, uses og/<id>.png.
     home_image_alt = preview_alt(site_title, d['series'])
@@ -4687,7 +4736,10 @@ def build(d):
         prof = 'https://x.com/' + handle
         href = series_dir(series) + '/'
         catalog = progress_chapters(series, root_path)
-        progress_blocks.append({'id': series['id'], 'chapters': catalog})
+        # hide_from_home keeps the series page and that page's own catalog.
+        # The home page drops the card and this series' chapters.
+        if shown_on_home(series):
+            progress_blocks.append({'id': series['id'], 'chapters': catalog})
         redirect_url = (series.get('redirect_url') or '').strip()
         if redirect_url:
             moved = external_redirect(
@@ -4742,18 +4794,19 @@ def build(d):
             article_total += shown
         thumb_rel = series_art_rel(series, 'thumbnail')
         thumb_html = ''
-        if thumb_rel:
+        if shown_on_home(series) and thumb_rel:
             home_art = True
             thumb_html = '<a href="%s">%s</a>' % (
                 esc(href), series_art_img(series, thumb_rel, 0, 'series-thumb', series['title']))
-        cards.append(
-            '<li>%s<h2><a href="%s">%s</a></h2>'
-            '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-            '%s'
-            '<p class="read-continue" data-for="%s" hidden></p>'
-            '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
-            % (thumb_html, esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-               description_paragraphs(blurb_count, 'sum'), esc(series['id']), esc(href)))
+        if shown_on_home(series):
+            cards.append((series,
+                '<li>%s<h2><a href="%s">%s</a></h2>'
+                '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
+                '%s'
+                '<p class="read-continue" data-for="%s" hidden></p>'
+                '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
+                % (thumb_html, esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
+                   description_paragraphs(blurb_count, 'sum'), esc(series['id']), esc(href))))
         bits = []
         # The on-page text is the story blurb, the same text as the cards
         # and the link preview. A newline is a line break. A blank line is
@@ -4884,7 +4937,9 @@ def build(d):
     section_names = {'stories': 'Stories', 'comics': 'Comics'}
     grouped = []
     buckets = {}
-    for series, card in zip(d['series'], cards):
+    # Pair each card with its own series. A redirect or a hidden series
+    # has no card, and must not shift the section of the series after it.
+    for series, card in cards:
         key = series.get('section') or 'stories'
         if key not in buckets:
             grouped.append(key)
@@ -5352,18 +5407,55 @@ def check_series_previews(d):
     """Each series page has its own og:image, and that file exists."""
     site = d.get('site') or {}
     root_url = site_root(site)
-    home_url = root_url + 'assets/og-image.png'
+    home_file = root_url + 'assets/og-image.png'
+    # --build writes the last 8 characters of HEAD. The commit that records
+    # that build becomes the new HEAD, so the file then names the parent.
+    # Accept either, and require og:image and twitter:image to use the same one.
+    accepted = set()
+    for rev in ('HEAD', 'HEAD^'):
+        try:
+            proc = subprocess.run(
+                ['git', 'rev-parse', rev],
+                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        except OSError:
+            proc = None
+        sha = ''
+        if proc is not None and proc.returncode == 0:
+            sha = (proc.stdout or '').strip().lower()
+        if re.fullmatch(r'[0-9a-f]{8,}', sha or ''):
+            accepted.add(sha[-8:])
+    fallback = home_preview_version()
+    if re.fullmatch(r'[0-9a-f]{8}', fallback or ''):
+        accepted.add(fallback)
+    if not accepted:
+        sys.exit('self-test: home preview version is not 8 hex characters')
     home_path = os.path.join(ROOT, 'assets', 'og-image.png')
     digest = hashlib.sha256(open(home_path, 'rb').read()).hexdigest()
     if digest != SITE_OG_SHA256:
         sys.exit('self-test: site og-image changed (%s)' % digest)
     home_html = open(INDEX, encoding='utf-8').read()
-    if 'property="og:image" content="%s"' % home_url not in home_html:
-        sys.exit('self-test: home page og:image is not the site image')
-    if 'name="twitter:image" content="%s"' % home_url not in home_html:
-        sys.exit('self-test: home page twitter:image is not the site image')
+    og_match = re.search(
+        r'property="og:image" content="%s\?v=([0-9a-f]{8})"' % re.escape(home_file),
+        home_html)
+    tw_match = re.search(
+        r'name="twitter:image" content="%s\?v=([0-9a-f]{8})"' % re.escape(home_file),
+        home_html)
+    if not og_match or og_match.group(1) not in accepted:
+        sys.exit('self-test: home page og:image is not cache-busted from HEAD')
+    if not tw_match or tw_match.group(1) != og_match.group(1):
+        sys.exit('self-test: home page twitter:image is not the cache-busted site image')
+    home_url = home_file + '?v=' + og_match.group(1)
+    if 'assets/og-image.png"' in home_html:
+        sys.exit('self-test: home preview image is missing ?v=')
+    home_desc = 'Unofficial Malfoid story reader.'
+    if 'property="og:description" content="%s"' % home_desc not in home_html:
+        sys.exit('self-test: home og:description changed')
+    if 'name="twitter:description" content="%s"' % home_desc not in home_html:
+        sys.exit('self-test: home twitter:description changed')
     if FROZEN_SERIES_IMAGE_ALT not in home_html:
         sys.exit('self-test: home preview alt changed')
+    if '@' in FROZEN_SERIES_IMAGE_ALT:
+        sys.exit('self-test: home preview alt names an author')
     og = load_og()
     try:
         og.rel_path({'id': 'karlas-malfoid-shorts', 'author': {'username': 'KarlaBoban97'}})
@@ -5383,7 +5475,7 @@ def check_series_previews(d):
     for series in d['series']:
         sid = series['id']
         url, alt = series_preview(site, series)
-        if url == home_url or url in seen:
+        if url == home_file or url == home_url or url in seen:
             sys.exit('self-test: %s og:image is not distinct' % sid)
         if not url.startswith('https://') or url != url.lower():
             sys.exit('self-test: %s og:image is not an absolute lowercase URL' % sid)
@@ -5422,7 +5514,7 @@ def check_series_previews(d):
         for needle, label in needles:
             if needle not in page:
                 sys.exit('self-test: %s page is missing %s' % (sid, label))
-        if home_url in page:
+        if home_file in page or home_url in page:
             sys.exit('self-test: %s page still references the site og-image' % sid)
         if series.get('kind') in ('extracted', 'comic'):
             for _ch, _label, slug in ordered_entries(series):
@@ -5436,7 +5528,7 @@ def check_series_previews(d):
                     sys.exit('self-test: %s/%s twitter:image is not the series image' % (sid, slug))
                 if 'name="twitter:card" content="summary_large_image"' not in text:
                     sys.exit('self-test: %s/%s twitter:card is missing' % (sid, slug))
-                if home_url in text:
+                if home_file in text or home_url in text:
                     sys.exit('self-test: %s/%s still uses the site og-image' % (sid, slug))
     if len(seen) != len(d['series']):
         sys.exit('self-test: series og:image urls are not all distinct')
@@ -5489,9 +5581,24 @@ def check_reading_progress(d):
     if 'assets/progress.js?v=%s' % ver not in home_text or '../assets/progress.js' in home_text:
         sys.exit('self-test: home progress script is not cache-busted')
     blocks = {b['id']: b['chapters'] for b in home.get('series') or []}
-    if set(blocks) != set(s['id'] for s in d['series']):
-        sys.exit('self-test: home progress catalog is missing a series')
+    hidden_ids = set(s['id'] for s in d['series'] if not shown_on_home(s))
+    shown_ids = set(s['id'] for s in d['series'] if s['id'] not in hidden_ids)
+    if set(blocks) != shown_ids:
+        sys.exit('self-test: home progress catalog does not match the series shown on the home page')
+    if 'boringbattlecrys-malfoid-stories' not in hidden_ids:
+        sys.exit('self-test: BoringBattlecry is not hidden from the home catalog')
     for series in d['series']:
+        if not shown_on_home(series):
+            if series['id'] in blocks:
+                sys.exit('self-test: %s is hidden from home but still in the progress catalog' % series['id'])
+            if 'data-for="%s"' % series['id'] in home_text:
+                sys.exit('self-test: %s still has a home continue slot' % series['id'])
+            if '<a href="%s/">' % series_dir(series) in home_text:
+                sys.exit('self-test: %s still has a home card' % series['id'])
+            page_path = os.path.join(ROOT, series_dir(series), 'index.html')
+            if not os.path.isfile(page_path):
+                sys.exit('self-test: %s is hidden from home but its series page is missing' % series['id'])
+            continue
         fresh = progress_chapters(series, root_path)
         if blocks[series['id']] != fresh:
             sys.exit('self-test: %s progress catalog does not match chapters.json' % series['id'])
@@ -5750,16 +5857,20 @@ def self_test(d):
         sys.exit('self-test: home hash script lost Aurondarklord')
     if 'karla' in FROZEN_SERIES_IMAGE_ALT.lower():
         sys.exit('self-test: preview alt still names Karla')
-    expect_alt = (
-        'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-        '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
-    )
-    if FROZEN_SERIES_IMAGE_ALT != expect_alt:
-        sys.exit('self-test: frozen preview alt does not name the listed authors')
-    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT or '@DodgerWing' not in FROZEN_SERIES_IMAGE_ALT or '@BoringBattlecry' not in FROZEN_SERIES_IMAGE_ALT:
-        sys.exit('self-test: preview alt omits a listed author')
+    if FROZEN_SERIES_IMAGE_ALT != 'Malfoid story reader.':
+        sys.exit('self-test: home preview alt is not the site title')
+    for banned in (
+            '@Veydrick', '@jardiniernormie', '@Aurondarklord', '@catholic_comedy',
+            '@DodgerWing', '@BoringBattlecry', 'Love at Second Sight',
+            'Silver and Mud', 'Sanctuarium', 'Flirt'):
+        if banned in FROZEN_SERIES_IMAGE_ALT:
+            sys.exit('self-test: home preview alt names %s' % banned)
     if preview_alt('Malfoid story reader', d['series']) != FROZEN_SERIES_IMAGE_ALT:
         sys.exit('self-test: home preview alt does not match the frozen series alt')
+    if shown_on_home({'id': 'hidden-example', 'hide_from_home': True}):
+        sys.exit('self-test: hide_from_home did not hide a series')
+    if not shown_on_home({'id': 'listed-example'}):
+        sys.exit('self-test: a series without hide_from_home was hidden')
 
     def expect_removed(series_obj, label):
         trial = copy.deepcopy(d)
@@ -6302,8 +6413,13 @@ def self_test(d):
     if any(ch.get('article_id') or not str(ch.get('article_url') or '').startswith('https://x.com/i/status/')
            for ch in others[1:5]):
         sys.exit('self-test: Book Two chapters two through five did not fall back to the post link')
+    window = others[5]
+    if (window.get('article_id') != '2130729474949861376'
+            or window.get('article_url') != 'https://x.com/i/article/2130729474949861376'
+            or window.get('post_ids') != ['2132498149616878066']):
+        sys.exit('self-test: Book Two chapter six is missing its article card')
     if comedy_shown != 26:
-        sys.exit('self-test: CatholicComedy page did not render 25 chapters')
+        sys.exit('self-test: CatholicComedy page did not render 26 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
@@ -6951,6 +7067,8 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry source_query mismatch')
     if battle.get('include_in_preview_alt') is False:
         sys.exit('self-test: BoringBattlecry is missing from the preview alt')
+    if battle.get('hide_from_home') is not True:
+        sys.exit('self-test: BoringBattlecry is not flagged hide_from_home')
     if battle.get('non_fic_article_titles') not in ([], None):
         sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
     if battle.get('newest_post_id') != '2130492262106751458':
@@ -7628,10 +7746,15 @@ def self_test(d):
     if (chapter16.count('<img ') != 5 or '2131420431370399976' not in chapter16
             or 'I could see it in Draconia&#x27;s eyes.' not in chapter16):
         sys.exit('self-test: Year 7 chapter 16 page is wrong')
-    latest = comic_page('year-7/chapter-17')
-    if latest.count('<img ') != 2 or '2131809613582405714' not in latest:
+    chapter17 = comic_page('year-7/chapter-17')
+    if chapter17.count('<img ') != 2 or '2131809613582405714' not in chapter17:
+        sys.exit('self-test: Year 7 chapter 17 page is wrong')
+    if 'I saw it in his eyes.' not in chapter17:
+        sys.exit('self-test: Year 7 chapter 17 title is missing')
+    latest = comic_page('year-7/chapter-18')
+    if latest.count('<img ') != 5 or '2132483280934949030' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'I saw it in his eyes.' not in latest:
+    if 'For an instant, I thought Aunt Petunia might say something.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
