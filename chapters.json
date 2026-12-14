@@ -6817,7 +6817,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2131809613582405714",
+   "newest_post_id": "2132483452632969482",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -7214,6 +7214,16 @@
      "chapter": 17,
      "title": "I saw it in his eyes.",
      "summary": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\""
+    },
+    {
+     "post_ids": [
+      "2132483280934949030"
+     ],
+     "date": "2026-12-14",
+     "arc": "year-7",
+     "chapter": 18,
+     "title": "For an instant, I thought Aunt Petunia might say something.",
+     "summary": "For an instant, I thought Aunt Petunia might say something. Anything. An apology. A curse. But she was a coward. A coward who was unable to speak, the one time it mattered. And it would be the last time. Good riddance."
     }
    ],
    "excluded": {},
@@ -7301,7 +7311,69 @@
     "2130760887166230670": "reply",
     "2130764150406054220": "reply",
     "2130765518382485696": "reply",
-    "2130501527613673821": "uncertain classification"
+    "2130501527613673821": "uncertain classification",
+    "2131831274671124718": "reply",
+    "2131833552174235925": "quote post",
+    "2131890926301622679": "reply",
+    "2131891212093145324": "quote post",
+    "2131892051096596505": "quote post",
+    "2131897040967712840": "reply",
+    "2131898010657345602": "reply",
+    "2131898218904449248": "quote post",
+    "2131898428506386690": "reply",
+    "2131898739946353029": "reply",
+    "2131898915041505742": "reply",
+    "2131899362728944102": "reply",
+    "2131900006588158303": "reply",
+    "2131920184143155456": "reply",
+    "2131928538173280350": "reply",
+    "2131933458515603945": "reply",
+    "2131941207601234192": "quote post",
+    "2131942257557111089": "reply",
+    "2131945743619338514": "reply",
+    "2131947174455910810": "reply",
+    "2131963819324752172": "reply",
+    "2131968658469527882": "reply",
+    "2132074222834860188": "reply",
+    "2132084069823389890": "reply",
+    "2132101570334482901": "reply",
+    "2132110732430917941": "reply",
+    "2132111842365329621": "reply",
+    "2132141731009179963": "reply",
+    "2132171736372113791": "reply",
+    "2132171866026504579": "quote post",
+    "2132172463547027608": "reply",
+    "2132172766715781483": "reply",
+    "2132173248825639082": "reply",
+    "2132174216870998295": "reply",
+    "2132174621319278726": "reply",
+    "2132174699950203311": "reply",
+    "2132174846532440574": "reply",
+    "2132175021866893525": "reply",
+    "2132175695476379755": "reply",
+    "2132176164579877318": "reply",
+    "2132176455580717306": "reply",
+    "2132186303349334072": "reply",
+    "2132213513099567268": "quote post",
+    "2132214768513503280": "reply",
+    "2132231324672864270": "reply",
+    "2132232424071315966": "reply",
+    "2132284518061031928": "not a comic page",
+    "2132299323534676199": "quote post",
+    "2132308691445579850": "reply",
+    "2132309026490732978": "reply",
+    "2132309449201058079": "quote post",
+    "2132310011900514311": "reply",
+    "2132310514663407977": "reply",
+    "2132311833717456931": "reply",
+    "2132312273062350863": "reply",
+    "2132322670490304834": "reply",
+    "2132322815231594691": "reply",
+    "2132323748451668006": "reply",
+    "2132483452632969482": "reply",
+    "2132320554778513487": "uncertain classification",
+    "2132170910584930466": "uncertain classification",
+    "2132101282626244611": "uncertain classification"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -7456,6 +7528,22 @@
     "2131809613582405714": {
      "created_at": "2026-12-12T17:53:13.000Z",
      "caption": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\""
+    },
+    "2132483280934949030": {
+     "created_at": "2026-12-14T14:30:08.000Z",
+     "caption": "For an instant, I thought Aunt Petunia might say something. Anything. An apology. A curse. But she was a coward. A coward who was unable to speak, the one time it mattered. And it would be the last time. Good riddance."
+    },
+    "2132320554778513487": {
+     "created_at": "2026-12-14T03:43:31.000Z",
+     "caption": "\"I apologize on Potter's behalf, for the lack of a memory today. One will surely follow, tomorrow. Potter and I were preoccupied. I shall release a preview, as I am a Malfoid and do as I please.\""
+    },
+    "2132170910584930466": {
+     "created_at": "2026-12-13T17:48:53.000Z",
+     "caption": "\"In another life.\""
+    },
+    "2132101282626244611": {
+     "created_at": "2026-12-13T13:12:12.000Z",
+     "caption": "Re-uploaded with fixes applied. \"Decembers were cold without Potter.\""
     }
    }
   },
