@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -8201,7 +8201,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132585453211762805",
+   "newest_post_id": "2132640995342946789",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8508,6 +8508,16 @@
      "slug": "wizard-pta-meetings",
      "summary": "Wizard pta meetings",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132640995342946789"
+     ],
+     "title": "Harry's turn",
+     "slug": "harry-s-turn",
+     "summary": "Harry's turn.",
+     "date": "2026-12-15"
     }
    ],
    "skipped": {
@@ -8526,7 +8536,8 @@
     "2130378255891136757": "reply",
     "2130737280948302317": "reply",
     "2132500652706373772": "reply",
-    "2132512170974007511": "reply"
+    "2132512170974007511": "reply",
+    "2132608899723542919": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -8676,6 +8687,11 @@
      "created_at": "2026-12-14T21:16:08.000Z",
      "caption": "Wizard pta meetings",
      "title": "Wizard pta meetings"
+    },
+    "2132640995342946789": {
+     "created_at": "2026-12-15T00:56:50.000Z",
+     "caption": "Harry's turn.",
+     "title": "Harry's turn"
     }
    }
   },

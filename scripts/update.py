@@ -8335,7 +8335,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2132585453211762805':
+    if cliff.get('newest_post_id') != '2132640995342946789':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -8345,7 +8345,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 30:
+    if len(cliff['chapters']) != 31:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -8358,7 +8358,8 @@ def self_test(d):
             '2131568629984759983', '2131767669598921067', '2131848137769939288',
             '2131924765850182061', '2132124029842817457', '2132202756027109887',
             '2132283783487643770', '2132353893506158939', '2132451986150977669',
-            '2132509300421795894', '2132544696400728402', '2132585453211762805']:
+            '2132509300421795894', '2132544696400728402', '2132585453211762805',
+            '2132640995342946789']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -8390,7 +8391,8 @@ def self_test(d):
             'A cursed child',
             'The saga continues',
             'Some habits are genetic',
-            'Wizard pta meetings']:
+            'Wizard pta meetings',
+            "Harry's turn"]:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -8398,7 +8400,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'Wizard pta meetings':
+    if cliff['chapters'][-1].get('summary') != "Harry's turn.":
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -8417,15 +8419,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 30 or len(cliff_media) != 43:
+    if len(cliff_side) != 31 or len(cliff_media) != 44:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'wizard-pta-meetings':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'harry-s-turn':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 30 or len(set(cliff_slugs)) != 30:
+    if len(cliff_slugs) != 31 or len(set(cliff_slugs)) != 31:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -8454,6 +8456,8 @@ def self_test(d):
         sys.exit('self-test: the newest Cliff page is missing from the contents')
     if 'href="meant-to-post-it-like-this/"' not in cliff_toc:
         sys.exit('self-test: Meant to post it like this is missing from the contents')
+    if 'href="harry-s-turn/">Harry&#x27;s turn</a>' not in cliff_toc:
+        sys.exit('self-test: Harry\'s turn is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
@@ -8552,6 +8556,21 @@ def self_test(d):
         sys.exit('self-test: At least the book is selling is numbered')
     if 'href="../all-hermoines-are-cute-no-matter-the-universe/"' not in selling:
         sys.exit('self-test: At least the book is selling does not continue to the next snippet')
+    harry_turn = cliff_page('harry-s-turn')
+    if (harry_turn.count('<img ') != 1
+            or '2132640995342946789-1.jpg' not in harry_turn
+            or '2132640995342946789' not in harry_turn):
+        sys.exit('self-test: Harry\'s turn is missing its panel')
+    if '<h1>Harry&#x27;s turn</h1>' not in harry_turn:
+        sys.exit('self-test: Harry\'s turn kept the trailing period or a hashtag')
+    if 'https://x.com/CliffC27812/status/2132640995342946789' not in harry_turn:
+        sys.exit('self-test: Harry\'s turn does not link to the original post')
+    if '<div class="letter">' in harry_turn or 'needs_review' in harry_turn or 'not yet placed' in harry_turn.lower():
+        sys.exit('self-test: Harry\'s turn copies prose or is held aside')
+    if '<span class="n">' in harry_turn:
+        sys.exit('self-test: Harry\'s turn is numbered')
+    if 'href="../wizard-pta-meetings/"' not in harry_turn:
+        sys.exit('self-test: Harry\'s turn does not continue from Wizard pta meetings')
     brunch = cliff_page('brunch-with-the-girls')
     if 'href="../i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in brunch:
         sys.exit('self-test: Brunch with the girls does not continue to the Hogwarts grading page')
