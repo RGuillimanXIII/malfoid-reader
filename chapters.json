@@ -9332,7 +9332,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2132852883427148134",
+   "newest_post_id": "2132892417258836176",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10067,6 +10067,15 @@
      "title": "malfoid has resumed her extracurricular activities",
      "slug": "malfoid-has-resumed-her-extracurricular-activities",
      "date": "2026-12-15"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132892417258836176"
+     ],
+     "title": "a woman with ambition, professor mcgonagall simply lacks vision",
+     "slug": "a-woman-with-ambition-professor-mcgonagall-simply-lacks-vision",
+     "date": "2026-12-15"
     }
    ],
    "posts_cache": {
@@ -10248,6 +10257,11 @@
      "created_at": "2026-12-15T14:58:48.000Z",
      "caption": "malfoid has resumed her extracurricular activities",
      "title": "malfoid has resumed her extracurricular activities"
+    },
+    "2132892417258836176": {
+     "created_at": "2026-12-15T17:35:54.000Z",
+     "caption": "a woman with ambition, professor mcgonagall simply lacks vision",
+     "title": "a woman with ambition, professor mcgonagall simply lacks vision"
     }
    }
   }
