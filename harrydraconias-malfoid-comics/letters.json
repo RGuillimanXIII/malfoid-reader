@@ -4974,6 +4974,86 @@
   "year": 7,
   "chapter": 18
  },
+ "2132849331224895647": {
+  "caption": "\"The offer was again put at Potter's feet. It served two purposes: To keep him yearning to live, and to find discover how hard he was willing to go for it.\"",
+  "edit_history_post_ids": [
+   "2132849331224895647"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2132849268431929344",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HZlnG_xWQAAVqwC?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZlnG_xWQAAVqwC?format=jpg&name=orig",
+    "file": "media/2132849331224895647-1.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2132849331224895647-1.jpg",
+    "bytes": 593333,
+    "sha256": "203e3c2b1fcb65adabeae68b9e35fd1523398b668e1812a49dba92d763f46c26"
+   },
+   {
+    "n": 2,
+    "type": "photo",
+    "media_key": "3_2132849283682467840",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HZlnH4lXAAAiFXF?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZlnH4lXAAAiFXF?format=jpg&name=orig",
+    "file": "media/2132849331224895647-2.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2132849331224895647-2.jpg",
+    "bytes": 559171,
+    "sha256": "e62938a7f34990dfea8acab983b8a0914aa93c01916aa99fd48506834e5d74c9"
+   },
+   {
+    "n": 3,
+    "type": "photo",
+    "media_key": "3_2132849299142639616",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HZlnIyLWgAAW_Pe?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZlnIyLWgAAW_Pe?format=jpg&name=orig",
+    "file": "media/2132849331224895647-3.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2132849331224895647-3.jpg",
+    "bytes": 500618,
+    "sha256": "330e4303bc9673b9c65a812aafc68a238ffafc54b03eb78c25f8240522968359"
+   },
+   {
+    "n": 4,
+    "type": "photo",
+    "media_key": "3_2132849313147453440",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HZlnJmWXAAA9nBs?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZlnJmWXAAA9nBs?format=jpg&name=orig",
+    "file": "media/2132849331224895647-4.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2132849331224895647-4.jpg",
+    "bytes": 509363,
+    "sha256": "815bd0a4128c47bbbb4f6eb3d10d6314eec76ab740b20146361ae252d37366b4"
+   },
+   {
+    "n": 5,
+    "type": "photo",
+    "media_key": "3_2132849327454158848",
+    "alt_text": "",
+    "width": 1024,
+    "height": 1024,
+    "source_url": "https://pbs.twimg.com/media/HZlnKbpWAAAxUsL?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZlnKbpWAAAxUsL?format=jpg&name=orig",
+    "file": "media/2132849331224895647-5.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2132849331224895647-5.jpg",
+    "bytes": 55689,
+    "sha256": "2de21afd11b4aaa825e868305995c072f32f28e5b9b22ec714a5d4de6a784dce"
+   }
+  ],
+  "year": 7,
+  "chapter": 19
+ },
  "2127205789857120383": {
   "caption": "Year 6, part 8:",
   "edit_history_post_ids": [

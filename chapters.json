@@ -6864,8 +6864,8 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2132483452632969482",
-   "updated": "2026-12-14",
+   "newest_post_id": "2132849331224895647",
+   "updated": "2026-12-15",
    "arcs": [
     {
      "id": "year-1",
@@ -7271,6 +7271,16 @@
      "chapter": 18,
      "title": "For an instant, I thought Aunt Petunia might say something.",
      "summary": "For an instant, I thought Aunt Petunia might say something. Anything. An apology. A curse. But she was a coward. A coward who was unable to speak, the one time it mattered. And it would be the last time. Good riddance."
+    },
+    {
+     "post_ids": [
+      "2132849331224895647"
+     ],
+     "date": "2026-12-15",
+     "arc": "year-7",
+     "chapter": 19,
+     "title": "The offer was again put at Potter's feet.",
+     "summary": "\"The offer was again put at Potter's feet. It served two purposes: To keep him yearning to live, and to find discover how hard he was willing to go for it.\""
     }
    ],
    "excluded": {},
@@ -7420,7 +7430,49 @@
     "2132483452632969482": "reply",
     "2132320554778513487": "uncertain classification",
     "2132170910584930466": "uncertain classification",
-    "2132101282626244611": "uncertain classification"
+    "2132101282626244611": "uncertain classification",
+    "2132501707829522706": "reply",
+    "2132528707738685628": "quote post",
+    "2132556428137451646": "reply",
+    "2132572339560702406": "quote post",
+    "2132609473596289320": "quote post",
+    "2132612230042485205": "quote post",
+    "2132614409709404279": "reply",
+    "2132615594143092987": "reply",
+    "2132617700266684727": "reply",
+    "2132623237678821818": "quote post",
+    "2132623758347424126": "quote post",
+    "2132623943928320248": "reply",
+    "2132624935403286720": "reply",
+    "2132630403877924932": "reply",
+    "2132631113797353978": "reply",
+    "2132652269065617435": "reply",
+    "2132654518483439626": "reply",
+    "2132656078664212485": "reply",
+    "2132662331188432921": "reply",
+    "2132664892528173386": "reply",
+    "2132665065820073986": "reply",
+    "2132668804987593130": "reply",
+    "2132670220892279011": "reply",
+    "2132673358986633575": "reply",
+    "2132676920802209906": "reply",
+    "2132678501593452592": "reply",
+    "2132691048698671614": "reply",
+    "2132692552780231153": "reply",
+    "2132765085395308820": "reply",
+    "2132766085820592151": "reply",
+    "2132766217442123856": "reply",
+    "2132766380789256565": "reply",
+    "2132767048698622291": "quote post",
+    "2132804039536500841": "reply",
+    "2132805080193654871": "reply",
+    "2132806051695051080": "reply",
+    "2132818634699407574": "reply",
+    "2132835629943664789": "reply",
+    "2132838965405196727": "reply",
+    "2132844603527123012": "reply",
+    "2132845898778525756": "reply",
+    "2132846444461605322": "reply"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -7591,6 +7643,10 @@
     "2132101282626244611": {
      "created_at": "2026-12-13T13:12:12.000Z",
      "caption": "Re-uploaded with fixes applied. \"Decembers were cold without Potter.\""
+    },
+    "2132849331224895647": {
+     "created_at": "2026-12-15T14:44:41.000Z",
+     "caption": "\"The offer was again put at Potter's feet. It served two purposes: To keep him yearning to live, and to find discover how hard he was willing to go for it.\""
     }
    }
   },
