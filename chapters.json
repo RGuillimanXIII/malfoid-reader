@@ -7666,8 +7666,8 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2132535197426143633",
-   "updated": "2026-12-14",
+   "newest_post_id": "2132874502296264738",
+   "updated": "2026-12-15",
    "part_headings": [
     {
      "arc": "deathly-hallows",
@@ -8010,6 +8010,16 @@
      "title": "Deathly Hallows Part 33",
      "summary": "The 33rd Deathly Hallows post. 1 strip.",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "34",
+     "post_ids": [
+      "2132872000213540915"
+     ],
+     "title": "Deathly Hallows Part 34",
+     "summary": "The 34th Deathly Hallows post. 2 strips.",
+     "date": "2026-12-15"
     }
    ],
    "skipped": {
@@ -8020,7 +8030,11 @@
     "2132125764321742934": "reply",
     "2132125821586514183": "reply",
     "2132204778860200192": "reply",
-    "2132282298850844714": "reply"
+    "2132282298850844714": "reply",
+    "2132545911637316046": "reply",
+    "2132662409756299654": "reply",
+    "2132873181933559949": "reply",
+    "2132874502296264738": "reply"
    },
    "posts_cache": {
     "2123136941143261634": {
@@ -8253,6 +8267,13 @@
      "arc": "deathly-hallows",
      "part": "33",
      "title": "Deathly Hallows Part 33"
+    },
+    "2132872000213540915": {
+     "created_at": "2026-12-15T16:14:46.000Z",
+     "caption": "The 34th Deathly Hallows post. 2 strips.",
+     "arc": "deathly-hallows",
+     "part": "34",
+     "title": "Deathly Hallows Part 34"
     }
    }
   },
