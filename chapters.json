@@ -8217,7 +8217,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132770396973989953",
+   "newest_post_id": "2132813991995134292",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8554,6 +8554,16 @@
      "slug": "loom-at-her-getting-into-the-spirit",
      "summary": "Loom at her getting into the spirit.",
      "date": "2026-12-15"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132813991995134292"
+     ],
+     "title": "A nightmare, but for how long?",
+     "slug": "a-nightmare-but-for-how-long",
+     "summary": "A nightmare, but for how long?",
+     "date": "2026-12-15"
     }
    ],
    "skipped": {
@@ -8578,7 +8588,8 @@
     "2132659835321885150": "reply",
     "2132707549166346291": "quote post",
     "2132716478323728527": "reply",
-    "2132770396973989953": "reply"
+    "2132770396973989953": "reply",
+    "2132771724303442180": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -8743,6 +8754,11 @@
      "created_at": "2026-12-15T09:19:10.000Z",
      "caption": "Loom at her getting into the spirit.",
      "title": "Loom at her getting into the spirit"
+    },
+    "2132813991995134292": {
+     "created_at": "2026-12-15T12:24:16.000Z",
+     "caption": "A nightmare, but for how long?",
+     "title": "A nightmare, but for how long?"
     }
    }
   },
