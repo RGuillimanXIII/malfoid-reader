@@ -50,7 +50,14 @@ Usage:
       thumbnail (or the cover, when no thumbnail is set) on its home card.
       A series with hide_from_home still gets its pages. The home page
       omits its card and omits its chapters from the home reading-progress
-      catalog. The home og:image and twitter:image URLs append ?v= plus
+      catalog. A series with redirect_url writes an external redirect
+      (meta refresh and location.replace) at its series page, and at each
+      entry page when the series is extracted or a comic. The link is
+      "Continue to <title> on Royal Road" or "on Wattpad", from the URL
+      host. Chapter rows stay stored. The redirect page has no preview
+      image, reader bar, or reading-progress catalog. hide_from_home still
+      keeps that series off the home list. The home og:image and
+      twitter:image URLs append ?v= plus
       the last 8 characters of `git rev-parse HEAD` at build time. A commit
       cannot contain its own SHA, so that value is the parent of the commit
       that records the build. The next rebuild refreshes it. See
@@ -4469,8 +4476,30 @@ def write_html(path, text):
         f.write(text)
 
 
+def redirect_site_name(url):
+    """The reading site named on an external redirect link."""
+    host = (url or '').split('://', 1)[-1].split('/', 1)[0].lower()
+    if host.startswith('www.'):
+        host = host[4:]
+    if host == 'royalroad.com':
+        return 'Royal Road'
+    if host == 'wattpad.com':
+        return 'Wattpad'
+    sys.exit('redirect url is not a known reading site: %s' % url)
+
+
+def redirect_link_text(series):
+    """Same sentence Silver and Mud uses. The site name comes from the URL."""
+    url = (series.get('redirect_url') or '').strip()
+    return 'Continue to %s on %s' % (series['title'], redirect_site_name(url))
+
+
 def external_redirect(url, link_text):
-    """A page that leaves the reader. Silver and Mud uses this for Royal Road."""
+    """A page that leaves the reader.
+
+    Silver and Mud uses this for Royal Road. BoringBattlecry uses it for
+    Wattpad. The link text names that site.
+    """
     if not url.startswith('https://') or any(ch in url for ch in '"<>'):
         sys.exit('unsafe redirect url')
     if any(ch in link_text for ch in '"<>'):
@@ -4953,8 +4982,7 @@ def build(d):
             progress_blocks.append({'id': series['id'], 'chapters': catalog})
         redirect_url = (series.get('redirect_url') or '').strip()
         if redirect_url:
-            moved = external_redirect(
-                redirect_url, 'Continue to %s on Royal Road' % series['title'])
+            moved = external_redirect(redirect_url, redirect_link_text(series))
             write_html(os.path.join(ROOT, series_dir(series), 'index.html'), moved)
             written = []
             if series.get('kind') in ('extracted', 'comic'):
@@ -5897,7 +5925,7 @@ def check_reading_progress(d):
         redir = open(os.path.join(ROOT, old), encoding='utf-8').read()
         if 'malfoid-progress' in redir or 'progress.js' in redir:
             sys.exit('self-test: redirect %s carries reading progress' % old)
-    for sid in ('aurondarklords-malfoid-fics', 'sanctuarium', 'boringbattlecrys-malfoid-stories'):
+    for sid in ('aurondarklords-malfoid-fics', 'sanctuarium'):
         text, state = embedded_progress(os.path.join(ROOT, sid, 'index.html'))
         if state.get('page') != 'series' or not state.get('chapters'):
             sys.exit('self-test: %s has no series progress catalog' % sid)
@@ -5905,6 +5933,17 @@ def check_reading_progress(d):
             sys.exit('self-test: %s is not tracked from its article links' % sid)
         if 'platform.twitter.com/widgets.js' in text:
             sys.exit('self-test: %s progress page loaded widgets.js' % sid)
+    wattpad = 'https://www.wattpad.com/story/421474145-potters-weasleys-in-the-malfoidverse'
+    battle_series = next(s for s in d['series'] if s['id'] == 'boringbattlecrys-malfoid-stories')
+    battle_page = open(
+        os.path.join(ROOT, 'boringbattlecrys-malfoid-stories', 'index.html'), encoding='utf-8').read()
+    battle_label = 'Continue to %s on Wattpad' % battle_series['title']
+    if battle_page != external_redirect(wattpad, battle_label):
+        sys.exit('self-test: BoringBattlecry page does not redirect to Wattpad')
+    if ('malfoid-progress' in battle_page or 'progress.js' in battle_page
+            or 'og:image' in battle_page or 'reader-btn' in battle_page
+            or '<div class="letter">' in battle_page or 'Read the article' in battle_page):
+        sys.exit('self-test: BoringBattlecry redirect carries the reader, progress, or a preview image')
 
 
 def assert_comic_reader_pages(d):
@@ -6149,6 +6188,8 @@ def self_test(d):
         sys.exit('self-test: Part 4.5 slug is missing')
     if letters.get('redirect_url') != 'https://www.royalroad.com/fiction/210206/silver-and-mud':
         sys.exit('self-test: Silver and Mud does not redirect to Royal Road')
+    if redirect_link_text(letters) != 'Continue to Silver and Mud on Royal Road':
+        sys.exit('self-test: Silver and Mud redirect label changed')
     silver_blurb = letters.get('blurb') or ''
     if 'Meanwhile, Pansy Parkinson is dealing with forces she can hardly understand' not in silver_blurb:
         sys.exit('self-test: Silver and Mud description is missing the new sentence')
@@ -7460,6 +7501,12 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry is missing from the preview alt')
     if battle.get('hide_from_home') is not True:
         sys.exit('self-test: BoringBattlecry is not flagged hide_from_home')
+    if battle.get('redirect_url') != 'https://www.wattpad.com/story/421474145-potters-weasleys-in-the-malfoidverse':
+        sys.exit('self-test: BoringBattlecry does not redirect to Wattpad')
+    if redirect_link_text(battle) != 'Continue to %s on Wattpad' % battle['title']:
+        sys.exit('self-test: BoringBattlecry redirect label is wrong')
+    if 'Royal Road' in redirect_link_text(battle):
+        sys.exit('self-test: BoringBattlecry redirect names Royal Road')
     if battle.get('non_fic_article_titles') not in ([], None):
         sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
     if battle.get('newest_post_id') != '2130492262106751458':
