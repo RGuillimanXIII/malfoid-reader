@@ -8217,7 +8217,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2132640995342946789",
+   "newest_post_id": "2132770396973989953",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8534,6 +8534,26 @@
      "slug": "harry-s-turn",
      "summary": "Harry's turn.",
      "date": "2026-12-15"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132692441392378031"
+     ],
+     "title": "James Albus Severus Lily Cassie Reubus Vela and Mira",
+     "slug": "james-albus-severus-lily-cassie-reubus-vela-and-mira",
+     "summary": "James Albus Severus Lily Cassie Reubus Vela and Mira",
+     "date": "2026-12-15"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2132767409929163087"
+     ],
+     "title": "Loom at her getting into the spirit",
+     "slug": "loom-at-her-getting-into-the-spirit",
+     "summary": "Loom at her getting into the spirit.",
+     "date": "2026-12-15"
     }
    ],
    "skipped": {
@@ -8553,7 +8573,12 @@
     "2130737280948302317": "reply",
     "2132500652706373772": "reply",
     "2132512170974007511": "reply",
-    "2132608899723542919": "reply"
+    "2132608899723542919": "reply",
+    "2132654615602884886": "reply",
+    "2132659835321885150": "reply",
+    "2132707549166346291": "quote post",
+    "2132716478323728527": "reply",
+    "2132770396973989953": "reply"
    },
    "posts_cache": {
     "2127796753214882029": {
@@ -8708,6 +8733,16 @@
      "created_at": "2026-12-15T00:56:50.000Z",
      "caption": "Harry's turn.",
      "title": "Harry's turn"
+    },
+    "2132692441392378031": {
+     "created_at": "2026-12-15T04:21:16.000Z",
+     "caption": "James Albus Severus Lily Cassie Reubus Vela and Mira",
+     "title": "James Albus Severus Lily Cassie Reubus Vela and Mira"
+    },
+    "2132767409929163087": {
+     "created_at": "2026-12-15T09:19:10.000Z",
+     "caption": "Loom at her getting into the spirit.",
+     "title": "Loom at her getting into the spirit"
     }
    }
   },
