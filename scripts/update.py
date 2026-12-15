@@ -5886,7 +5886,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c18'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c19'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -8039,7 +8039,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2132483452632969482':
+    if comic.get('newest_post_id') != '2132849331224895647':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8047,7 +8047,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 37:
+    if len(comic['chapters']) != 38:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8055,13 +8055,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 381:
+    if len(comic_images) != 386:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-18'):
+            or comic_slugs[-1] != 'year-7/chapter-19'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -8142,10 +8142,15 @@ def self_test(d):
         sys.exit('self-test: Year 7 chapter 17 page is wrong')
     if 'I saw it in his eyes.' not in chapter17:
         sys.exit('self-test: Year 7 chapter 17 title is missing')
-    latest = comic_page('year-7/chapter-18')
-    if latest.count('<img ') != 5 or '2132483280934949030' not in latest:
+    chapter18 = comic_page('year-7/chapter-18')
+    if chapter18.count('<img ') != 5 or '2132483280934949030' not in chapter18:
+        sys.exit('self-test: Year 7 chapter 18 page is wrong')
+    if 'For an instant, I thought Aunt Petunia might say something.' not in chapter18:
+        sys.exit('self-test: Year 7 chapter 18 title is missing')
+    latest = comic_page('year-7/chapter-19')
+    if latest.count('<img ') != 5 or '2132849331224895647' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'For an instant, I thought Aunt Petunia might say something.' not in latest:
+    if 'The offer was again put at Potter&#x27;s feet.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
@@ -8911,7 +8916,7 @@ def self_test(d):
         'including archived work from the suspended @gremlinfoid account.')
     if grem.get('blurb') != want_blurb or grem.get('page_credit') != want_blurb:
         sys.exit('self-test: Gremfoid description is wrong')
-    if grem.get('newest_post_id') != '2132575192559882316':
+    if grem.get('newest_post_id') != '2132852883427148134':
         sys.exit('self-test: Gremfoid newest post is %s' % grem.get('newest_post_id'))
     if [a.get('id') for a in grem.get('arcs') or []] != ['archived', 'pages']:
         sys.exit('self-test: Gremfoid sections are out of order')
@@ -8921,7 +8926,7 @@ def self_test(d):
         sys.exit('self-test: the archive section does not credit @gremlinfoid')
     archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
     current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
-    if len(archived) != 74 or len(current) != 2 or len(grem['chapters']) != 76:
+    if len(archived) != 74 or len(current) != 6 or len(grem['chapters']) != 80:
         sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
     if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
         sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
@@ -8932,11 +8937,36 @@ def self_test(d):
     rec_ids = [ch['post_ids'][0] for ch in recovered]
     if rec_ids != sorted(rec_ids, key=int):
         sys.exit('self-test: archived posts are not in post-id order')
-    if (current[0].get('post_ids') != ['2132545814966788214']
-            or current[0].get('title') != 'Gremlinfoid Escapes Prison'
-            or current[1].get('post_ids') != ['2132575192559882316']
-            or current[1].get('title') != 'X prison was merely a minor inconvenience'):
+    want_current = [
+        ('2132545814966788214', 'Gremlinfoid Escapes Prison', 'gremlinfoid-escapes-prison', '2026-12-14'),
+        ('2132575192559882316', 'X prison was merely a minor inconvenience',
+         'x-prison-was-merely-a-minor-inconvenience', '2026-12-14'),
+        ('2132612857569370276', 'just when i thought i was out, they pull me back in',
+         'just-when-i-thought-i-was-out-they-pull-me-back-in', '2026-12-14'),
+        ('2132628086483243024',
+         'black snape\u2019s defence against the dark arts classes are a little different',
+         'black-snape-s-defence-against-the-dark-arts-classes-are-a-little-different', '2026-12-15'),
+        ('2132833013465567377',
+         'you made my first day back extra special. here have some chocolates',
+         'you-made-my-first-day-back-extra-special-here-have-some-chocolates', '2026-12-15'),
+        ('2132852883427148134', 'malfoid has resumed her extracurricular activities',
+         'malfoid-has-resumed-her-extracurricular-activities', '2026-12-15'),
+    ]
+    if [(ch.get('post_ids') or [None])[0] for ch in current] != [row[0] for row in want_current]:
         sys.exit('self-test: the @gremfoid pages are wrong')
+    seen_pages = False
+    for ch in grem['chapters']:
+        if ch.get('arc') == 'pages':
+            seen_pages = True
+        elif seen_pages:
+            sys.exit('self-test: an archived page follows a main page')
+    for ch, (pid, title, slug, date) in zip(current, want_current):
+        if (ch.get('post_ids') != [pid] or ch.get('title') != title or ch.get('slug') != slug
+                or ch.get('date') != date or ch.get('arc') != 'pages'
+                or ch.get('part') is not None or ch.get('chapter') is not None
+                or ch.get('summary') or ch.get('text') or ch.get('needs_review')
+                or ch.get('lost_post') or set(ch) != {'arc', 'post_ids', 'title', 'slug', 'date'}):
+            sys.exit('self-test: main page %s is modeled wrong' % pid)
     if (recovered[0].get('post_ids') != ['2115813195361243323']
             or recovered[0].get('title') != 'Two creatures. Zero thoughts.'):
         sys.exit('self-test: the first archived page is wrong')
@@ -8946,8 +8976,24 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Gremfoid sidecar stores a post body')
         grem_images.extend(rec.get('media') or [])
-    if len(grem_images) != 76:
+    if len(grem_images) != 80:
         sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
+    want_captions = {
+        '2132612857569370276':
+            '\u201cjust when i thought i was out, they pull me back in\u201d \u2014 silvio dante',
+        '2132628086483243024':
+            'black snape\u2019s defence against the dark arts classes are a little different',
+        '2132833013465567377':
+            'you made my first day back extra special. here have some chocolates',
+        '2132852883427148134': 'malfoid has resumed her extracurricular activities',
+    }
+    for pid, caption in want_captions.items():
+        rec = grem_side.get(pid) or {}
+        media = rec.get('media') or []
+        if (rec.get('text') or rec.get('caption') != caption or len(media) != 1
+                or media[0].get('file') != 'media/%s-1.jpg' % pid
+                or media[0].get('type') != 'photo'):
+            sys.exit('self-test: main page media %s is stored wrong' % pid)
 
     def grem_page(slug):
         path = os.path.join(ROOT, 'gremfoids-malfoid-comics', slug, 'index.html')
@@ -8965,9 +9011,19 @@ def self_test(d):
     if ('The Malfoid Artwork Archive' not in first or 'account was suspended' not in first
             or 'topovn.github.io/malfoid-artwork-archive/?artist=gremlinfoid' not in first):
         sys.exit('self-test: the archive note is missing')
-    newest = grem_page(current[1]['slug'])
-    if ('https://x.com/gremfoid/status/2132575192559882316' not in newest
-            or '2132575192559882316-1.jpg' not in newest
+    for pid, _title, slug, _date in want_current[2:]:
+        page = grem_page(slug)
+        if ('https://x.com/gremfoid/status/%s' % pid not in page
+                or 'https://twitter.com/gremfoid/status/%s' % pid not in page
+                or '%s-1.jpg' % pid not in page
+                or 'class="x-credit"' not in page
+                or page.count('<img ') != 1):
+            sys.exit('self-test: main page %s is wrong' % pid)
+        if 'gremlinfoid/status/' in page or 'Artwork Archive' in page or 'account was suspended' in page:
+            sys.exit('self-test: main page %s carries the archive note' % pid)
+    newest = grem_page(current[-1]['slug'])
+    if ('https://x.com/gremfoid/status/2132852883427148134' not in newest
+            or '2132852883427148134-1.jpg' not in newest
             or newest.count('<img ') != 1):
         sys.exit('self-test: the newest Gremfoid page is wrong')
     if 'gremlinfoid/status/' in newest or 'Artwork Archive' in newest or 'account was suspended' in newest:
@@ -9017,6 +9073,9 @@ def self_test(d):
         sys.exit('self-test: Gremfoid contents are missing a section')
     if grem_toc.find('Archived (as @gremlinfoid)') > grem_toc.find('Gremlinfoid Escapes Prison'):
         sys.exit('self-test: the archive section is not first')
+    main_positions = [grem_toc.find('>' + title + '<') for _pid, title, _slug, _date in want_current]
+    if any(pos < 0 for pos in main_positions) or main_positions != sorted(main_positions):
+        sys.exit('self-test: main Gremfoid pages are out of order')
     if (grem_toc.find('>am wizard.<') < grem_toc.find('Gremlinfoid archive #29')
             or grem_toc.find('>Target practice<') > grem_toc.find('Gremlinfoid Escapes Prison')
             or grem_toc.find('>am wizard.<') > grem_toc.find('>don&#x27;t tell Snape.<')

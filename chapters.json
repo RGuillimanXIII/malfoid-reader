@@ -9311,8 +9311,8 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2132575192559882316",
-   "updated": "2026-12-14",
+   "newest_post_id": "2132852883427148134",
+   "updated": "2026-12-15",
    "arcs": [
     {
      "id": "archived",
@@ -10010,6 +10010,42 @@
      "title": "X prison was merely a minor inconvenience",
      "slug": "x-prison-was-merely-a-minor-inconvenience",
      "date": "2026-12-14"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132612857569370276"
+     ],
+     "title": "just when i thought i was out, they pull me back in",
+     "slug": "just-when-i-thought-i-was-out-they-pull-me-back-in",
+     "date": "2026-12-14"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132628086483243024"
+     ],
+     "title": "black snape’s defence against the dark arts classes are a little different",
+     "slug": "black-snape-s-defence-against-the-dark-arts-classes-are-a-little-different",
+     "date": "2026-12-15"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132833013465567377"
+     ],
+     "title": "you made my first day back extra special. here have some chocolates",
+     "slug": "you-made-my-first-day-back-extra-special-here-have-some-chocolates",
+     "date": "2026-12-15"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132852883427148134"
+     ],
+     "title": "malfoid has resumed her extracurricular activities",
+     "slug": "malfoid-has-resumed-her-extracurricular-activities",
+     "date": "2026-12-15"
     }
    ],
    "posts_cache": {
@@ -10171,6 +10207,26 @@
      "created_at": "2026-12-14T20:35:21.894Z",
      "caption": "x prison was merely a minor inconvenience",
      "title": "X prison was merely a minor inconvenience"
+    },
+    "2132612857569370276": {
+     "created_at": "2026-12-14T23:05:01.000Z",
+     "caption": "“just when i thought i was out, they pull me back in” — silvio dante",
+     "title": "just when i thought i was out, they pull me back in"
+    },
+    "2132628086483243024": {
+     "created_at": "2026-12-15T00:05:32.000Z",
+     "caption": "black snape’s defence against the dark arts classes are a little different",
+     "title": "black snape’s defence against the dark arts classes are a little different"
+    },
+    "2132833013465567377": {
+     "created_at": "2026-12-15T13:39:51.000Z",
+     "caption": "you made my first day back extra special. here have some chocolates",
+     "title": "you made my first day back extra special. here have some chocolates"
+    },
+    "2132852883427148134": {
+     "created_at": "2026-12-15T14:58:48.000Z",
+     "caption": "malfoid has resumed her extracurricular activities",
+     "title": "malfoid has resumed her extracurricular activities"
     }
    }
   }
