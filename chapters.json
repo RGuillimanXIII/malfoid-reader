@@ -9370,7 +9370,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2132892417258836176",
+   "newest_post_id": "2132999390570913985",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10114,6 +10114,15 @@
      "title": "a woman with ambition, professor mcgonagall simply lacks vision",
      "slug": "a-woman-with-ambition-professor-mcgonagall-simply-lacks-vision",
      "date": "2026-12-15"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2132999390570913985"
+     ],
+     "title": "goodfoids (1990)",
+     "slug": "goodfoids-1990",
+     "date": "2026-12-15"
     }
    ],
    "posts_cache": {
@@ -10300,6 +10309,11 @@
      "created_at": "2026-12-15T17:35:54.000Z",
      "caption": "a woman with ambition, professor mcgonagall simply lacks vision",
      "title": "a woman with ambition, professor mcgonagall simply lacks vision"
+    },
+    "2132999390570913985": {
+     "created_at": "2026-12-16T00:40:58.000Z",
+     "caption": "goodfoids (1990)",
+     "title": "goodfoids (1990)"
     }
    }
   }
