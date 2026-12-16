@@ -151,8 +151,13 @@ Usage:
       #Malfoid posts, and scheduling or apology posts are skipped. A bare
       #Malfoid hashtag is not a chapter. The full note_tweet is stored in
       flirt/letters.json. The page drops the heading at body_offset and strips
-      hashtags and author notes.       The entry page includes a hidden embed of
-      the source post. The contents page does not.
+      hashtags and author notes. A sidecar record may include translations:
+      each fr phrase, copied from the note, and its en text. The page leaves
+      the French in place and shows the English in a focusable tooltip (hover
+      on a fine pointer, tap or keyboard on a button). A later ingest keeps a
+      translation when that phrase is still in the note. needs_review is not
+      set. The entry page includes a hidden embed of the source post. The
+      contents page does not.
       @HarryDraconia posts with panels are comic pages. A caption that is
       only "Year N" or "Year N, part M" joins that year as its next part,
       including a reply in the Pensieve thread. Those parts are listed before
@@ -1682,6 +1687,77 @@ STATUS_RE = re.compile(r'/(?:status|statuses)/\d+')
 TCO_TAIL_RE = re.compile(r'\s*(https://t\.co/\w+)\s*$')
 LETTER_CSS_MARK = '/* extracted letters */\n'
 COMIC_READER_MARK = '/* comic reader */\n'
+GLOSS_MARK = '/* translation gloss */\n'
+# Tap toggles the tooltip. Hover is CSS, and only for a fine pointer, so a
+# phone tap does not leave a sticky hover. Keyboard focus uses :focus-visible.
+# ES5 so an older phone can still open the translation.
+GLOSS_SCRIPT = '''<script>
+(function () {
+  var terms = document.querySelectorAll('.gloss-term');
+  function tipOf(btn) {
+    var id = btn.getAttribute('aria-describedby');
+    return id ? document.getElementById(id) : null;
+  }
+  function place(btn) {
+    var tip = tipOf(btn);
+    if (!tip) return;
+    tip.style.left = '0px';
+    tip.style.top = '';
+    tip.style.bottom = '';
+    var pad = 8;
+    var r = tip.getBoundingClientRect();
+    if (r.right > window.innerWidth - pad)
+      tip.style.left = Math.round(window.innerWidth - pad - r.right) + 'px';
+    r = tip.getBoundingClientRect();
+    if (r.left < pad) {
+      var left = parseFloat(tip.style.left || '0');
+      tip.style.left = Math.round(left + (pad - r.left)) + 'px';
+    }
+    r = tip.getBoundingClientRect();
+    if (r.top < pad) {
+      tip.style.bottom = 'auto';
+      tip.style.top = 'calc(100% + .4rem)';
+    }
+  }
+  function closeAll() {
+    for (var i = 0; i < terms.length; i++)
+      terms[i].setAttribute('aria-expanded', 'false');
+  }
+  for (var i = 0; i < terms.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        closeAll();
+        if (open) {
+          if (e.detail !== 0) btn.blur();
+          return;
+        }
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn);
+      });
+      btn.addEventListener('mouseenter', function () { place(btn); });
+      btn.addEventListener('focus', function () { place(btn); });
+    })(terms[i]);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return;
+    closeAll();
+    var active = document.activeElement;
+    if (active && active.classList && active.classList.contains('gloss-term'))
+      active.blur();
+  });
+  document.addEventListener('click', function (e) {
+    var node = e.target;
+    while (node && node !== document) {
+      if (node.classList && node.classList.contains('gloss')) return;
+      node = node.parentNode;
+    }
+    closeAll();
+  });
+})();
+</script>
+'''
 
 
 def entities_of(p):
@@ -1854,7 +1930,7 @@ def media_items_from_post(series, p, media_map, part, post_id):
 
 def order_letter_record(rec):
     keys = ('year', 'chapter', 'part', 'subsection', 'text_source', 'heading', 'body_offset', 'text',
-            'quoted_post_id', 'edit_history_post_ids', 'entities_urls',
+            'translations', 'quoted_post_id', 'edit_history_post_ids', 'entities_urls',
             'stripped_trailing_links', 'media')
     out = {}
     for key in keys:
@@ -3402,6 +3478,9 @@ def upsert_year_extract(series, side, p, media, year, chapter):
         if previous is None and eid in side:
             previous = side.get(eid)
         side.pop(eid, None)
+    kept = kept_translations(previous, rec.get('text'))
+    if kept:
+        rec['translations'] = kept
     side[latest] = carry_media_hashes(series, previous, rec)
 
 
@@ -4244,6 +4323,119 @@ def archive_note_html(ch, arc, source=None):
     return '<p class="orig">%s</p>' % text
 
 
+def kept_translations(previous, text):
+    """Translations whose French phrase is still in the note.
+
+    A later ingest copies these onto the new record. needs_review is not
+    copied. A phrase that the edit removed is dropped.
+    """
+    if not previous:
+        return None
+    items = previous.get('translations')
+    if not items or not isinstance(items, list):
+        return None
+    kept = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        fr = item.get('fr')
+        en = item.get('en')
+        if not isinstance(fr, str) or not isinstance(en, str):
+            continue
+        if fr and en.strip() and fr in (text or ''):
+            kept.append({'fr': fr, 'en': en})
+    return kept or None
+
+
+def translations_of(rec):
+    """(french, english) pairs from a sidecar record. Empty when unset."""
+    raw = (rec or {}).get('translations') or []
+    if not raw:
+        return []
+    if not isinstance(raw, list):
+        sys.exit('translations must be a list')
+    out = []
+    for item in raw:
+        if not isinstance(item, dict):
+            sys.exit('translation entry must be an object')
+        if 'needs_review' in item:
+            sys.exit('translation must not set needs_review')
+        fr = item.get('fr')
+        en = item.get('en')
+        if not isinstance(fr, str) or not fr:
+            sys.exit('translation is missing French')
+        if not isinstance(en, str) or not en.strip():
+            sys.exit('translation is missing English')
+        out.append((fr, en))
+    return out
+
+
+def entry_translations(side, ch):
+    pairs = []
+    for pid in ch.get('post_ids') or []:
+        rec = lookup_letter(side, str(pid)) if side else None
+        pairs.extend(translations_of(rec))
+    return pairs
+
+
+def gloss_html(text, translations):
+    """Escape text and wrap each French phrase in a focusable translation control.
+
+    The French stays where it was. The English is a tooltip. Longer phrases
+    are claimed first so a shorter phrase cannot cut one. Each phrase has to
+    occur in the text.
+    """
+    text = text or ''
+    if not translations:
+        return esc(text)
+    occupied = []
+    spans = []
+    ordered = sorted(translations, key=lambda pair: len(pair[0]), reverse=True)
+    for fr, en in ordered:
+        start = 0
+        found = False
+        while True:
+            i = text.find(fr, start)
+            if i < 0:
+                break
+            end = i + len(fr)
+            if any(not (end <= a or i >= b) for a, b in occupied):
+                start = i + 1
+                continue
+            occupied.append((i, end))
+            spans.append((i, end, en))
+            found = True
+            start = end
+        if not found:
+            sys.exit('translation phrase is not in the chapter: %s' % fr)
+    spans.sort(key=lambda span: span[0])
+    parts = []
+    cursor = 0
+    for n, (start, end, en) in enumerate(spans, 1):
+        parts.append(esc(text[cursor:start]))
+        gid = 'gloss-%d' % n
+        parts.append(
+            '<span class="gloss">'
+            '<button type="button" class="gloss-term" lang="fr" '
+            'aria-expanded="false" aria-describedby="%s">%s</button>'
+            '<span id="%s" lang="en" role="tooltip" class="gloss-tip">%s</span>'
+            '</span>' % (gid, esc(text[start:end]), gid, esc(en)))
+        cursor = end
+    parts.append(esc(text[cursor:]))
+    return ''.join(parts)
+
+
+def letter_visible_text(fragment):
+    """Plain letter text. Translation tooltips are not part of the prose."""
+    fragment = re.sub(
+        r'<span\b[^>]*\brole="tooltip"[^>]*>.*?</span>',
+        '',
+        fragment or '',
+        flags=re.S)
+    fragment = re.sub(r'<[^>]+>', '', fragment)
+    return html.unescape(fragment)
+
+
 def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
     """One entry page: chapter buttons, the extract, its pictures, and the original post."""
     body, media = letter_plain(ch, side)
@@ -4260,7 +4452,7 @@ def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
         _ch, _label, nxt_slug = nxt
         next_href = prefix + nxt_slug + '/'
     lines = [chapter_nav_bar(prev_href, next_href, index, total, False)]
-    lines.append('<div class="letter">%s</div>' % esc(body))
+    lines.append('<div class="letter">%s</div>' % gloss_html(body, entry_translations(side, ch)))
     for item in media:
         lines.append(letter_media_html(item, prefix))
     lines.append(chapter_nav_bar(prev_href, next_href, index, total, True))
@@ -4949,6 +5141,16 @@ def build(d):
     # Each series page, and each extracted entry page, uses og/<id>.png.
     home_image_alt = preview_alt(site_title, d['series'])
     css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
+    # Gloss rules sit at the end of the stylesheet. They are inlined only on
+    # a page that has a translation, so every other page keeps its CSS.
+    gloss_at = css_all.find(GLOSS_MARK)
+    if gloss_at == -1:
+        gloss_css = ''
+    else:
+        gloss_css = css_all[gloss_at:]
+        css_all = css_all[:gloss_at]
+        if gloss_css and not gloss_css.endswith('\n'):
+            gloss_css += '\n'
     # Letter rules are appended after this marker. Other pages keep the CSS
     # that was already inlined, so a rebuild does not touch them.
     # Comic reader rules sit after that, and only comic pages inline them.
@@ -5132,8 +5334,14 @@ def build(d):
                         series, ch.get('post_ids') or [],
                         credit_username(series, ch) if comic else None)
                 entry_script = credit + (comic_reader_tag(depth + 1) if (comic or extracted) else '')
+                entry_css = css_pages + (css_reader if (comic or extracted) else '')
+                if 'class="gloss"' in entry_body:
+                    if not gloss_css:
+                        sys.exit('translation styles are missing from assets/style.css')
+                    entry_css += gloss_css
+                    entry_script += GLOSS_SCRIPT
                 entry = render_page(
-                    css=css_pages + (css_reader if (comic or extracted) else ''),
+                    css=entry_css,
                     title=entry_title, desc=entry_desc,
                     canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
                     kicker=kicker,
@@ -7256,7 +7464,7 @@ def self_test(d):
         if 'href="../../">Flirt</a>' not in entry_page:
             sys.exit('self-test: Flirt entry %s does not link back to the series' % slug)
         divs = re.findall(r'<div class="letter">(.*?)</div>', entry_page, re.S)
-        flirt_rendered.append(html.unescape(divs[0]))
+        flirt_rendered.append(letter_visible_text(divs[0]))
     ch1_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'), encoding='utf-8').read()
     ch32_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-32', 'index.html'), encoding='utf-8').read()
     if 'href="../../year-4/chapter-2/"' not in ch1_page or '← Chapter' in ch1_page:
@@ -7288,7 +7496,65 @@ def self_test(d):
                      % (num, len(flirt_rendered[i]), len(cleaned)))
         if note_mark.search(cleaned):
             sys.exit('self-test: Flirt chapter %s still has a hashtag or author note' % num)
+        if num != 36 and rec.get('translations'):
+            sys.exit('self-test: Flirt chapter %s has translations' % num)
         flirt_lengths.append(len(cleaned))
+    ch36_glosses = [
+        ('Petite garce aux seins minuscules.', 'Little bitch with tiny breasts.'),
+        ('Sale prostituée.', 'Filthy whore.'),
+        ('Je te le volerai facilement.', "I'll steal him from you easily."),
+        ('Il ne tombera jamais pour toi, putain de bas étage.',
+         "He'll never fall for you, you low-class whore."),
+        ('Tu n’es pas assez bien pour lui. Il comprendra à quel point il serait mieux avec moi.',
+         "You're not good enough for him. He'll realize how much better off he'd be with me."),
+        ('Oh, je ne m’inquiète pas. Tu n’es qu’une salope après sa célébrité. Mais moi ? Il tuera pour moi. Il vivra pour moi. Il sera mon tout, et je serai le sien.',
+         "Oh, I'm not worried. You're just a slut chasing his fame. But me? He'll kill for me. He'll live for me. He'll be my everything, and I'll be his."),
+    ]
+    ch36_rec = flirt_side[by_num[36]['post_ids'][0]]
+    if ch36_rec.get('translations') != [{'fr': fr, 'en': en} for fr, en in ch36_glosses]:
+        sys.exit('self-test: Flirt chapter 36 translations changed')
+    if 'needs_review' in json.dumps(ch36_rec.get('translations')):
+        sys.exit('self-test: a translation set needs_review')
+    ch36_idx = [ch.get('chapter') for ch in flirt_rows].index(36)
+    ch36_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-36', 'index.html'), encoding='utf-8').read()
+    ch35_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-35', 'index.html'), encoding='utf-8').read()
+    if GLOSS_MARK not in ch36_page or 'class="gloss-term"' not in ch36_page:
+        sys.exit('self-test: Flirt chapter 36 has no translation tooltip')
+    if ch36_page.count('role="tooltip"') != len(ch36_glosses) or ch36_page.count('class="gloss"') != len(ch36_glosses):
+        sys.exit('self-test: Flirt chapter 36 tooltip count is wrong')
+    if 'aria-expanded="false"' not in ch36_page or 'aria-describedby="gloss-1"' not in ch36_page:
+        sys.exit('self-test: Flirt chapter 36 tooltip is not keyboard focusable')
+    if 'querySelectorAll(\'.gloss-term\')' not in ch36_page:
+        sys.exit('self-test: Flirt chapter 36 tooltip has no tap handler')
+    if GLOSS_MARK in ch35_page or 'class="gloss"' in ch35_page:
+        sys.exit('self-test: a translation tooltip leaked onto another chapter')
+    for fr, en in ch36_glosses:
+        if fr not in flirt_rendered[ch36_idx]:
+            sys.exit('self-test: French was removed from Flirt chapter 36')
+        button = '<button type="button" class="gloss-term" lang="fr" aria-expanded="false" aria-describedby="'
+        if button not in ch36_page or esc(fr) not in ch36_page or esc(en) not in ch36_page:
+            sys.exit('self-test: Flirt chapter 36 did not render a translation')
+        if en in flirt_rendered[ch36_idx]:
+            sys.exit('self-test: an English translation replaced the French')
+    sample = 'She said “Sale prostituée.” once.'
+    sample_html = gloss_html(sample, [('Sale prostituée.', 'Filthy whore.')])
+    if letter_visible_text(sample_html) != sample or 'role="tooltip"' not in sample_html:
+        sys.exit('self-test: a translation changed the French or dropped the tooltip')
+    try:
+        gloss_html('no french here', [('Sale prostituée.', 'Filthy whore.')])
+    except SystemExit as err:
+        if 'not in the chapter' not in str(err):
+            sys.exit('self-test: missing translation failed the wrong way (%s)' % err)
+    else:
+        sys.exit('self-test: a missing French phrase was ignored')
+    kept = kept_translations(
+        {'translations': [
+            {'fr': 'Sale prostituée.', 'en': 'Filthy whore.', 'needs_review': True},
+            {'fr': 'not in the note', 'en': 'Dropped.'},
+        ]},
+        'She said “Sale prostituée.”')
+    if kept != [{'fr': 'Sale prostituée.', 'en': 'Filthy whore.'}]:
+        sys.exit('self-test: translations were not kept across ingest (%s)' % kept)
     if flirt_lengths[0] != len(letter_body(
             flirt_side[flirt_rows[0]['post_ids'][0]].get('text'),
             flirt_side[flirt_rows[0]['post_ids'][0]].get('body_offset') or 0)):
