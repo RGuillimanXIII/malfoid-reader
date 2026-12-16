@@ -1559,9 +1559,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
-   "updated": "2026-12-14",
+   "updated": "2026-12-16",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2132112723991224543",
+   "newest_post_id": "2132992323591999665",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1661,6 +1661,10 @@
     {
      "id": "the-wizarding-wedding-of-draconia-potter",
      "title": "The Wizarding Wedding of Draconia Potter"
+    },
+    {
+     "id": "the-half-blood-horrors",
+     "title": "The Half-Blood Horrors"
     }
    ],
    "chapters": [
@@ -2130,6 +2134,19 @@
      "article_url": "https://x.com/i/article/2131898685055291392",
      "cover_url": "https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg",
      "arc": "the-wizarding-wedding-of-draconia-potter"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2132992323591999665"
+     ],
+     "date": "2026-12-16",
+     "title": "The Half-Blood Horrors: Lily Potter and her core friend group",
+     "article_title": "The Half-Blood Horrors: Lily Potter and her core friend group",
+     "article_id": "2132910207709671424",
+     "article_url": "https://x.com/i/article/2132910207709671424",
+     "cover_url": "https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg",
+     "arc": "the-half-blood-horrors"
     }
    ],
    "excluded": {
@@ -4587,6 +4604,12 @@
      "article_title": "The Wizarding Wedding of Draconia Potter",
      "article_id": "2131898685055291392",
      "cover_url": "https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg"
+    },
+    "2132992323591999665": {
+     "created_at": "2026-12-16T00:12:53.000Z",
+     "article_title": "The Half-Blood Horrors: Lily Potter and her core friend group",
+     "article_id": "2132910207709671424",
+     "cover_url": "https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg"
     }
    }
   },

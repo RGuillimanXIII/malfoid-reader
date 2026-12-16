@@ -6508,15 +6508,16 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    potter_wed = auron['chapters'][-1]
-    malfoy_wed = auron['chapters'][-2]
-    aftermath = auron['chapters'][-3]
-    hearts = auron['chapters'][-4]
-    master = auron['chapters'][-5]
-    mother = auron['chapters'][-6]
-    choice = auron['chapters'][-7]
-    bound = auron['chapters'][-8]
-    offense = auron['chapters'][-9]
+    horrors = auron['chapters'][-1]
+    potter_wed = auron['chapters'][-2]
+    malfoy_wed = auron['chapters'][-3]
+    aftermath = auron['chapters'][-4]
+    hearts = auron['chapters'][-5]
+    master = auron['chapters'][-6]
+    mother = auron['chapters'][-7]
+    choice = auron['chapters'][-8]
+    bound = auron['chapters'][-9]
+    offense = auron['chapters'][-10]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -6580,10 +6581,27 @@ def self_test(d):
             or potter_wed.get('cover_url') != 'https://pbs.twimg.com/media/HZZO1DKXUAArI-0.jpg'
             or potter_wed.get('needs_review')
             or potter_wed.get('text') or potter_wed.get('summary')):
-        sys.exit('self-test: The Wizarding Wedding of Draconia Potter is not the last Aurondarklord chapter')
+        sys.exit('self-test: The Wizarding Wedding of Draconia Potter is not the article before The Half-Blood Horrors')
+    if (horrors.get('arc') != 'the-half-blood-horrors'
+            or horrors.get('title') != 'The Half-Blood Horrors: Lily Potter and her core friend group'
+            or horrors.get('article_title') != horrors.get('title')
+            or horrors.get('post_ids') != ['2132992323591999665']
+            or horrors.get('article_id') != '2132910207709671424'
+            or horrors.get('article_url') != 'https://x.com/i/article/2132910207709671424'
+            or horrors.get('cover_url') != 'https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg'
+            or horrors.get('needs_review')
+            or horrors.get('text') or horrors.get('summary')
+            or horrors.get('plain_text') or horrors.get('preview_text')):
+        sys.exit('self-test: The Half-Blood Horrors is not the last Aurondarklord chapter')
+    horrors_cache = (auron.get('posts_cache') or {}).get('2132992323591999665') or {}
+    if (horrors_cache.get('article_title') != horrors.get('title')
+            or horrors_cache.get('article_id') != '2132910207709671424'
+            or horrors_cache.get('text') or horrors_cache.get('plain_text')
+            or horrors_cache.get('preview_text')):
+        sys.exit('self-test: The Half-Blood Horrors cache stored an announcement or an article body')
     monster_title = 'Auron, you monster!'
-    if king_i + 11 != len(auron['chapters']):
-        sys.exit('self-test: The Wizarding Wedding of Draconia Potter is not the last Aurondarklord chapter')
+    if king_i + 12 != len(auron['chapters']):
+        sys.exit('self-test: The Half-Blood Horrors is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -6668,12 +6686,13 @@ def self_test(d):
     aftermath_at = auron_html.find('2131389347005907080')
     malfoy_at = auron_html.find('2131750734643298773')
     potter_at = auron_html.find('2132112723991224543')
+    horrors_at = auron_html.find('2132992323591999665')
     if master_at < 0 or hearts_at < master_at:
         sys.exit('self-test: the page does not list Two Hearts after The Master of Death')
     if hearts_at < 0 or aftermath_at < hearts_at:
         sys.exit('self-test: the page does not list The Aftermath after Two Hearts')
-    if aftermath_at < 0 or malfoy_at < aftermath_at or potter_at < malfoy_at:
-        sys.exit('self-test: the weddings are not listed after The Aftermath')
+    if aftermath_at < 0 or malfoy_at < aftermath_at or potter_at < malfoy_at or horrors_at < potter_at:
+        sys.exit('self-test: the weddings and The Half-Blood Horrors are not listed after The Aftermath')
     if ('Auron, you monster!' in auron_html or '2129999511313645689' in auron_html
             or '2129961575586869248' in auron_html
             or 'aurondarklords-malfoid-fics-auron-you-monster' in auron_html):
@@ -6688,6 +6707,10 @@ def self_test(d):
         sys.exit('self-test: the page dropped The Aftermath at #36')
     if 'aurondarklords-malfoid-fics-c-38' not in auron_html:
         sys.exit('self-test: the page dropped The Wizarding Wedding of Draconia Potter at #38')
+    if 'aurondarklords-malfoid-fics-c-39' not in auron_html:
+        sys.exit('self-test: the page dropped The Half-Blood Horrors at #39')
+    if 'aurondarklords-malfoid-fics-the-half-blood-horrors' not in auron_html:
+        sys.exit('self-test: the page dropped The Half-Blood Horrors section')
 
     comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
