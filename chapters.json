@@ -2235,12 +2235,12 @@
     {
      "arc": "the-half-blood-horrors",
      "post_ids": [
-      "2133329463236776253"
+      "2133321046434656674"
      ],
      "date": "2026-12-16",
      "title": "Christopher and Amelia",
-     "kind": "extract",
-     "summary": "Posted 2026-12-16."
+     "summary": "Amelia is caught with Christopher levitating, and Draconia explains that he is a wizard.",
+     "kind": "extract"
     }
    ],
    "excluded": {
@@ -2299,7 +2299,8 @@
     "2110142371140960465": "Not an X Article",
     "2116969822005453214": "Not an X Article",
     "2129999511313645689": "excluded",
-    "2129961575586869248": "excluded"
+    "2129961575586869248": "excluded",
+    "2133329463236776253": "removed by hand: Christopher and Amelia"
    },
    "skipped": {
     "2127855210164900141": "quote-only chronology label",
@@ -2768,7 +2769,8 @@
     "2131024581318029600": "not a long-form story",
     "2131025029530026257": "reply",
     "2131027778208199063": "quote-only chronology label",
-    "2131028793829863878": "quote-only chronology label"
+    "2131028793829863878": "quote-only chronology label",
+    "2133320789281898733": "earlier edit"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -4705,9 +4707,9 @@
      "article_id": "2132910207709671424",
      "cover_url": "https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg"
     },
-    "2133329463236776253": {
-     "created_at": "2026-12-16T22:32:34.000Z",
-     "title": "@DontcaIlmewave Part of the larger story. Christopher will a"
+    "2133321046434656674": {
+     "created_at": "2026-12-16T21:59:07.000Z",
+     "title": "\"This is...not what it looks like!\""
     }
    }
   },

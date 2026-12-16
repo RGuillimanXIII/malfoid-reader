@@ -113,12 +113,14 @@ Usage:
       another post, is skipped with reason "not an X Article" and is not
       embedded. Retweets, list posts, quote-only chronology labels, short
       replies, announcement posts, index replies, and master lists are
-      skipped. A reply stays skipped unless this command also passes --include
-      for that post id. That one post becomes an extract page: the full
-      note_tweet, or the post text, is stored in the sidecar, a trailing t.co
-      that is media or a quoted status is removed, and any other trailing t.co
-      is replaced by its expanded URL. The page shows that text, a hidden
-      embed of the original post, and the chapter bar, in reading order.
+      skipped. A reply or other non-article stays skipped unless this command
+      also passes --include for that post id. That one post becomes an extract
+      page: the full note_tweet, or the post text, is stored in the sidecar, a
+      trailing t.co that is media or a quoted status is removed, and any other
+      trailing t.co is replaced by its expanded URL. Photos on the post are
+      vendored with --fetch-media and shown on the page. The page shows that
+      text, a hidden embed of the original post, and the chapter bar, in
+      reading order.
       It is not marked needs_review and it is not put in a not-yet-placed arc.
       Move an article with --move when it belongs somewhere else.
       @catholic_comedy posts are story X Articles only. A title matching
@@ -6280,7 +6282,7 @@ def check_reading_progress(d):
             sys.exit('self-test: %s has no series progress catalog' % sid)
         if sid == 'aurondarklords-malfoid-fics':
             pages = [c for c in state['chapters'] if c['where'] == 'page']
-            if (len(pages) != 1 or pages[0]['id'] != 't2133329463236776253'
+            if (len(pages) != 1 or pages[0]['id'] != 't2133321046434656674'
                     or pages[0]['url'] != '/malfoid-reader/aurondarklords-malfoid-fics/entry-christopher-and-amelia/'
                     or any(c['where'] != 'external' for c in state['chapters'] if c is not pages[0])):
                 sys.exit('self-test: Aurondarklord progress is not the articles plus one extract page')
@@ -6955,43 +6957,59 @@ def self_test(d):
             or horrors_cache.get('text') or horrors_cache.get('plain_text')
             or horrors_cache.get('preview_text')):
         sys.exit('self-test: The Half-Blood Horrors cache stored an announcement or an article body')
-    note_text = (
-        "@DontcaIlmewave Part of the larger story. Christopher will appear as a character "
-        "a year younger than Lily. I'm just connecting him to the Amelia meme to be funny, "
-        "because I've already alluded to Malfoid and Amelia being friends.\n\n"
-        "https://knowyourmeme.com/memes/amelia-pathways")
+    note_summary = 'Amelia is caught with Christopher levitating, and Draconia explains that he is a wizard.'
     if (note.get('kind') != 'extract'
             or note.get('title') != 'Christopher and Amelia'
             or note.get('arc') != 'the-half-blood-horrors'
             or note.get('date') != '2026-12-16'
-            or note.get('post_ids') != ['2133329463236776253']
+            or note.get('post_ids') != ['2133321046434656674']
             or note.get('needs_review')
-            or note.get('text') or note.get('summary') != 'Posted 2026-12-16.'):
+            or note.get('text') or note.get('summary') != note_summary):
         sys.exit('self-test: Christopher and Amelia is not the extract after The Half-Blood Horrors')
-    note_side = lookup_letter(load_sidecar(auron), '2133329463236776253') or {}
-    if (note_side.get('text') != note_text
-            or note_side.get('text_source') != 'text'
-            or note_side.get('media')
-            or 't.co' in (note_side.get('text') or '')):
+    if any('2133329463236776253' in (ch.get('post_ids') or []) for ch in auron['chapters']):
+        sys.exit('self-test: the Christopher and Amelia reply is still a chapter')
+    note_side = lookup_letter(load_sidecar(auron), '2133321046434656674') or {}
+    note_body = note_side.get('text') or ''
+    note_media = note_side.get('media') or []
+    if (note_side.get('text_source') != 'note_tweet'
+            or not note_body.startswith('"This is...not what it looks like!"')
+            or 'Little Christopher was levitating objects' not in note_body
+            or 'Hogwarts School of Witchcraft and Wizardry' not in note_body
+            or 't.co/' in note_body
+            or 'a year younger than Lily' in note_body
+            or lookup_letter(load_sidecar(auron), '2133329463236776253')):
         sys.exit('self-test: Christopher and Amelia sidecar text is wrong')
+    media_names = [os.path.basename(item.get('source_url') or '') for item in note_media]
+    if (media_names != ['HZsE3eMX0AA4kLq.jpg', 'HZsH-QQW4AAnuQa.jpg']
+            or any(not item.get('sha256') or not item.get('file') for item in note_media)):
+        sys.exit('self-test: Christopher and Amelia is missing its two photos')
     if classify_fic({
             'id': '2133329463236776253',
-            'text': note_text,
+            'text': 'a reply about the larger story',
             'referenced_tweets': [{'type': 'replied_to', 'id': '2133327588026191939'}],
     }, auron) != ('skip', 'reply'):
         sys.exit('self-test: an Aurondarklord reply is no longer skipped by ingest')
+    if classify_fic({
+            'id': '2133321046434656674',
+            'text': 'short preview',
+            'note_tweet': {'text': 'y' * (LONG_FORM_MIN + 1)},
+    }, auron) != ('skip', 'not an X Article'):
+        sys.exit('self-test: a long Aurondarklord note is no longer skipped by ingest')
     note_page = os.path.join(
         ROOT, 'aurondarklords-malfoid-fics', 'entry-christopher-and-amelia', 'index.html')
     if not os.path.isfile(note_page):
         sys.exit('self-test: missing Christopher and Amelia page; run --build')
     note_html = open(note_page, encoding='utf-8').read()
     for needle in (
-            'a year younger than Lily',
-            'https://knowyourmeme.com/memes/amelia-pathways',
-            'status/2133329463236776253',
+            'This is...not what it looks like!',
+            'Hogwarts School of Witchcraft and Wizardry',
+            'media/part-post-2133321046434656674-1.jpg',
+            'media/part-post-2133321046434656674-2.jpg',
+            'status/2133321046434656674',
             'class="x-credit"',
             'platform.twitter.com/widgets.js',
             'class="letter"',
+            'class="letter-media"',
             'data-nav="chapter-prev" href="../#aurondarklords-malfoid-fics-c-39"',
             'aria-label="Chapter 40 of 40"',
             '40 / 40',
@@ -7000,8 +7018,11 @@ def self_test(d):
             sys.exit('self-test: Christopher and Amelia page is missing %s' % needle)
     if note_html.count('platform.twitter.com/widgets.js') != 1:
         sys.exit('self-test: Christopher and Amelia page does not load widgets.js once')
-    if 't.co/' in note_html or 'Previous image' in note_html or 'Next image' in note_html:
-        sys.exit('self-test: Christopher and Amelia page shows a bare t.co or image buttons')
+    if note_html.count('class="letter-media"') != 2:
+        sys.exit('self-test: Christopher and Amelia page does not show both photos')
+    if ('t.co/' in note_html or '2133329463236776253' in note_html
+            or 'Previous image' in note_html or 'Next image' in note_html):
+        sys.exit('self-test: Christopher and Amelia page shows a bare t.co, the reply, or image buttons')
     if note_html.find('class="reader-bar"') > note_html.find('class="letter"'):
         sys.exit('self-test: Christopher and Amelia page has no chapter bar above the text')
     if note_html.find('class="letter"') > note_html.rfind('class="reader-bar'):
@@ -7120,8 +7141,13 @@ def self_test(d):
         sys.exit('self-test: the page dropped Christopher and Amelia at #40')
     if 'href="entry-christopher-and-amelia/"' not in auron_html:
         sys.exit('self-test: Christopher and Amelia is not linked from the contents')
-    if 'a year younger than Lily' in auron_html or 'platform.twitter.com/widgets.js' in auron_html:
+    if ('Hogwarts School of Witchcraft and Wizardry' in auron_html
+            or '2133329463236776253' in auron_html
+            or 'a year younger than Lily' in auron_html
+            or 'platform.twitter.com/widgets.js' in auron_html):
         sys.exit('self-test: the Aurondarklord contents page carries the extract or an embed')
+    if note_summary not in auron_html:
+        sys.exit('self-test: Christopher and Amelia has no story description on the contents')
     if 'aurondarklords-malfoid-fics-the-half-blood-horrors' not in auron_html:
         sys.exit('self-test: the page dropped The Half-Blood Horrors section')
 
@@ -9771,6 +9797,21 @@ def main():
         series, idx = find(d, a.exclude)
         ch = series['chapters'].pop(idx)
         series.setdefault('excluded', {})[a.exclude] = 'removed by hand: ' + ch.get('title', '')
+        if ch.get('kind') == 'extract':
+            # The note and any cached title snippet leave with the chapter.
+            ids = {str(a.exclude)}
+            ids.update(str(x) for x in (ch.get('post_ids') or []))
+            side = load_sidecar(series)
+            for pid in list(side):
+                rec = side.get(pid) or {}
+                hist = {str(pid)}
+                hist.update(str(x) for x in (rec.get('edit_history_post_ids') or []))
+                if hist & ids:
+                    del side[pid]
+            save_sidecar(series, side)
+            cache = series.get('posts_cache') or {}
+            for pid in ids:
+                cache.pop(pid, None)
     if a.include:
         if is_owner_excluded(post_id=a.include, title=a.title):
             sys.exit('refusing to include excluded post %s' % a.include)
