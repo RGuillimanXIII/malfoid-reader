@@ -8774,7 +8774,7 @@ def self_test(d):
         sys.exit('self-test: StarAI author name is wrong')
     if star.get('title') != "StarAI's Draconia/Potter Comics":
         sys.exit('self-test: StarAI home card title is wrong')
-    if star.get('newest_post_id') != '2132455887285461210':
+    if star.get('newest_post_id') != '2133152135114100960':
         sys.exit('self-test: StarAI newest_post_id is wrong')
     if star.get('source_query') != 'from:StarAIStarAI -is:retweet':
         sys.exit('self-test: StarAI source_query is wrong')
@@ -8785,7 +8785,7 @@ def self_test(d):
         sys.exit('self-test: StarAI sections are %s' % [a.get('id') for a in star.get('arcs') or []])
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in star['chapters']):
         sys.exit('self-test: a StarAI page stores a body, needs review, or sits in the holding arc')
-    if len(star['chapters']) != 25:
+    if len(star['chapters']) != 26:
         sys.exit('self-test: StarAI page count is %d' % len(star['chapters']))
     star_ids = [ch['post_ids'][0] for ch in star['chapters']]
     if star_ids != [
@@ -8799,7 +8799,8 @@ def self_test(d):
             '2122593385479377120', '2122811865218617606', '2122965212122829304',
             '2123159134162092445', '2123351809666191500',
             '2129916498965590108', '2130246668293427565',
-            '2130609396107333762', '2132455887285461210']:
+            '2130609396107333762', '2132455887285461210',
+            '2133152135114100960']:
         sys.exit('self-test: StarAI pages are not in story order')
     if star['chapters'][0].get('title') != 'Covers' or star['chapters'][0].get('part') != '0':
         sys.exit('self-test: Issue 001 does not open with Covers')
@@ -8809,7 +8810,7 @@ def self_test(d):
             'Issue 003 Part 1', 'Issue 003 Part 2', 'Issue 003 Part 3',
             'Issue 003 Part 4', 'Issue 003 Part 5']:
         sys.exit('self-test: Issue 003 is not labeled Part 1-5')
-    if star['chapters'][-1].get('arc') != 'new-pages' or star['chapters'][-1].get('title') != 'New Pages Part 4':
+    if star['chapters'][-1].get('arc') != 'new-pages' or star['chapters'][-1].get('title') != 'New Pages Part 5':
         sys.exit('self-test: New Pages is not the last section')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((star.get('blurb') or '') + ' ' + (star.get('page_credit') or '')).lower()
@@ -8830,17 +8831,17 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: StarAI sidecar stores a post body')
         star_images.extend(rec.get('media') or [])
-    if len(star_side) != 25 or len(star_images) != 104:
+    if len(star_side) != 26 or len(star_images) != 107:
         sys.exit('self-test: StarAI panel count is %d posts, %d images' % (len(star_side), len(star_images)))
     if any(item.get('type') != 'photo' for item in star_images):
         sys.exit('self-test: a StarAI page vendored something other than a photo')
     star_ordered = ordered_entries(star)
     star_slugs = [slug for _ch, _label, slug in star_ordered]
-    if star_slugs[0] != 'issue-001/part-0' or star_slugs[-1] != 'new-pages/part-4':
+    if star_slugs[0] != 'issue-001/part-0' or star_slugs[-1] != 'new-pages/part-5':
         sys.exit('self-test: StarAI page paths are %s .. %s' % (star_slugs[0], star_slugs[-1]))
     if 'issue-002/part-1' not in star_slugs or 'issue-004/part-5' not in star_slugs:
         sys.exit('self-test: a StarAI issue path is missing')
-    if len(star_slugs) != 25 or len(set(star_slugs)) != 25:
+    if len(star_slugs) != 26 or len(set(star_slugs)) != 26:
         sys.exit('self-test: StarAI page paths are not unique')
     star_at = home_html.find('href="starais-malfoid-comics/"')
     if star_at < 0 or star_at < cliff_at:
@@ -8853,7 +8854,7 @@ def self_test(d):
     star_toc = open(star_index, encoding='utf-8').read()
     if 'Issue 001' not in star_toc or 'New Pages' not in star_toc:
         sys.exit('self-test: StarAI sections are missing from the contents')
-    if 'href="issue-001/part-0/"' not in star_toc or 'href="new-pages/part-4/"' not in star_toc:
+    if 'href="issue-001/part-0/"' not in star_toc or 'href="new-pages/part-5/"' not in star_toc:
         sys.exit('self-test: StarAI contents links are missing')
     if 'href="issue-001/part-0/"><span class="n">0</span>' in star_toc:
         sys.exit('self-test: Covers is numbered 0 in the contents')
@@ -8876,6 +8877,7 @@ def self_test(d):
         'new-pages/part-1': 4,
         'new-pages/part-2': 8,
         'new-pages/part-4': 4,
+        'new-pages/part-5': 3,
     }
     for slug, count in star_counts.items():
         page = star_page(slug)
@@ -8890,11 +8892,15 @@ def self_test(d):
         sys.exit('self-test: StarAI images are not credited')
     if opening.count('<img ') != 2:
         sys.exit('self-test: Covers does not keep both cover images')
-    newest = star_page('new-pages/part-4')
-    if '2132455887285461210' not in newest or 'New Pages Part 4' not in newest:
-        sys.exit('self-test: New Pages part 4 is wrong')
+    newest = star_page('new-pages/part-5')
+    if '2133152135114100960' not in newest or 'New Pages Part 5' not in newest:
+        sys.exit('self-test: New Pages part 5 is wrong')
+    if newest.count('<img ') != 3 or '2133152135114100960-3.jpg' not in newest:
+        sys.exit('self-test: New Pages part 5 is missing its pages')
     if 'Pansy wasted no time' in newest or 'The Room of Requirement had outdone itself' in newest:
         sys.exit('self-test: New Pages copies the story prose')
+    if 'Dreamless Sleep Potion' in newest or 'To bloody well-earned treason' in newest:
+        sys.exit('self-test: New Pages part 5 copies the story prose')
     for ch, _label, slug in star_ordered:
         page = star_page(slug)
         assert_credit_embed(page, star, ch.get('post_ids') or [], 'starais-malfoid-comics/%s' % slug)
@@ -8909,7 +8915,7 @@ def self_test(d):
             ('issue-002', ['1', '2', '3', '4', '5']),
             ('issue-003', ['1', '2', '3', '4', '5']),
             ('issue-004', ['1', '2', '3', '4', '5']),
-            ('new-pages', ['1', '2', '3', '4'])):
+            ('new-pages', ['1', '2', '3', '4', '5'])):
         for part in parts:
             expect_prog.append('%sp%s' % (arc_name, part))
     if (star_prog.get('current') != 'issue-001p0'
