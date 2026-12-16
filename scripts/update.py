@@ -8435,7 +8435,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2132813991995134292':
+    if cliff.get('newest_post_id') != '2133215372723785884':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -8445,7 +8445,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 34:
+    if len(cliff['chapters']) != 37:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -8460,7 +8460,8 @@ def self_test(d):
             '2132283783487643770', '2132353893506158939', '2132451986150977669',
             '2132509300421795894', '2132544696400728402', '2132585453211762805',
             '2132640995342946789', '2132692441392378031', '2132767409929163087',
-            '2132813991995134292']:
+            '2132813991995134292', '2133004454219895022', '2133036629640228965',
+            '2133215372723785884']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -8496,7 +8497,10 @@ def self_test(d):
             "Harry's turn",
             'James Albus Severus Lily Cassie Reubus Vela and Mira',
             'Loom at her getting into the spirit',
-            'A nightmare, but for how long?']:
+            'A nightmare, but for how long?',
+            'The Sorting Hat Saga part 2 Harry just kind started phoning it in when it came to names after a while',
+            'The sorting hat Saga Part 3 Will Draconia succeed?',
+            'The sorting hat saga part 4']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -8504,7 +8508,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'A nightmare, but for how long?':
+    if cliff['chapters'][-1].get('summary') != 'The sorting hat saga part 4':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -8523,15 +8527,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 34 or len(cliff_media) != 47:
+    if len(cliff_side) != 37 or len(cliff_media) != 50:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'a-nightmare-but-for-how-long':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-sorting-hat-saga-part-4':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 34 or len(set(cliff_slugs)) != 34:
+    if len(cliff_slugs) != 37 or len(set(cliff_slugs)) != 37:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -9015,7 +9019,7 @@ def self_test(d):
         'including archived work from the suspended @gremlinfoid account.')
     if grem.get('blurb') != want_blurb or grem.get('page_credit') != want_blurb:
         sys.exit('self-test: Gremfoid description is wrong')
-    if grem.get('newest_post_id') != '2133217926924869695':
+    if grem.get('newest_post_id') != '2133234026655703472':
         sys.exit('self-test: Gremfoid newest post is %s' % grem.get('newest_post_id'))
     if [a.get('id') for a in grem.get('arcs') or []] != ['archived', 'pages']:
         sys.exit('self-test: Gremfoid sections are out of order')
@@ -9025,7 +9029,7 @@ def self_test(d):
         sys.exit('self-test: the archive section does not credit @gremlinfoid')
     archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
     current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
-    if len(archived) != 74 or len(current) != 10 or len(grem['chapters']) != 84:
+    if len(archived) != 74 or len(current) != 11 or len(grem['chapters']) != 85:
         sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
     if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
         sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
@@ -9058,6 +9062,8 @@ def self_test(d):
          'lead-them-to-pottah-as-it-was-written', '2026-12-16'),
         ('2133217926924869695', 'patiently awaiting head pats',
          'patiently-awaiting-head-pats', '2026-12-16'),
+        ('2133234026655703472', 'lisan al-foid',
+         'lisan-al-foid', '2026-12-16'),
     ]
     if [(ch.get('post_ids') or [None])[0] for ch in current] != [row[0] for row in want_current]:
         sys.exit('self-test: the @gremfoid pages are wrong')
@@ -9083,7 +9089,7 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Gremfoid sidecar stores a post body')
         grem_images.extend(rec.get('media') or [])
-    if len(grem_images) != 84:
+    if len(grem_images) != 85:
         sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
     want_captions = {
         '2132612857569370276':
@@ -9098,6 +9104,7 @@ def self_test(d):
         '2132999390570913985': 'goodfoids (1990)',
         '2133074762934911473': 'lead them to pottah, as it was written',
         '2133217926924869695': 'patiently awaiting head pats',
+        '2133234026655703472': 'lisan al-foid',
     }
     for pid, caption in want_captions.items():
         rec = grem_side.get(pid) or {}
@@ -9134,8 +9141,8 @@ def self_test(d):
         if 'gremlinfoid/status/' in page or 'Artwork Archive' in page or 'account was suspended' in page:
             sys.exit('self-test: main page %s carries the archive note' % pid)
     newest = grem_page(current[-1]['slug'])
-    if ('https://x.com/gremfoid/status/2133217926924869695' not in newest
-            or '2133217926924869695-1.jpg' not in newest
+    if ('https://x.com/gremfoid/status/2133234026655703472' not in newest
+            or '2133234026655703472-1.jpg' not in newest
             or newest.count('<img ') != 1):
         sys.exit('self-test: the newest Gremfoid page is wrong')
     if 'gremlinfoid/status/' in newest or 'Artwork Archive' in newest or 'account was suspended' in newest:

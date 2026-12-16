@@ -9516,7 +9516,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133217926924869695",
+   "newest_post_id": "2133234026655703472",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10287,6 +10287,15 @@
      "title": "patiently awaiting head pats",
      "slug": "patiently-awaiting-head-pats",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133234026655703472"
+     ],
+     "title": "lisan al-foid",
+     "slug": "lisan-al-foid",
+     "date": "2026-12-16"
     }
    ],
    "posts_cache": {
@@ -10488,6 +10497,11 @@
      "created_at": "2026-12-16T15:09:21.000Z",
      "caption": "patiently awaiting head pats",
      "title": "patiently awaiting head pats"
+    },
+    "2133234026655703472": {
+     "created_at": "2026-12-16T16:13:20.000Z",
+     "caption": "lisan al-foid",
+     "title": "lisan al-foid"
     }
    }
   }
