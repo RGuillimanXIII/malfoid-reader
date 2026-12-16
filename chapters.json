@@ -9432,7 +9432,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133074762934911473",
+   "newest_post_id": "2133217926924869695",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10194,6 +10194,15 @@
      "title": "lead them to pottah, as it was written",
      "slug": "lead-them-to-pottah-as-it-was-written",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133217926924869695"
+     ],
+     "title": "patiently awaiting head pats",
+     "slug": "patiently-awaiting-head-pats",
+     "date": "2026-12-16"
     }
    ],
    "posts_cache": {
@@ -10390,6 +10399,11 @@
      "created_at": "2026-12-16T05:40:28.000Z",
      "caption": "lead them to pottah, as it was written",
      "title": "lead them to pottah, as it was written"
+    },
+    "2133217926924869695": {
+     "created_at": "2026-12-16T15:09:21.000Z",
+     "caption": "patiently awaiting head pats",
+     "title": "patiently awaiting head pats"
     }
    }
   }
