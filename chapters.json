@@ -9769,7 +9769,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133264828403941602",
+   "newest_post_id": "2133322620263383171",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10558,6 +10558,15 @@
      "title": "ginny always leaves such a mess",
      "slug": "ginny-always-leaves-such-a-mess",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133322620263383171"
+     ],
+     "title": "malfoid has delegated her legal affairs",
+     "slug": "malfoid-has-delegated-her-legal-affairs",
+     "date": "2026-12-16"
     }
    ],
    "posts_cache": {
@@ -10769,6 +10778,11 @@
      "created_at": "2026-12-16T18:15:43.000Z",
      "caption": "ginny always leaves such a mess",
      "title": "ginny always leaves such a mess"
+    },
+    "2133322620263383171": {
+     "created_at": "2026-12-16T22:05:22.000Z",
+     "caption": "malfoid has delegated her legal affairs",
+     "title": "malfoid has delegated her legal affairs"
     }
    }
   }
