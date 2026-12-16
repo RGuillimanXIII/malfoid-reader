@@ -1645,7 +1645,7 @@
    "source_query": "from:Aurondarklord -is:retweet",
    "updated": "2026-12-16",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2132992323591999665",
+   "newest_post_id": "2133329463236776253",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -2231,6 +2231,16 @@
      "article_url": "https://x.com/i/article/2132910207709671424",
      "cover_url": "https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg",
      "arc": "the-half-blood-horrors"
+    },
+    {
+     "arc": "the-half-blood-horrors",
+     "post_ids": [
+      "2133329463236776253"
+     ],
+     "date": "2026-12-16",
+     "title": "Christopher and Amelia",
+     "kind": "extract",
+     "summary": "Posted 2026-12-16."
     }
    ],
    "excluded": {
@@ -4694,6 +4704,10 @@
      "article_title": "The Half-Blood Horrors: Lily Potter and her core friend group",
      "article_id": "2132910207709671424",
      "cover_url": "https://pbs.twimg.com/media/HZmepRaXQAAiyjC.jpg"
+    },
+    "2133329463236776253": {
+     "created_at": "2026-12-16T22:32:34.000Z",
+     "title": "@DontcaIlmewave Part of the larger story. Christopher will a"
     }
    }
   },

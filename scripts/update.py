@@ -113,7 +113,14 @@ Usage:
       another post, is skipped with reason "not an X Article" and is not
       embedded. Retweets, list posts, quote-only chronology labels, short
       replies, announcement posts, index replies, and master lists are
-      skipped. Move an article with --move when it belongs somewhere else.
+      skipped. A reply stays skipped unless this command also passes --include
+      for that post id. That one post becomes an extract page: the full
+      note_tweet, or the post text, is stored in the sidecar, a trailing t.co
+      that is media or a quoted status is removed, and any other trailing t.co
+      is replaced by its expanded URL. The page shows that text, a hidden
+      embed of the original post, and the chapter bar, in reading order.
+      It is not marked needs_review and it is not put in a not-yet-placed arc.
+      Move an article with --move when it belongs somewhere else.
       @catholic_comedy posts are story X Articles only. A title matching
       "Sanctuarium, Chapter N" or the typo "Santuarium, Chapter N" is placed
       in the Sanctuarium arc, in chapter order, including a display title
@@ -473,6 +480,22 @@ def assert_no_body(series):
             if c.get('text'):
                 sys.exit('refusing to store a post body on %s' % sid)
         limit_captions(series, ('text', 'summary', 'title', 'caption', 'article_title'))
+        # An extract chapter may keep its note in the sidecar. An article may not.
+        extract_ids = set()
+        for ch in series.get('chapters') or []:
+            if ch.get('kind') != 'extract':
+                continue
+            for pid in ch.get('post_ids') or []:
+                extract_ids.add(str(pid))
+        side_path = sidecar_path(series)
+        if os.path.exists(side_path):
+            for pid, rec in load_sidecar(series).items():
+                if not (rec or {}).get('text'):
+                    continue
+                hist = {str(pid)}
+                hist.update(str(x) for x in (rec.get('edit_history_post_ids') or []))
+                if not (hist & extract_ids):
+                    sys.exit('refusing to store a post body in the sidecar of %s' % sid)
         return
     if kind == 'embed':
         for ch in series.get('chapters', []):
@@ -1828,6 +1851,51 @@ def letter_source_text(p):
     return text, 'text', stripped
 
 
+def extract_source_text(p):
+    """Text for one extract page in a mixed series.
+
+    The full note_tweet wins. Otherwise the post text. A trailing t.co that
+    points at this post's media or a quoted status is removed, because the
+    page shows the media itself and does not repeat the quote. Any other
+    trailing t.co is replaced by its expanded URL.
+    """
+    note = (p.get('note_tweet') or p.get('note_post') or {}).get('text')
+    if note:
+        text, source = note, 'note_tweet'
+    else:
+        text, source = p.get('text') or '', 'text'
+    ents = collected_entities(p)
+    stripped = []
+    while text:
+        m = TCO_TAIL_RE.search(text)
+        if not m:
+            break
+        url = m.group(1)
+        ent = None
+        for u in ents:
+            if u.get('url') == url:
+                ent = u
+                break
+        if not ent:
+            break
+        expanded = ent.get('expanded_url') or ent.get('unwound_url') or ''
+        if ent.get('media_key') or STATUS_RE.search(expanded):
+            text = text[:m.start()].rstrip()
+            stripped.append({
+                'url': url,
+                'expanded_url': expanded,
+                'why': 'media link' if ent.get('media_key') else 'quote link'})
+            continue
+        if expanded and expanded != url:
+            text = text[:m.start(1)] + expanded + text[m.end(1):]
+            stripped.append({
+                'url': url,
+                'expanded_url': expanded,
+                'why': 'expanded link'})
+        break
+    return text, source, stripped
+
+
 def part_from_text(text, series=None):
     # match_letter_heading strips first. NBSP is stripped there and is not \\s.
     part, caption, offset, _sub = match_letter_heading(text, series)
@@ -1965,6 +2033,24 @@ def build_letter_record(series, p, media_map, part=None):
         rec['part'] = str(part)
     if sub and sub.get('path'):
         rec['subsection'] = sub['id']
+    if stripped:
+        rec['stripped_trailing_links'] = stripped
+    return order_letter_record(rec)
+
+
+def build_extract_record(series, p, media_map):
+    """Sidecar text for one extract chapter. The chapter row stays a caption."""
+    text, source, stripped = extract_source_text(p)
+    latest = latest_edit_id(p)
+    rec = {
+        'text_source': source,
+        'heading': '',
+        'body_offset': 0,
+        'text': text,
+        'quoted_post_id': ref_map(p).get('quoted'),
+        'edit_history_post_ids': edit_ids_of(p),
+        'entities_urls': collected_entities(p),
+        'media': media_items_from_post(series, p, media_map, None, latest)}
     if stripped:
         rec['stripped_trailing_links'] = stripped
     return order_letter_record(rec)
@@ -2649,8 +2735,15 @@ def cache_post(series, pid, p, extra):
     series.setdefault('posts_cache', {})[pid] = rec
 
 
-def ingest(d, files):
+# Text for an --include extract, held until the chapter row exists.
+# Not written into chapters.json.
+PENDING_EXTRACTS = {}
+
+
+def ingest(d, files, keep_text_ids=None):
     assert_no_removed_series(d)
+    PENDING_EXTRACTS.clear()
+    keep_text_ids = {str(x) for x in (keep_text_ids or []) if x}
     grouped = {s['author']['id']: [] for s in d['series']}
     ignored = 0
     removed = 0
@@ -2687,7 +2780,7 @@ def ingest(d, files):
         elif mode == 'short':
             ingest_shorts(series, rows)
         elif mode == 'fic':
-            ingest_fics(series, rows)
+            ingest_fics(series, rows, keep_text_ids)
         elif mode == 'story':
             ingest_stories(series, rows)
         elif mode == 'prefix':
@@ -3098,7 +3191,7 @@ def classify_story(p, series):
     return 'skip', 'not an X Article'
 
 
-def ingest_fics(series, rows):
+def ingest_fics(series, rows, keep_text_ids=None):
     """Aurondarklord: X Articles only. New articles join their story arc.
 
     An X Article that is not a known meta/non-fic title becomes an article card.
@@ -3111,15 +3204,26 @@ def ingest_fics(series, rows):
     same way as Love at Second Sight. Retweets, list posts, quote-only labels,
     short replies, announcement posts, index replies, and master lists are
     skipped. --move still relocates an article inside the chronology.
+    keep_text_ids names a post this command will --include as an extract page.
+    The note is held aside for that chapter. Other replies stay skipped.
     """
+    keep_text_ids = {str(x) for x in (keep_text_ids or []) if x}
     seen = known_post_ids(series)
     added, skipped = [], []
+
+    def remember_extract(p, media, latest):
+        if latest not in keep_text_ids and str(p.get('id')) not in keep_text_ids:
+            return
+        PENDING_EXTRACTS[(series['id'], latest)] = build_extract_record(series, p, media)
+
     for p, media in rows:
         pid = str(p['id'])
         latest = latest_edit_id(p)
         edits = edit_ids_of(p)
         touch_newest(series, pid, latest)
         if any(eid in seen for eid in edits):
+            if keep_text_ids and (keep_text_ids & set(edits)):
+                remember_extract(p, media, latest)
             replaced = False
             for ch in series['chapters']:
                 if not (set(ch.get('post_ids') or []) & set(edits)):
@@ -3148,6 +3252,7 @@ def ingest_fics(series, rows):
         seen.add(latest)
         cover = cover_url_of(p, media)
         cache_post(series, latest, p, {'cover_url': cover} if cover else {})
+        remember_extract(p, media, latest)
         kind, info = classify_fic(p, series)
         label = fic_first_line(p)
         if kind == 'article':
@@ -3804,7 +3909,7 @@ def series_dir(series):
 def chapter_kind(series, ch):
     """Per-chapter kind for a mixed series. Older series keep one kind."""
     k = ch.get('kind')
-    if k in ('article', 'embed'):
+    if k in ('article', 'embed', 'extract'):
         return k
     if series.get('kind') == 'embed':
         return 'embed'
@@ -3985,6 +4090,11 @@ def entry_slug(series, ch, label):
                 sys.exit('unsafe subsection path: %s' % path)
             return path + '/' + slug
         return slug
+    if chapter_kind(series, ch) == 'extract':
+        piece = slug_piece(ch.get('slug') or ch.get('title') or label)
+        if not piece:
+            sys.exit('extract page has no slug')
+        return 'entry-%s' % piece
     if ch.get('part') is not None:
         return 'part-%s' % piece
     return 'entry-%s' % piece
@@ -4031,14 +4141,18 @@ def ordered_entries(series):
     return ordered
 
 
-def entry_redirect_script(series):
+def entry_redirect_script(series, kinds=None):
     """Send an old in-page chapter hash on the series page to that entry page.
 
     Arc hashes stay on the contents page. The map keys are the existing
     anchor ids, such as silver-and-mud-c-4-5 and flirt-c-4-32.
+    kinds limits the map to those chapter kinds. A mixed series redirects
+    only its extract pages, so an article anchor stays on the contents page.
     """
     mapping = {}
     for ch, label, slug in ordered_entries(series):
+        if kinds is not None and chapter_kind(series, ch) not in kinds:
+            continue
         aid = anchor_id(series['id'], chapter_anchor_label(series, ch, label))
         mapping[aid] = slug + '/'
     if not mapping:
@@ -4436,6 +4550,21 @@ def letter_visible_text(fragment):
     return html.unescape(fragment)
 
 
+def neighbor_page_href(series, other, prefix):
+    """Link to the neighboring chapter in reading order.
+
+    An extract or a fully paged series links to that chapter's page. An article
+    in a mixed series has no page here, so the link returns to its contents anchor.
+    """
+    if other is None:
+        return ''
+    ch, label, slug = other
+    if series.get('kind') in ('extracted', 'comic') or chapter_kind(series, ch) == 'extract':
+        return prefix + slug + '/'
+    aid = anchor_id(series['id'], chapter_anchor_label(series, ch, label))
+    return prefix + '#' + aid
+
+
 def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
     """One entry page: chapter buttons, the extract, its pictures, and the original post."""
     body, media = letter_plain(ch, side)
@@ -4443,14 +4572,8 @@ def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
         rec = lookup_letter(side, str(ch['post_ids'][0])) if ch.get('post_ids') else None
         body = clean_flirt_extract(body, (rec or {}).get('entities_urls') or [])
     prefix = '../' * entry_depth(slug)
-    prev_href = ''
-    next_href = ''
-    if prev is not None:
-        _ch, _label, prev_slug = prev
-        prev_href = prefix + prev_slug + '/'
-    if nxt is not None:
-        _ch, _label, nxt_slug = nxt
-        next_href = prefix + nxt_slug + '/'
+    prev_href = neighbor_page_href(series, prev, prefix)
+    next_href = neighbor_page_href(series, nxt, prefix)
     lines = [chapter_nav_bar(prev_href, next_href, index, total, False)]
     lines.append('<div class="letter">%s</div>' % gloss_html(body, entry_translations(side, ch)))
     for item in media:
@@ -4553,11 +4676,12 @@ def letter_subsection_groups(series, items):
 def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
     label = entry_label(series, ch, pos)
     aid = anchor_id(sid, chapter_anchor_label(series, ch, label))
+    linked = paged or chapter_kind(series, ch) == 'extract'
     # #s1 … on the old Karla page, in this same in-universe order.
     if shorts:
         block.append('<span id="s%s"></span>' % esc(label))
     block.append('<article class="short" id="%s">' % esc(aid))
-    if paged:
+    if linked:
         slug = entry_slug(series, ch, label)
         if comic_snippets(series):
             block.append('<h4><a href="%s">%s</a></h4>' % (
@@ -4572,7 +4696,7 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
         block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
     if ch.get('summary') and not (comic_snippets(series) and caption_repeats_title(ch.get('title'), ch.get('summary'))):
         block.append('<p class="sum">%s</p>' % esc(ch['summary']))
-    if paged:
+    if linked:
         pass
     elif chapter_kind(series, ch) == 'embed':
         for pid in ch['post_ids']:
@@ -4889,7 +5013,7 @@ def pages_path(site):
 
 def progress_where(series, ch):
     """How this chapter is read. page, anchor, and external use different cues."""
-    if series.get('kind') in ('extracted', 'comic'):
+    if series.get('kind') in ('extracted', 'comic') or chapter_kind(series, ch) == 'extract':
         return 'page'
     if chapter_kind(series, ch) == 'embed':
         return 'anchor'
@@ -5218,6 +5342,8 @@ def build(d):
         extracted = series.get('kind') == 'extracted'
         comic = series.get('kind') == 'comic'
         paged = extracted or comic
+        has_extract = any(chapter_kind(series, ch) == 'extract' for ch in series.get('chapters') or [])
+        wants_pages = paged or has_extract
         blurb_count = format_note(series)
         if paged:
             if extracted:
@@ -5225,10 +5351,15 @@ def build(d):
             verify_vendored_media(series, load_sidecar(series))
         elif ingest_mode(series) in ('fic', 'story', 'prefix'):
             for ch in series['chapters']:
-                if chapter_kind(series, ch) == 'embed':
+                kind_ch = chapter_kind(series, ch)
+                if kind_ch == 'embed':
                     embed_total += 1
+                elif kind_ch == 'extract':
+                    extracted_total += 1
                 else:
                     article_total += 1
+            if has_extract and os.path.exists(sidecar_path(series)):
+                verify_vendored_media(series, load_sidecar(series))
         elif uses_embed:
             embed_total += shown
         else:
@@ -5282,27 +5413,33 @@ def build(d):
                   'In story order. Last checked %s.') % esc(series.get('updated') or updated))
         # The series id stays on the header so the old in-page hash still lands on the title.
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
-        if paged:
-            page = page.replace('</head>', entry_redirect_script(series) + '</head>', 1)
+        if wants_pages:
+            redirect = entry_redirect_script(series, None if paged else ('extract',))
+            if redirect:
+                page = page.replace('</head>', redirect + '</head>', 1)
         page = attach_progress(page, progress_state('series', series['id'], catalog, root_path), 1)
-        if paged and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page
-                      or '<div class="letter">' in page or '<div class="comic">' in page):
+        if (paged or has_extract) and (
+                'platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page
+                or '<div class="letter">' in page or '<div class="comic">' in page):
             sys.exit('series page must not embed an X post or carry the page body')
         if ingest_mode(series) in ('story', 'prefix') and (
                 'platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
             sys.exit('story series page must not embed an X post')
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
-        if paged:
+        written = []
+        if wants_pages:
             ordered = ordered_entries(series)
             side = load_sidecar(series)
-            written = []
             for i, (ch, entry_label_text, slug) in enumerate(ordered):
+                if not paged and chapter_kind(series, ch) != 'extract':
+                    continue
+                text_page = extracted or chapter_kind(series, ch) == 'extract'
                 prev = ordered[i - 1] if i else None
                 nxt = ordered[i + 1] if i + 1 < len(ordered) else None
                 depth = entry_depth(slug)
                 up = '../' * depth
-                if (comic or extracted) and not css_reader:
+                if (comic or text_page) and not css_reader:
                     sys.exit('reader styles are missing from assets/style.css')
                 if comic:
                     entry_body = comic_entry_lines(series, ch, slug, prev, nxt, side)
@@ -5333,8 +5470,8 @@ def build(d):
                     credit = credit_embed_html(
                         series, ch.get('post_ids') or [],
                         credit_username(series, ch) if comic else None)
-                entry_script = credit + (comic_reader_tag(depth + 1) if (comic or extracted) else '')
-                entry_css = css_pages + (css_reader if (comic or extracted) else '')
+                entry_script = credit + (comic_reader_tag(depth + 1) if (comic or text_page) else '')
+                entry_css = css_pages + (css_reader if (comic or text_page) else '')
                 if 'class="gloss"' in entry_body:
                     if not gloss_css:
                         sys.exit('translation styles are missing from assets/style.css')
@@ -5394,10 +5531,10 @@ def build(d):
                 sys.exit('former path collides with a series page: %s' % old_id)
             write_html(os.path.join(ROOT, old_id, 'index.html'), alias_redirect(series, old_id, root))
             print('Built %s/index.html redirect to %s/' % (old_id, series_dir(series)))
-            if paged:
+            if written:
                 old_root = os.path.realpath(os.path.join(ROOT, old_id))
                 n_alias = 0
-                for _ch, _label, slug in ordered_entries(series):
+                for slug in written:
                     dest = os.path.join(ROOT, old_id, slug, 'index.html')
                     if not os.path.realpath(os.path.dirname(dest)).startswith(old_root + os.sep):
                         sys.exit('unsafe former entry path: %s/%s' % (old_id, slug))
@@ -5816,11 +5953,15 @@ def ensure_comic_media(series, record):
 
 
 def fetch_media(d):
-    """Download extracted and comic media that is not on disk yet. --build never calls this."""
+    """Download extracted and comic media that is not on disk yet. --build never calls this.
+
+    An extract page in a mixed series vendors its pictures the same way.
+    """
     got = 0
     for series in d['series']:
         kind = series.get('kind')
-        if kind not in ('extracted', 'comic'):
+        has_extract = any(ch.get('kind') == 'extract' for ch in series.get('chapters') or [])
+        if kind not in ('extracted', 'comic') and not has_extract:
             continue
         side = load_sidecar(series)
         changed = False
@@ -6137,7 +6278,13 @@ def check_reading_progress(d):
         text, state = embedded_progress(os.path.join(ROOT, sid, 'index.html'))
         if state.get('page') != 'series' or not state.get('chapters'):
             sys.exit('self-test: %s has no series progress catalog' % sid)
-        if any(c['where'] != 'external' for c in state['chapters']):
+        if sid == 'aurondarklords-malfoid-fics':
+            pages = [c for c in state['chapters'] if c['where'] == 'page']
+            if (len(pages) != 1 or pages[0]['id'] != 't2133329463236776253'
+                    or pages[0]['url'] != '/malfoid-reader/aurondarklords-malfoid-fics/entry-christopher-and-amelia/'
+                    or any(c['where'] != 'external' for c in state['chapters'] if c is not pages[0])):
+                sys.exit('self-test: Aurondarklord progress is not the articles plus one extract page')
+        elif any(c['where'] != 'external' for c in state['chapters']):
             sys.exit('self-test: %s is not tracked from its article links' % sid)
         if 'platform.twitter.com/widgets.js' in text:
             sys.exit('self-test: %s progress page loaded widgets.js' % sid)
@@ -6716,16 +6863,17 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    horrors = auron['chapters'][-1]
-    potter_wed = auron['chapters'][-2]
-    malfoy_wed = auron['chapters'][-3]
-    aftermath = auron['chapters'][-4]
-    hearts = auron['chapters'][-5]
-    master = auron['chapters'][-6]
-    mother = auron['chapters'][-7]
-    choice = auron['chapters'][-8]
-    bound = auron['chapters'][-9]
-    offense = auron['chapters'][-10]
+    note = auron['chapters'][-1]
+    horrors = auron['chapters'][-2]
+    potter_wed = auron['chapters'][-3]
+    malfoy_wed = auron['chapters'][-4]
+    aftermath = auron['chapters'][-5]
+    hearts = auron['chapters'][-6]
+    master = auron['chapters'][-7]
+    mother = auron['chapters'][-8]
+    choice = auron['chapters'][-9]
+    bound = auron['chapters'][-10]
+    offense = auron['chapters'][-11]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -6800,16 +6948,67 @@ def self_test(d):
             or horrors.get('needs_review')
             or horrors.get('text') or horrors.get('summary')
             or horrors.get('plain_text') or horrors.get('preview_text')):
-        sys.exit('self-test: The Half-Blood Horrors is not the last Aurondarklord chapter')
+        sys.exit('self-test: The Half-Blood Horrors is not the article before Christopher and Amelia')
     horrors_cache = (auron.get('posts_cache') or {}).get('2132992323591999665') or {}
     if (horrors_cache.get('article_title') != horrors.get('title')
             or horrors_cache.get('article_id') != '2132910207709671424'
             or horrors_cache.get('text') or horrors_cache.get('plain_text')
             or horrors_cache.get('preview_text')):
         sys.exit('self-test: The Half-Blood Horrors cache stored an announcement or an article body')
+    note_text = (
+        "@DontcaIlmewave Part of the larger story. Christopher will appear as a character "
+        "a year younger than Lily. I'm just connecting him to the Amelia meme to be funny, "
+        "because I've already alluded to Malfoid and Amelia being friends.\n\n"
+        "https://knowyourmeme.com/memes/amelia-pathways")
+    if (note.get('kind') != 'extract'
+            or note.get('title') != 'Christopher and Amelia'
+            or note.get('arc') != 'the-half-blood-horrors'
+            or note.get('date') != '2026-12-16'
+            or note.get('post_ids') != ['2133329463236776253']
+            or note.get('needs_review')
+            or note.get('text') or note.get('summary') != 'Posted 2026-12-16.'):
+        sys.exit('self-test: Christopher and Amelia is not the extract after The Half-Blood Horrors')
+    note_side = lookup_letter(load_sidecar(auron), '2133329463236776253') or {}
+    if (note_side.get('text') != note_text
+            or note_side.get('text_source') != 'text'
+            or note_side.get('media')
+            or 't.co' in (note_side.get('text') or '')):
+        sys.exit('self-test: Christopher and Amelia sidecar text is wrong')
+    if classify_fic({
+            'id': '2133329463236776253',
+            'text': note_text,
+            'referenced_tweets': [{'type': 'replied_to', 'id': '2133327588026191939'}],
+    }, auron) != ('skip', 'reply'):
+        sys.exit('self-test: an Aurondarklord reply is no longer skipped by ingest')
+    note_page = os.path.join(
+        ROOT, 'aurondarklords-malfoid-fics', 'entry-christopher-and-amelia', 'index.html')
+    if not os.path.isfile(note_page):
+        sys.exit('self-test: missing Christopher and Amelia page; run --build')
+    note_html = open(note_page, encoding='utf-8').read()
+    for needle in (
+            'a year younger than Lily',
+            'https://knowyourmeme.com/memes/amelia-pathways',
+            'status/2133329463236776253',
+            'class="x-credit"',
+            'platform.twitter.com/widgets.js',
+            'class="letter"',
+            'data-nav="chapter-prev" href="../#aurondarklords-malfoid-fics-c-39"',
+            'aria-label="Chapter 40 of 40"',
+            '40 / 40',
+            'comic-reader.js'):
+        if needle not in note_html:
+            sys.exit('self-test: Christopher and Amelia page is missing %s' % needle)
+    if note_html.count('platform.twitter.com/widgets.js') != 1:
+        sys.exit('self-test: Christopher and Amelia page does not load widgets.js once')
+    if 't.co/' in note_html or 'Previous image' in note_html or 'Next image' in note_html:
+        sys.exit('self-test: Christopher and Amelia page shows a bare t.co or image buttons')
+    if note_html.find('class="reader-bar"') > note_html.find('class="letter"'):
+        sys.exit('self-test: Christopher and Amelia page has no chapter bar above the text')
+    if note_html.find('class="letter"') > note_html.rfind('class="reader-bar'):
+        sys.exit('self-test: Christopher and Amelia page has no chapter bar below the text')
     monster_title = 'Auron, you monster!'
-    if king_i + 12 != len(auron['chapters']):
-        sys.exit('self-test: The Half-Blood Horrors is not the last Aurondarklord chapter')
+    if king_i + 13 != len(auron['chapters']):
+        sys.exit('self-test: Christopher and Amelia is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -6917,6 +7116,12 @@ def self_test(d):
         sys.exit('self-test: the page dropped The Wizarding Wedding of Draconia Potter at #38')
     if 'aurondarklords-malfoid-fics-c-39' not in auron_html:
         sys.exit('self-test: the page dropped The Half-Blood Horrors at #39')
+    if 'aurondarklords-malfoid-fics-c-40' not in auron_html:
+        sys.exit('self-test: the page dropped Christopher and Amelia at #40')
+    if 'href="entry-christopher-and-amelia/"' not in auron_html:
+        sys.exit('self-test: Christopher and Amelia is not linked from the contents')
+    if 'a year younger than Lily' in auron_html or 'platform.twitter.com/widgets.js' in auron_html:
+        sys.exit('self-test: the Aurondarklord contents page carries the extract or an embed')
     if 'aurondarklords-malfoid-fics-the-half-blood-horrors' not in auron_html:
         sys.exit('self-test: the page dropped The Half-Blood Horrors section')
 
@@ -9537,7 +9742,7 @@ def main():
         self_test(d)
         return
     if a.files:
-        ingest(d, a.files)
+        ingest(d, a.files, [a.include] if a.include else None)
     if a.move:
         move(d, a.move, a.after or 'START', a.arc)
     if a.set:
@@ -9585,125 +9790,160 @@ def main():
             sys.exit('refusing to include excluded post %s' % a.include)
         series.get('excluded', {}).pop(a.include, None)
         series.get('skipped', {}).pop(a.include, None)
-        caption = c.get('text') or c.get('caption') or ''
-        entry = {'arc': a.arc or default_arc(series, None), 'post_ids': [a.include],
-                 'date': (c.get('created_at') or '')[:10],
-                 'title': a.title or (caption[:60] if caption else 'Untitled'),
-                 'summary': a.summary or (caption[:140] if caption else '')}
-        if ingest_mode(series) == 'short':
-            if len(entry.get('summary') or '') > 140 and not a.summary:
-                entry['summary'] = (entry.get('summary') or '')[:140]
-        elif ingest_mode(series) == 'fic':
-            if not a.summary:
-                entry.pop('summary', None)
-            if not entry.get('date'):
-                entry.pop('date', None)
-            if c.get('article_id') or c.get('article_title'):
+        already = None
+        for ch in series['chapters']:
+            if a.include in (ch.get('post_ids') or []):
+                already = ch
+                break
+        if already is not None and already.get('kind') == 'extract':
+            rec = PENDING_EXTRACTS.get((series['id'], a.include))
+            if rec:
+                side = load_sidecar(series)
+                side[a.include] = carry_media_hashes(
+                    lookup_letter(side, a.include) or {}, rec)
+                save_sidecar(series, side)
+            if a.title:
+                already['title'] = a.title[:CAPTION_LIMIT]
+            already['summary'] = a.summary or posted_summary(already.get('date') or '', [])
+            already.pop('needs_review', None)
+            already.pop('text', None)
+            if a.after:
+                move(d, a.include, a.after, a.arc)
+        elif already is not None:
+            sys.exit('post %s is already a chapter' % a.include)
+        else:
+            caption = c.get('text') or c.get('caption') or ''
+            entry = {'arc': a.arc or default_arc(series, None), 'post_ids': [a.include],
+                     'date': (c.get('created_at') or '')[:10],
+                     'title': a.title or (caption[:60] if caption else 'Untitled'),
+                     'summary': a.summary or (caption[:140] if caption else '')}
+            if ingest_mode(series) == 'short':
+                if len(entry.get('summary') or '') > 140 and not a.summary:
+                    entry['summary'] = (entry.get('summary') or '')[:140]
+            elif ingest_mode(series) == 'fic':
+                if not a.summary:
+                    entry.pop('summary', None)
+                if not entry.get('date'):
+                    entry.pop('date', None)
+                if c.get('article_id') or c.get('article_title'):
+                    entry['kind'] = 'article'
+                    entry['title'] = a.title or c.get('article_title') or entry['title']
+                    entry['article_title'] = c.get('article_title') or entry['title']
+                    if c.get('article_id'):
+                        entry['article_id'] = c['article_id']
+                        entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+                    if c.get('cover_url'):
+                        entry['cover_url'] = c['cover_url']
+                else:
+                    # An explicit include of a non-article. The note lives in the
+                    # sidecar. The chapter row stays a short title and a date line.
+                    entry['kind'] = 'extract'
+                    entry.pop('text', None)
+                    entry['title'] = (a.title or c.get('title') or entry['title'])[:CAPTION_LIMIT]
+                    entry['summary'] = a.summary or posted_summary(entry.get('date') or '', [])
+                    rec = PENDING_EXTRACTS.pop((series['id'], a.include), None)
+                    if rec is None:
+                        rec = lookup_letter(load_sidecar(series), a.include)
+                    if not (rec or {}).get('text', '').strip():
+                        sys.exit('no extract text for %s; ingest a response containing it first' % a.include)
+                    side = load_sidecar(series)
+                    side[a.include] = rec
+                    save_sidecar(series, side)
+                    entry.pop('needs_review', None)
+            elif ingest_mode(series) == 'story':
+                if not a.summary:
+                    entry.pop('summary', None)
+                if not entry.get('date'):
+                    entry.pop('date', None)
                 entry['kind'] = 'article'
-                entry['title'] = a.title or c.get('article_title') or entry['title']
-                entry['article_title'] = c.get('article_title') or entry['title']
+                official = c.get('article_title') or entry['title']
+                entry['title'] = a.title or official
+                entry['article_title'] = a.title or official
                 if c.get('article_id'):
                     entry['article_id'] = c['article_id']
                     entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
                 if c.get('cover_url'):
                     entry['cover_url'] = c['cover_url']
+            elif ingest_mode(series) == 'prefix':
+                if not a.summary:
+                    entry.pop('summary', None)
+                if not entry.get('date'):
+                    entry.pop('date', None)
+                entry['kind'] = 'article'
+                official = c.get('article_title') or entry['title']
+                entry['title'] = a.title or official
+                entry['article_title'] = a.title or official
+                if c.get('article_id'):
+                    entry['article_id'] = c['article_id']
+                    entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+                if c.get('cover_url'):
+                    entry['cover_url'] = c['cover_url']
+            elif ingest_mode(series) == 'year':
+                entry.pop('text', None)
+                caption = c.get('caption') or ''
+                if c.get('chapter') is not None:
+                    entry['chapter'] = c['chapter']
+                if c.get('year'):
+                    entry['arc'] = ensure_year_arc(series, c['year'])
+                entry['title'] = a.title or caption or entry['title']
+                if a.summary:
+                    entry['summary'] = a.summary
+                elif caption:
+                    entry['summary'] = caption[:140]
+            elif ingest_mode(series) == 'comic':
+                entry.pop('text', None)
+                caption = c.get('caption') or ''
+                if c.get('part'):
+                    entry['part'] = c['part']
+                if c.get('chapter') is not None:
+                    entry['chapter'] = c['chapter']
+                if c.get('arc') and not c.get('year'):
+                    entry['arc'] = c['arc']
+                if c.get('year'):
+                    entry['arc'] = ensure_year_arc(series, c['year'])
+                entry['title'] = a.title or c.get('title') or (caption[:80] if caption else entry['title'])
+                if comic_snippets(series):
+                    entry['title'] = a.title or c.get('title') or snippet_title(caption) or entry['title']
+                    entry.pop('part', None)
+                    entry.pop('chapter', None)
+                    entry['slug'] = snippet_slug(series, entry['title'], a.include)
+                if a.summary:
+                    entry['summary'] = a.summary
+                elif caption:
+                    entry['summary'] = caption[:CAPTION_LIMIT]
+            elif series.get('kind') in ('embed', 'extracted'):
+                entry['part'] = c.get('part') or a.title or a.include
+                if caption:
+                    entry['summary'] = a.summary or caption[:140]
             else:
-                entry['kind'] = 'embed'
-                entry['title'] = (a.title or c.get('title') or entry['title'])[:FIC_TITLE_LIMIT]
-        elif ingest_mode(series) == 'story':
-            if not a.summary:
-                entry.pop('summary', None)
-            if not entry.get('date'):
-                entry.pop('date', None)
-            entry['kind'] = 'article'
-            official = c.get('article_title') or entry['title']
-            entry['title'] = a.title or official
-            entry['article_title'] = a.title or official
-            if c.get('article_id'):
-                entry['article_id'] = c['article_id']
-                entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
-            if c.get('cover_url'):
-                entry['cover_url'] = c['cover_url']
-        elif ingest_mode(series) == 'prefix':
-            if not a.summary:
-                entry.pop('summary', None)
-            if not entry.get('date'):
-                entry.pop('date', None)
-            entry['kind'] = 'article'
-            official = c.get('article_title') or entry['title']
-            entry['title'] = a.title or official
-            entry['article_title'] = a.title or official
-            if c.get('article_id'):
-                entry['article_id'] = c['article_id']
-                entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
-            if c.get('cover_url'):
-                entry['cover_url'] = c['cover_url']
-        elif ingest_mode(series) == 'year':
-            entry.pop('text', None)
-            caption = c.get('caption') or ''
-            if c.get('chapter') is not None:
-                entry['chapter'] = c['chapter']
-            if c.get('year'):
-                entry['arc'] = ensure_year_arc(series, c['year'])
-            entry['title'] = a.title or caption or entry['title']
-            if a.summary:
-                entry['summary'] = a.summary
-            elif caption:
-                entry['summary'] = caption[:140]
-        elif ingest_mode(series) == 'comic':
-            entry.pop('text', None)
-            caption = c.get('caption') or ''
-            if c.get('part'):
-                entry['part'] = c['part']
-            if c.get('chapter') is not None:
-                entry['chapter'] = c['chapter']
-            if c.get('arc') and not c.get('year'):
-                entry['arc'] = c['arc']
-            if c.get('year'):
-                entry['arc'] = ensure_year_arc(series, c['year'])
-            entry['title'] = a.title or c.get('title') or (caption[:80] if caption else entry['title'])
-            if comic_snippets(series):
-                entry['title'] = a.title or c.get('title') or snippet_title(caption) or entry['title']
-                entry.pop('part', None)
-                entry.pop('chapter', None)
-                entry['slug'] = snippet_slug(series, entry['title'], a.include)
-            if a.summary:
-                entry['summary'] = a.summary
-            elif caption:
-                entry['summary'] = caption[:CAPTION_LIMIT]
-        elif series.get('kind') in ('embed', 'extracted'):
-            entry['part'] = c.get('part') or a.title or a.include
-            if caption:
-                entry['summary'] = a.summary or caption[:140]
-        else:
-            entry['text'] = caption
-            if c.get('article_id'):
-                entry['article_id'] = c['article_id']
-                entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
-            if c.get('article_title'):
-                entry['article_title'] = c['article_title']
-            if c.get('cover_url'):
-                entry['cover_url'] = c['cover_url']
-        if ingest_mode(series) == 'fic' and not a.arc and not a.after:
-            place_fic_chapter(series, entry)
-        elif ingest_mode(series) == 'story' and not a.arc and not a.after:
-            place_story_chapter(series, entry, entry.get('article_title') or entry.get('title'))
-        elif ingest_mode(series) == 'prefix' and not a.arc and not a.after:
-            place_prefix_chapter(series, entry)
-        elif ingest_mode(series) == 'year' and not a.after:
-            if not entry.get('arc'):
-                entry['arc'] = a.arc or default_arc(series, None)
-            insert_year_chapter(series, entry)
-        elif ingest_mode(series) == 'comic' and not a.after:
-            if not entry.get('arc'):
-                entry['arc'] = a.arc or default_arc(series, None)
-            insert_comic_entry(series, entry)
-        else:
-            if 'arc' not in entry:
-                entry['arc'] = a.arc or default_arc(series, None)
-            series['chapters'].append(entry)
-            if a.after:
-                move(d, a.include, a.after, a.arc)
+                entry['text'] = caption
+                if c.get('article_id'):
+                    entry['article_id'] = c['article_id']
+                    entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+                if c.get('article_title'):
+                    entry['article_title'] = c['article_title']
+                if c.get('cover_url'):
+                    entry['cover_url'] = c['cover_url']
+            if ingest_mode(series) == 'fic' and not a.arc and not a.after:
+                place_fic_chapter(series, entry)
+            elif ingest_mode(series) == 'story' and not a.arc and not a.after:
+                place_story_chapter(series, entry, entry.get('article_title') or entry.get('title'))
+            elif ingest_mode(series) == 'prefix' and not a.arc and not a.after:
+                place_prefix_chapter(series, entry)
+            elif ingest_mode(series) == 'year' and not a.after:
+                if not entry.get('arc'):
+                    entry['arc'] = a.arc or default_arc(series, None)
+                insert_year_chapter(series, entry)
+            elif ingest_mode(series) == 'comic' and not a.after:
+                if not entry.get('arc'):
+                    entry['arc'] = a.arc or default_arc(series, None)
+                insert_comic_entry(series, entry)
+            else:
+                if 'arc' not in entry:
+                    entry['arc'] = a.arc or default_arc(series, None)
+                series['chapters'].append(entry)
+                if a.after:
+                    move(d, a.include, a.after, a.arc)
     if a.updated:
         d['updated'] = a.updated
     if a.fetch_media:
