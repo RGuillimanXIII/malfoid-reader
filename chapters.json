@@ -8332,7 +8332,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2133004454219895022",
+   "newest_post_id": "2133036629640228965",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -8689,6 +8689,16 @@
      "slug": "the-sorting-hat-saga-part-2-harry-just-kind-started-phoning-it-in-when-i",
      "summary": "The Sorting Hat Saga part 2 Harry just kind started phoning it in when it came to names after a while.",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2133036629640228965"
+     ],
+     "title": "The sorting hat Saga Part 3 Will Draconia succeed?",
+     "slug": "the-sorting-hat-saga-part-3-will-draconia-succeed",
+     "summary": "The sorting hat Saga Part 3 Will Draconia succeed? Find out tomorrow.",
+     "date": "2026-12-16"
     }
    ],
    "skipped": {
@@ -8889,6 +8899,11 @@
      "created_at": "2026-12-16T01:01:05.000Z",
      "caption": "The Sorting Hat Saga part 2 Harry just kind started phoning it in when it came to names after a while.",
      "title": "The Sorting Hat Saga part 2 Harry just kind started phoning it in when it came to names after a while"
+    },
+    "2133036629640228965": {
+     "created_at": "2026-12-16T03:08:57.000Z",
+     "caption": "The sorting hat Saga Part 3 Will Draconia succeed? Find out tomorrow.",
+     "title": "The sorting hat Saga Part 3 Will Draconia succeed?"
     }
    }
   },
