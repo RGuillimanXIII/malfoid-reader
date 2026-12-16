@@ -5914,7 +5914,7 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c20'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c21'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
             or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
@@ -8111,7 +8111,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2132995126834135075':
+    if comic.get('newest_post_id') != '2133263525212496035':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8119,7 +8119,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 39:
+    if len(comic['chapters']) != 40:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8127,13 +8127,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 387:
+    if len(comic_images) != 393:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-20'):
+            or comic_slugs[-1] != 'year-7/chapter-21'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
@@ -8224,10 +8224,15 @@ def self_test(d):
         sys.exit('self-test: Year 7 chapter 19 page is wrong')
     if 'The offer was again put at Potter&#x27;s feet.' not in chapter19:
         sys.exit('self-test: Year 7 chapter 19 title is missing')
-    latest = comic_page('year-7/chapter-20')
-    if latest.count('<img ') != 1 or '2132995126834135075' not in latest:
+    chapter20 = comic_page('year-7/chapter-20')
+    if chapter20.count('<img ') != 1 or '2132995126834135075' not in chapter20:
+        sys.exit('self-test: Year 7 chapter 20 page is wrong')
+    if 'It was simply inevitable.' not in chapter20:
+        sys.exit('self-test: Year 7 chapter 20 title is missing')
+    latest = comic_page('year-7/chapter-21')
+    if latest.count('<img ') != 6 or '2133263525212496035' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'It was simply inevitable.' not in latest:
+    if 'A Malfoid traitor&#x27;s conspiracy to capture a Death Eater.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')

@@ -7164,7 +7164,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2132995126834135075",
+   "newest_post_id": "2133263525212496035",
    "updated": "2026-12-16",
    "arcs": [
     {
@@ -7591,6 +7591,16 @@
      "chapter": 20,
      "title": "It was simply inevitable.",
      "summary": "\"It was simply inevitable.\""
+    },
+    {
+     "post_ids": [
+      "2133263525212496035"
+     ],
+     "date": "2026-12-16",
+     "arc": "year-7",
+     "chapter": 21,
+     "title": "A Malfoid traitor's conspiracy to capture a Death Eater.",
+     "summary": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\""
     }
    ],
    "excluded": {},
@@ -7782,7 +7792,16 @@
     "2132838965405196727": "reply",
     "2132844603527123012": "reply",
     "2132845898778525756": "reply",
-    "2132846444461605322": "reply"
+    "2132846444461605322": "reply",
+    "2133030364654313821": "reply",
+    "2133033298087522659": "reply",
+    "2133035594674516173": "reply",
+    "2133047805597892894": "reply",
+    "2133187852754157717": "reply",
+    "2133222455195947357": "quote post",
+    "2133243983119753363": "quote post",
+    "2133262543606919517": "reply",
+    "2133262645448818981": "reply"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -7961,6 +7980,10 @@
     "2132995126834135075": {
      "created_at": "2026-12-16T00:24:02.000Z",
      "caption": "\"It was simply inevitable.\""
+    },
+    "2133263525212496035": {
+     "created_at": "2026-12-16T18:10:33.000Z",
+     "caption": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\""
     }
    }
   },
