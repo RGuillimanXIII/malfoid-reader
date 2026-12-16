@@ -9400,7 +9400,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2132999390570913985",
+   "newest_post_id": "2133074762934911473",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10153,6 +10153,15 @@
      "title": "goodfoids (1990)",
      "slug": "goodfoids-1990",
      "date": "2026-12-15"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133074762934911473"
+     ],
+     "title": "lead them to pottah, as it was written",
+     "slug": "lead-them-to-pottah-as-it-was-written",
+     "date": "2026-12-16"
     }
    ],
    "posts_cache": {
@@ -10344,6 +10353,11 @@
      "created_at": "2026-12-16T00:40:58.000Z",
      "caption": "goodfoids (1990)",
      "title": "goodfoids (1990)"
+    },
+    "2133074762934911473": {
+     "created_at": "2026-12-16T05:40:28.000Z",
+     "caption": "lead them to pottah, as it was written",
+     "title": "lead them to pottah, as it was written"
     }
    }
   }
