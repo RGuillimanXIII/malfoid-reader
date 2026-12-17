@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, Cliff Cosmic's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -8670,7 +8670,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2133307315600392386",
+   "newest_post_id": "2133367093857006035",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -9057,6 +9057,16 @@
      "slug": "the-sorting-hat-saga-part-5",
      "summary": "The sorting hat saga part 5",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2133367093857006035"
+     ],
+     "title": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news",
+     "slug": "the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th",
+     "summary": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news.",
+     "date": "2026-12-17"
     }
    ],
    "skipped": {
@@ -9272,6 +9282,11 @@
      "created_at": "2026-12-16T21:04:33.000Z",
      "caption": "The sorting hat saga part 5",
      "title": "The sorting hat saga part 5"
+    },
+    "2133367093857006035": {
+     "created_at": "2026-12-17T01:02:05.000Z",
+     "caption": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news.",
+     "title": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news"
     }
    }
   },
