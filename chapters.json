@@ -8670,7 +8670,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2133367093857006035",
+   "newest_post_id": "2133552018707132908",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -9067,6 +9067,16 @@
      "slug": "the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th",
      "summary": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news.",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2133552018707132908"
+     ],
+     "title": "I think we can all agree James was a cute baby",
+     "slug": "i-think-we-can-all-agree-james-was-a-cute-baby",
+     "summary": "I think we can all agree James was a cute baby.",
+     "date": "2026-12-17"
     }
    ],
    "skipped": {
@@ -9287,6 +9297,11 @@
      "created_at": "2026-12-17T01:02:05.000Z",
      "caption": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news.",
      "title": "The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news"
+    },
+    "2133552018707132908": {
+     "created_at": "2026-12-17T13:16:55.000Z",
+     "caption": "I think we can all agree James was a cute baby.",
+     "title": "I think we can all agree James was a cute baby"
     }
    }
   },

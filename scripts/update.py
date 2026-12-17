@@ -8958,7 +8958,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2133367093857006035':
+    if cliff.get('newest_post_id') != '2133552018707132908':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -8968,7 +8968,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 39:
+    if len(cliff['chapters']) != 40:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -8985,7 +8985,7 @@ def self_test(d):
             '2132640995342946789', '2132692441392378031', '2132767409929163087',
             '2132813991995134292',             '2133004454219895022', '2133036629640228965',
             '2133215372723785884', '2133307315600392386',
-            '2133367093857006035']:
+            '2133367093857006035', '2133552018707132908']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -9026,7 +9026,8 @@ def self_test(d):
             'The sorting hat Saga Part 3 Will Draconia succeed?',
             'The sorting hat saga part 4',
             'The sorting hat saga part 5',
-            'The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news']:
+            'The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news',
+            'I think we can all agree James was a cute baby']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -9034,7 +9035,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news.':
+    if cliff['chapters'][-1].get('summary') != 'I think we can all agree James was a cute baby.':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -9053,15 +9054,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 39 or len(cliff_media) != 52:
+    if len(cliff_side) != 40 or len(cliff_media) != 53:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'i-think-we-can-all-agree-james-was-a-cute-baby':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 39 or len(set(cliff_slugs)) != 39:
+    if len(cliff_slugs) != 40 or len(set(cliff_slugs)) != 40:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -9100,6 +9101,8 @@ def self_test(d):
         sys.exit('self-test: A nightmare, but for how long? is missing from the contents')
     if 'href="the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/">The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news</a>' not in cliff_toc:
         sys.exit('self-test: Sorting Hat Saga part 6 is missing from the contents')
+    if 'href="i-think-we-can-all-agree-james-was-a-cute-baby/">I think we can all agree James was a cute baby</a>' not in cliff_toc:
+        sys.exit('self-test: I think we can all agree James was a cute baby is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
@@ -9282,9 +9285,30 @@ def self_test(d):
         sys.exit('self-test: Sorting Hat Saga part 6 does not follow part 5')
     if 't.co/' in finale:
         sys.exit('self-test: Sorting Hat Saga part 6 kept a t.co link')
+    if 'href="../i-think-we-can-all-agree-james-was-a-cute-baby/"' not in finale:
+        sys.exit('self-test: Sorting Hat Saga part 6 does not continue to the next snippet')
     part5 = cliff_page('the-sorting-hat-saga-part-5')
     if 'href="../the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/"' not in part5:
         sys.exit('self-test: Sorting Hat Saga part 5 does not continue to part 6')
+    baby = cliff_page('i-think-we-can-all-agree-james-was-a-cute-baby')
+    if (baby.count('<img ') != 1
+            or '2133552018707132908-1.jpg' not in baby
+            or '2133552018707132908' not in baby):
+        sys.exit('self-test: I think we can all agree James was a cute baby is missing its panel')
+    if '<h1>I think we can all agree James was a cute baby</h1>' not in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby kept a hashtag, a link, or the trailing period')
+    if 'https://x.com/CliffC27812/status/2133552018707132908' not in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby does not link to the original post')
+    if 'twitter.com/CliffC27812/status/2133552018707132908' not in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby is missing the hidden embed')
+    if '<div class="letter">' in baby or 'needs_review' in baby or 'not yet placed' in baby.lower():
+        sys.exit('self-test: I think we can all agree James was a cute baby copies prose or is held aside')
+    if '<span class="n">' in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby is numbered')
+    if 'href="../the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/"' not in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby does not follow Sorting Hat Saga part 6')
+    if 't.co/' in baby:
+        sys.exit('self-test: I think we can all agree James was a cute baby kept a t.co link')
     first_comic = cliff_page('my-first-comic')
     if first_comic.count('<img ') != 3:
         sys.exit('self-test: My first comic does not show 3 panels')
