@@ -8019,7 +8019,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2133297763760955848",
+   "newest_post_id": "2133611253671281003",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -8383,6 +8383,16 @@
      "title": "Deathly Hallows Part 35",
      "summary": "The 35th Deathly Hallows post. 4 strips. (Escape from Malfoy Manor begins)",
      "date": "2026-12-16"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "36",
+     "post_ids": [
+      "2133609880036729312"
+     ],
+     "title": "Deathly Hallows Part 36",
+     "summary": "The 36th Deathly Hallows post. 3 strips. (Escape from Malfoy Manor continues)",
+     "date": "2026-12-17"
     }
    ],
    "skipped": {
@@ -8403,7 +8413,14 @@
     "2133288168497807854": "reply",
     "2133296219149758964": "earlier edit of part 35",
     "2133297677773455860": "reply",
-    "2133297763760955848": "reply"
+    "2133297763760955848": "reply",
+    "2133306200376881584": "reply",
+    "2133356761533108474": "reply",
+    "2133572369906024667": "reply",
+    "2133610215195242978": "reply",
+    "2133610312188526948": "reply",
+    "2133610376055116265": "reply",
+    "2133611253671281003": "reply"
    },
    "posts_cache": {
     "2123136941143261634": {
@@ -8650,6 +8667,13 @@
      "arc": "deathly-hallows",
      "part": "35",
      "title": "Deathly Hallows Part 35"
+    },
+    "2133609880036729312": {
+     "created_at": "2026-12-17T17:06:50.000Z",
+     "caption": "The 36th Deathly Hallows post. 3 strips. (Escape from Malfoy Manor continues)",
+     "arc": "deathly-hallows",
+     "part": "36",
+     "title": "Deathly Hallows Part 36"
     }
    }
   },

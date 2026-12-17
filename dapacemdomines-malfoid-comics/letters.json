@@ -1437,5 +1437,56 @@
    }
   ],
   "part": "35"
+ },
+ "2133609880036729312": {
+  "caption": "The 36th Deathly Hallows post. 3 strips. (Escape from Malfoy Manor continues)",
+  "edit_history_post_ids": [
+   "2133609880036729312"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2133609845924470785",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZwa2buaoAEKall?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZwa2buaoAEKall?format=jpg&name=orig",
+    "file": "media/2133609880036729312-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2133609880036729312-1.jpg",
+    "bytes": 315078,
+    "sha256": "ef922e89d9a0abd907b90a2a28733852116f16678519f81cec1d18e89f2524b6"
+   },
+   {
+    "n": 2,
+    "type": "photo",
+    "media_key": "3_2133609857488130048",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZwa3GzaEAAzbg-?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZwa3GzaEAAzbg-?format=jpg&name=orig",
+    "file": "media/2133609880036729312-2.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2133609880036729312-2.jpg",
+    "bytes": 338576,
+    "sha256": "075857ab3b66b50bc9471ab0c97627820287da0acecdf93f30e5791d558dea27"
+   },
+   {
+    "n": 3,
+    "type": "photo",
+    "media_key": "3_2133609867520921601",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZwa3sLaUAExgQ8?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZwa3sLaUAExgQ8?format=jpg&name=orig",
+    "file": "media/2133609880036729312-3.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2133609880036729312-3.jpg",
+    "bytes": 325047,
+    "sha256": "6aed8b3097a23ce140401ba228173d1258b938d4b331880ba8b1955901b39a13"
+   }
+  ],
+  "part": "36"
  }
 }
