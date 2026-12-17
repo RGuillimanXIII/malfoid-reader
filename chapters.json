@@ -9839,7 +9839,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133556076662415614",
+   "newest_post_id": "2133635176156570093",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10655,6 +10655,15 @@
      "title": "avengers: foidsday",
      "slug": "avengers-foidsday",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133635176156570093"
+     ],
+     "title": "some prophecies require a little corruption",
+     "slug": "some-prophecies-require-a-little-corruption",
+     "date": "2026-12-17"
     }
    ],
    "posts_cache": {
@@ -10881,6 +10890,11 @@
      "created_at": "2026-12-17T13:33:02.000Z",
      "caption": "avengers: foidsday",
      "title": "avengers: foidsday"
+    },
+    "2133635176156570093": {
+     "created_at": "2026-12-17T18:47:21.000Z",
+     "caption": "some prophecies require a little corruption",
+     "title": "some prophecies require a little corruption"
     }
    }
   }
