@@ -9815,7 +9815,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133421105863950497",
+   "newest_post_id": "2133556076662415614",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10622,6 +10622,15 @@
      "title": "professor lupin has much to learn",
      "slug": "professor-lupin-has-much-to-learn",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133556076662415614"
+     ],
+     "title": "avengers: foidsday",
+     "slug": "avengers-foidsday",
+     "date": "2026-12-17"
     }
    ],
    "posts_cache": {
@@ -10843,6 +10852,11 @@
      "created_at": "2026-12-17T04:36:43.000Z",
      "caption": "professor lupin has much to learn",
      "title": "professor lupin has much to learn"
+    },
+    "2133556076662415614": {
+     "created_at": "2026-12-17T13:33:02.000Z",
+     "caption": "avengers: foidsday",
+     "title": "avengers: foidsday"
     }
    }
   }
