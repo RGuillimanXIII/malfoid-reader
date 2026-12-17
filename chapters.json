@@ -9872,7 +9872,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133635176156570093",
+   "newest_post_id": "2133680065326010593",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10697,6 +10697,15 @@
      "title": "some prophecies require a little corruption",
      "slug": "some-prophecies-require-a-little-corruption",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133680065326010593"
+     ],
+     "title": "ginny has been repurposed",
+     "slug": "ginny-has-been-repurposed",
+     "date": "2026-12-17"
     }
    ],
    "posts_cache": {
@@ -10928,6 +10937,11 @@
      "created_at": "2026-12-17T18:47:21.000Z",
      "caption": "some prophecies require a little corruption",
      "title": "some prophecies require a little corruption"
+    },
+    "2133680065326010593": {
+     "created_at": "2026-12-17T21:45:44.000Z",
+     "caption": "ginny has been repurposed",
+     "title": "ginny has been repurposed"
     }
    }
   }
