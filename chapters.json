@@ -7180,8 +7180,8 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2133263525212496035",
-   "updated": "2026-12-16",
+   "newest_post_id": "2133662605386330495",
+   "updated": "2026-12-17",
    "arcs": [
     {
      "id": "year-1",
@@ -7617,6 +7617,16 @@
      "chapter": 21,
      "title": "A Malfoid traitor's conspiracy to capture a Death Eater.",
      "summary": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\""
+    },
+    {
+     "post_ids": [
+      "2133662605386330495"
+     ],
+     "date": "2026-12-17",
+     "arc": "year-7",
+     "chapter": 22,
+     "title": "Crabbe and Goyle ambushed Draconia.",
+     "summary": "Crabbe and Goyle ambushed Draconia. Right in the middle of the Great Hall. Revenge was starting to spill over."
     }
    ],
    "excluded": {},
@@ -8000,6 +8010,10 @@
     "2133263525212496035": {
      "created_at": "2026-12-16T18:10:33.000Z",
      "caption": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\""
+    },
+    "2133662605386330495": {
+     "created_at": "2026-12-17T20:36:21.000Z",
+     "caption": "Crabbe and Goyle ambushed Draconia. Right in the middle of the Great Hall. Revenge was starting to spill over."
     }
    }
   },
