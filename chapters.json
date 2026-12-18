@@ -9906,7 +9906,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133937457007559119",
+   "newest_post_id": "2133955954152452399",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10776,6 +10776,16 @@
      "title": "a severe case of pottah deficiency",
      "slug": "a-severe-case-of-pottah-deficiency",
      "date": "2026-12-18"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133955954152452399"
+     ],
+     "title": "fear not, pottah",
+     "slug": "fear-not-pottah",
+     "summary": "fear not, pottah. malfoid is here",
+     "date": "2026-12-18"
     }
    ],
    "posts_cache": {
@@ -11032,6 +11042,11 @@
      "created_at": "2026-12-18T14:48:31.000Z",
      "caption": "a severe case of pottah deficiency",
      "title": "a severe case of pottah deficiency"
+    },
+    "2133955954152452399": {
+     "created_at": "2026-12-18T16:02:01.000Z",
+     "caption": "fear not, pottah. malfoid is here",
+     "title": "fear not, pottah"
     }
    }
   }
