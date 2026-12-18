@@ -9887,7 +9887,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133784510160363885",
+   "newest_post_id": "2133923484795552168",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10739,6 +10739,15 @@
      "title": "malfoid and pearl after christmas eve dinner at the malfoy manor",
      "slug": "malfoid-and-pearl-after-christmas-eve-dinner-at-the-malfoy-manor",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133923484795552168"
+     ],
+     "title": "pearl has been promoted to commanding officer and takes her new position very seriously",
+     "slug": "pearl-has-been-promoted-to-commanding-officer-and-takes-her-new-position-very-seriously",
+     "date": "2026-12-18"
     }
    ],
    "posts_cache": {
@@ -10985,6 +10994,11 @@
      "created_at": "2026-12-18T04:40:45.000Z",
      "caption": "malfoid and pearl after christmas eve dinner at the malfoy manor",
      "title": "malfoid and pearl after christmas eve dinner at the malfoy manor"
+    },
+    "2133923484795552168": {
+     "created_at": "2026-12-18T13:52:59.000Z",
+     "caption": "pearl has been promoted to commanding officer and takes her new position very seriously",
+     "title": "pearl has been promoted to commanding officer and takes her new position very seriously"
     }
    }
   }

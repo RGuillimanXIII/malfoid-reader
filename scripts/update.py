@@ -9649,7 +9649,7 @@ def self_test(d):
         'including archived work from the suspended @gremlinfoid account.')
     if grem.get('blurb') != want_blurb or grem.get('page_credit') != want_blurb:
         sys.exit('self-test: Gremfoid description is wrong')
-    if grem.get('newest_post_id') != '2133784510160363885':
+    if grem.get('newest_post_id') != '2133923484795552168':
         sys.exit('self-test: Gremfoid newest post is %s' % grem.get('newest_post_id'))
     if [a.get('id') for a in grem.get('arcs') or []] != ['archived', 'pages']:
         sys.exit('self-test: Gremfoid sections are out of order')
@@ -9659,7 +9659,7 @@ def self_test(d):
         sys.exit('self-test: the archive section does not credit @gremlinfoid')
     archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
     current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
-    if len(archived) != 74 or len(current) != 19 or len(grem['chapters']) != 93:
+    if len(archived) != 74 or len(current) != 20 or len(grem['chapters']) != 94:
         sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
     if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
         sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
@@ -9711,6 +9711,9 @@ def self_test(d):
         ('2133784510160363885',
          'malfoid and pearl after christmas eve dinner at the malfoy manor',
          'malfoid-and-pearl-after-christmas-eve-dinner-at-the-malfoy-manor', '2026-12-17'),
+        ('2133923484795552168',
+         'pearl has been promoted to commanding officer and takes her new position very seriously',
+         'pearl-has-been-promoted-to-commanding-officer-and-takes-her-new-position-very-seriously', '2026-12-18'),
     ]
     if [(ch.get('post_ids') or [None])[0] for ch in current] != [row[0] for row in want_current]:
         sys.exit('self-test: the @gremfoid pages are wrong')
@@ -9736,7 +9739,7 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Gremfoid sidecar stores a post body')
         grem_images.extend(rec.get('media') or [])
-    if len(grem_images) != 93:
+    if len(grem_images) != 94:
         sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
     want_captions = {
         '2132612857569370276':
@@ -9761,6 +9764,8 @@ def self_test(d):
         '2133747034955915338': 'tea time with the girls',
         '2133784510160363885':
             'malfoid and pearl after christmas eve dinner at the malfoy manor',
+        '2133923484795552168':
+            'pearl has been promoted to commanding officer and takes her new position very seriously',
     }
     for pid, caption in want_captions.items():
         rec = grem_side.get(pid) or {}
@@ -9797,8 +9802,8 @@ def self_test(d):
         if 'gremlinfoid/status/' in page or 'Artwork Archive' in page or 'account was suspended' in page:
             sys.exit('self-test: main page %s carries the archive note' % pid)
     newest = grem_page(current[-1]['slug'])
-    if ('https://x.com/gremfoid/status/2133784510160363885' not in newest
-            or '2133784510160363885-1.jpg' not in newest
+    if ('https://x.com/gremfoid/status/2133923484795552168' not in newest
+            or '2133923484795552168-1.jpg' not in newest
             or newest.count('<img ') != 1):
         sys.exit('self-test: the newest Gremfoid page is wrong')
     if 'gremlinfoid/status/' in newest or 'Artwork Archive' in newest or 'account was suspended' in newest:
