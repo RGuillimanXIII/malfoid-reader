@@ -8963,7 +8963,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2133674281741832356':
+    if cliff.get('newest_post_id') != '2133729336062837129':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -8973,7 +8973,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 41:
+    if len(cliff['chapters']) != 42:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -8991,7 +8991,7 @@ def self_test(d):
             '2132813991995134292',             '2133004454219895022', '2133036629640228965',
             '2133215372723785884', '2133307315600392386',
             '2133367093857006035', '2133552018707132908',
-            '2133674281741832356']:
+            '2133674281741832356', '2133729336062837129']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -9034,7 +9034,8 @@ def self_test(d):
             'The sorting hat saga part 5',
             'The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news',
             'I think we can all agree James was a cute baby',
-            'The man knows how to handle his woman']:
+            'The man knows how to handle his woman',
+            'Father/son bonding time']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -9042,7 +9043,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'The man knows how to handle his woman.':
+    if cliff['chapters'][-1].get('summary') != 'Father/son bonding time. Draconia needs some time to deocompress.':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -9061,15 +9062,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 41 or len(cliff_media) != 54:
+    if len(cliff_side) != 42 or len(cliff_media) != 55:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-man-knows-how-to-handle-his-woman':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'father-son-bonding-time':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 41 or len(set(cliff_slugs)) != 41:
+    if len(cliff_slugs) != 42 or len(set(cliff_slugs)) != 42:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -9112,6 +9113,8 @@ def self_test(d):
         sys.exit('self-test: I think we can all agree James was a cute baby is missing from the contents')
     if 'href="the-man-knows-how-to-handle-his-woman/">The man knows how to handle his woman</a>' not in cliff_toc:
         sys.exit('self-test: The man knows how to handle his woman is missing from the contents')
+    if 'href="father-son-bonding-time/">Father/son bonding time</a>' not in cliff_toc:
+        sys.exit('self-test: Father/son bonding time is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
@@ -9337,8 +9340,31 @@ def self_test(d):
         sys.exit('self-test: The man knows how to handle his woman is numbered')
     if 'href="../i-think-we-can-all-agree-james-was-a-cute-baby/"' not in woman:
         sys.exit('self-test: The man knows how to handle his woman does not follow the previous snippet')
+    if 'href="../father-son-bonding-time/"' not in woman:
+        sys.exit('self-test: The man knows how to handle his woman does not continue to the next snippet')
     if 't.co/' in woman:
         sys.exit('self-test: The man knows how to handle his woman kept a t.co link')
+    bonding = cliff_page('father-son-bonding-time')
+    if (bonding.count('<img ') != 1
+            or '2133729336062837129-1.jpg' not in bonding
+            or '2133729336062837129' not in bonding):
+        sys.exit('self-test: Father/son bonding time is missing its panel')
+    if '<h1>Father/son bonding time</h1>' not in bonding:
+        sys.exit('self-test: Father/son bonding time kept a hashtag, a link, or the trailing period')
+    if 'Father/son bonding time. Draconia needs some time to deocompress.' not in bonding:
+        sys.exit('self-test: Father/son bonding time does not show the caption')
+    if 'https://x.com/CliffC27812/status/2133729336062837129' not in bonding:
+        sys.exit('self-test: Father/son bonding time does not link to the original post')
+    if 'twitter.com/CliffC27812/status/2133729336062837129' not in bonding:
+        sys.exit('self-test: Father/son bonding time is missing the hidden embed')
+    if '<div class="letter">' in bonding or 'needs_review' in bonding or 'not yet placed' in bonding.lower():
+        sys.exit('self-test: Father/son bonding time copies prose or is held aside')
+    if '<span class="n">' in bonding:
+        sys.exit('self-test: Father/son bonding time is numbered')
+    if 'href="../the-man-knows-how-to-handle-his-woman/"' not in bonding:
+        sys.exit('self-test: Father/son bonding time does not follow the previous snippet')
+    if 't.co/' in bonding:
+        sys.exit('self-test: Father/son bonding time kept a t.co link')
     first_comic = cliff_page('my-first-comic')
     if first_comic.count('<img ') != 3:
         sys.exit('self-test: My first comic does not show 3 panels')

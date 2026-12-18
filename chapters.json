@@ -8708,7 +8708,7 @@
     "name": "Cliff Cosmic"
    },
    "source_query": "from:CliffC27812 -is:retweet",
-   "newest_post_id": "2133674281741832356",
+   "newest_post_id": "2133729336062837129",
    "updated": "2026-12-14",
    "arcs": [
     {
@@ -9125,6 +9125,16 @@
      "slug": "the-man-knows-how-to-handle-his-woman",
      "summary": "The man knows how to handle his woman.",
      "date": "2026-12-17"
+    },
+    {
+     "arc": "scenes",
+     "post_ids": [
+      "2133729336062837129"
+     ],
+     "title": "Father/son bonding time",
+     "slug": "father-son-bonding-time",
+     "summary": "Father/son bonding time. Draconia needs some time to deocompress.",
+     "date": "2026-12-18"
     }
    ],
    "skipped": {
@@ -9359,6 +9369,11 @@
      "created_at": "2026-12-17T21:22:45.000Z",
      "caption": "The man knows how to handle his woman.",
      "title": "The man knows how to handle his woman"
+    },
+    "2133729336062837129": {
+     "created_at": "2026-12-18T01:01:31.000Z",
+     "caption": "Father/son bonding time. Draconia needs some time to deocompress.",
+     "title": "Father/son bonding time"
     }
    }
   },
