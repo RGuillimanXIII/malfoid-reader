@@ -38,8 +38,8 @@ cliffcosmics-malfoid-comics, and --build deletes that path. There is no redirect
 
 Usage:
   python3 scripts/update.py --build
-      Regenerate index.html, each series page, and each extracted entry page
-      from chapters.json. Entry pages are part-N/ or year-N/chapter-M/ under
+      Regenerate index.html, 404.html, each series page, and each extracted
+      entry page from chapters.json. Entry pages are part-N/ or year-N/chapter-M/ under
       the series. Comic pages are year-N/part-M/ or year-N/chapter-M/, or
       <arc>/part-N/ for a numbered arc that is not a year. A page
       that shows a post's text or panels includes a hidden official embed of
@@ -66,13 +66,18 @@ Usage:
       that records the build. The next rebuild refreshes it. See
       home_preview_version.
       Other series are left unchanged.
+      404.html is the GitHub Pages missing-path page. Pages serves that one
+      file for a missing URL at any depth, so the stylesheet and the home
+      link are root-relative (/malfoid-reader/assets/style.css and
+      /malfoid-reader/), not paths relative to the missing URL.
   python3 scripts/update.py --og
       Redraw every series link-preview image, then rebuild the pages.
   python3 scripts/update.py --fetch-media
       Download missing media for the extracted series into its media directory,
       record bytes and sha256, then rebuild. This is the only network step.
   python3 scripts/update.py --self-test
-      Check the no-body safeguard and the Silver and Mud and Flirt rendering. Writes nothing.
+      Check the no-body safeguard, the Silver and Mud and Flirt rendering,
+      and the generated 404.html. Writes nothing.
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
@@ -5265,6 +5270,46 @@ def series_art_img(series, rel, depth, css_class, alt):
     return tag + '>'
 
 
+NOT_FOUND_MESSAGE = (
+    "The page you're looking for, much like the relationship between Ron and Pansy, does not exist."
+)
+
+
+def not_found_html(site):
+    """GitHub Pages 404. Links stay under the site root at every missing path.
+
+    Pages serves this file as the body of a missing URL such as
+    /malfoid-reader/cliffcosmics-malfoid-comics/the-future-in-laws/. A
+    relative ./assets/style.css would resolve under that missing path and
+    404 again. /malfoid-reader/assets/style.css and /malfoid-reader/ do not.
+    """
+    root_path = pages_path(site)
+    title = (site or {}).get('title') or 'Malfoid story reader'
+    if any(ch in NOT_FOUND_MESSAGE for ch in '<>&"'):
+        sys.exit('404 message needs escaping')
+    css = root_path + 'assets/style.css'
+    home = root_path
+    return (
+        '<!doctype html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title>404 — %s</title>\n'
+        '<link rel="stylesheet" href="%s">\n'
+        '</head>\n'
+        '<body id="top">\n'
+        '<header class="hero">\n'
+        '  <p class="kicker"><a href="%s">%s</a></p>\n'
+        '  <h1>404</h1>\n'
+        '  <p class="credit">%s</p>\n'
+        '  <p class="orig"><a class="btn" href="%s">%s</a></p>\n'
+        '</header>\n'
+        '</body>\n'
+        '</html>\n'
+    ) % (esc(title), esc(css), esc(home), esc(title), NOT_FOUND_MESSAGE, esc(home), esc(title))
+
+
 def build(d):
     assert_no_removed_series(d)
     ensure_series_og(d, force=False)
@@ -5591,10 +5636,12 @@ def build(d):
         'series': progress_blocks,
     }, 0)
     write_html(INDEX, home)
+    write_html(os.path.join(ROOT, '404.html'), not_found_html(site))
     prune_removed_pages()
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
     print('Built index.html: %d series, %d article chapters, %d embedded parts, %d extracted parts, v=%s' % (
         len(d['series']), article_total, embed_total, extracted_total, version))
+    print('Built 404.html')
 
 
 def article_card_html(ch, label, read_id=None):
@@ -6470,6 +6517,31 @@ def assert_text_reader_pages(d):
     auron = open(os.path.join(ROOT, 'aurondarklords-malfoid-fics', 'index.html'), encoding='utf-8').read()
     if 'reader-btn' in auron or 'comic-reader.js' in auron:
         sys.exit('self-test: an article series page gained reader buttons')
+
+
+def check_not_found_page(d):
+    """404.html comes from not_found_html and stays usable at any missing path."""
+    path = os.path.join(ROOT, '404.html')
+    if not os.path.isfile(path):
+        sys.exit('self-test: 404.html is missing; run --build')
+    text = open(path, encoding='utf-8').read()
+    if text != not_found_html(d.get('site') or {}):
+        sys.exit('self-test: 404.html does not match the generator; run --build')
+    if NOT_FOUND_MESSAGE not in text:
+        sys.exit('self-test: 404.html is missing the missing-page message')
+    if '<h1>404</h1>' not in text:
+        sys.exit('self-test: 404.html heading is not 404')
+    for needle in (
+            'href="/malfoid-reader/assets/style.css"',
+            'href="/malfoid-reader/"'):
+        if needle not in text:
+            sys.exit('self-test: 404.html is missing %s' % needle)
+    for url in re.findall(r'''(?:href|src)=["']([^"']+)["']''', text):
+        if not url.startswith('/malfoid-reader/'):
+            sys.exit('self-test: 404.html link is not under /malfoid-reader/: %s' % url)
+    for bad in ('href="./', 'href="../', 'src="./', 'src="../', 'href="assets/', 'src="assets/'):
+        if bad in text:
+            sys.exit('self-test: 404.html uses a relative path (%s)' % bad)
 
 
 def self_test(d):
@@ -9497,6 +9569,7 @@ def self_test(d):
     check_reading_progress(d)
     assert_comic_reader_pages(d)
     assert_text_reader_pages(d)
+    check_not_found_page(d)
 
     print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
           % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))
