@@ -10782,9 +10782,8 @@
      "post_ids": [
       "2133955954152452399"
      ],
-     "title": "fear not, pottah",
-     "slug": "fear-not-pottah",
-     "summary": "fear not, pottah. malfoid is here",
+     "title": "fear not, pottah. malfoid is here",
+     "slug": "fear-not-pottah-malfoid-is-here",
      "date": "2026-12-18"
     }
    ],
@@ -11046,7 +11045,7 @@
     "2133955954152452399": {
      "created_at": "2026-12-18T16:02:01.000Z",
      "caption": "fear not, pottah. malfoid is here",
-     "title": "fear not, pottah"
+     "title": "fear not, pottah. malfoid is here"
     }
    }
   }

@@ -9743,8 +9743,8 @@ def self_test(d):
          'a severe case of pottah deficiency',
          'a-severe-case-of-pottah-deficiency', '2026-12-18'),
         ('2133955954152452399',
-         'fear not, pottah',
-         'fear-not-pottah', '2026-12-18'),
+         'fear not, pottah. malfoid is here',
+         'fear-not-pottah-malfoid-is-here', '2026-12-18'),
     ]
     if [(ch.get('post_ids') or [None])[0] for ch in current] != [row[0] for row in want_current]:
         sys.exit('self-test: the @gremfoid pages are wrong')
@@ -9755,17 +9755,11 @@ def self_test(d):
         elif seen_pages:
             sys.exit('self-test: an archived page follows a main page')
     for ch, (pid, title, slug, date) in zip(current, want_current):
-        expect_summary = {
-            '2133955954152452399': 'fear not, pottah. malfoid is here',
-        }.get(pid)
-        keys = {'arc', 'post_ids', 'title', 'slug', 'date'}
-        if expect_summary:
-            keys.add('summary')
         if (ch.get('post_ids') != [pid] or ch.get('title') != title or ch.get('slug') != slug
                 or ch.get('date') != date or ch.get('arc') != 'pages'
                 or ch.get('part') is not None or ch.get('chapter') is not None
-                or ch.get('summary') != expect_summary or ch.get('text') or ch.get('needs_review')
-                or ch.get('lost_post') or set(ch) != keys):
+                or ch.get('summary') or ch.get('text') or ch.get('needs_review')
+                or ch.get('lost_post') or set(ch) != {'arc', 'post_ids', 'title', 'slug', 'date'}):
             sys.exit('self-test: main page %s is modeled wrong' % pid)
     if (recovered[0].get('post_ids') != ['2115813195361243323']
             or recovered[0].get('title') != 'Two creatures. Zero thoughts.'):
