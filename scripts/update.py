@@ -8974,7 +8974,7 @@ def self_test(d):
         sys.exit('self-test: Cliff Cosmic author handle is wrong')
     if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
         sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2133950677638693167':
+    if cliff.get('newest_post_id') != '2134032243316441099':
         sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
     if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
         sys.exit('self-test: Cliff Cosmic source_query is wrong')
@@ -8984,7 +8984,7 @@ def self_test(d):
            or ch.get('part') is not None or ch.get('chapter') is not None
            for ch in cliff['chapters']):
         sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 43:
+    if len(cliff['chapters']) != 44:
         sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
     cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
     if cliff_ids != [
@@ -9003,7 +9003,7 @@ def self_test(d):
             '2133215372723785884', '2133307315600392386',
             '2133367093857006035', '2133552018707132908',
             '2133674281741832356', '2133729336062837129',
-            '2133950677638693167']:
+            '2133950677638693167', '2134032243316441099']:
         sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
     if [ch.get('title') for ch in cliff['chapters']] != [
             'Is there anyobody at the school NOT shipping them?',
@@ -9048,7 +9048,8 @@ def self_test(d):
             'I think we can all agree James was a cute baby',
             'The man knows how to handle his woman',
             'Father/son bonding time',
-            'She bounced back quick']:
+            'She bounced back quick',
+            'The future in-laws']:
         sys.exit('self-test: Cliff titles are not the captions')
     kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
     if kids_row.get('summary') != 'Seeing the kids off.':
@@ -9056,7 +9057,7 @@ def self_test(d):
     selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
     if selling_row.get('summary') != 'At least the book is selling.':
         sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'She bounced back quick.':
+    if cliff['chapters'][-1].get('summary') != 'The future in-laws':
         sys.exit('self-test: the newest Cliff summary is not the caption')
     for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
         blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
@@ -9075,15 +9076,15 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Cliff sidecar stores a post body')
         cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 43 or len(cliff_media) != 56:
+    if len(cliff_side) != 44 or len(cliff_media) != 57:
         sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
     if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
         sys.exit('self-test: Cliff video count is wrong')
     cliff_ordered = ordered_entries(cliff)
     cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'she-bounced-back-quick':
+    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-future-in-laws':
         sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 43 or len(set(cliff_slugs)) != 43:
+    if len(cliff_slugs) != 44 or len(set(cliff_slugs)) != 44:
         sys.exit('self-test: Cliff page paths are not unique')
     cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
     if cliff_at < 0 or cliff_at < pace_at:
@@ -9130,6 +9131,8 @@ def self_test(d):
         sys.exit('self-test: Father/son bonding time is missing from the contents')
     if 'href="she-bounced-back-quick/">She bounced back quick</a>' not in cliff_toc:
         sys.exit('self-test: She bounced back quick is missing from the contents')
+    if 'href="the-future-in-laws/">The future in-laws</a>' not in cliff_toc:
+        sys.exit('self-test: The future in-laws is missing from the contents')
     if '<span class="n">' in cliff_toc:
         sys.exit('self-test: Cliff contents number the snippets')
     for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
@@ -9399,8 +9402,29 @@ def self_test(d):
         sys.exit('self-test: She bounced back quick is numbered')
     if 'href="../father-son-bonding-time/"' not in bounced:
         sys.exit('self-test: She bounced back quick does not follow the previous snippet')
+    if 'href="../the-future-in-laws/"' not in bounced:
+        sys.exit('self-test: She bounced back quick does not continue to the next snippet')
     if 't.co/' in bounced or '#malfoid' in bounced.lower():
         sys.exit('self-test: She bounced back quick kept a hashtag or a t.co link')
+    inlaws = cliff_page('the-future-in-laws')
+    if (inlaws.count('<img ') != 1
+            or '2134032243316441099-1.jpg' not in inlaws
+            or '2134032243316441099' not in inlaws):
+        sys.exit('self-test: The future in-laws is missing its panel')
+    if '<h1>The future in-laws</h1>' not in inlaws:
+        sys.exit('self-test: The future in-laws kept a hashtag, a link, or the trailing period')
+    if 'https://x.com/CliffC27812/status/2134032243316441099' not in inlaws:
+        sys.exit('self-test: The future in-laws does not link to the original post')
+    if 'twitter.com/CliffC27812/status/2134032243316441099' not in inlaws:
+        sys.exit('self-test: The future in-laws is missing the hidden embed')
+    if '<div class="letter">' in inlaws or 'needs_review' in inlaws or 'not yet placed' in inlaws.lower():
+        sys.exit('self-test: The future in-laws copies prose or is held aside')
+    if '<span class="n">' in inlaws:
+        sys.exit('self-test: The future in-laws is numbered')
+    if 'href="../she-bounced-back-quick/"' not in inlaws:
+        sys.exit('self-test: The future in-laws does not follow the previous snippet')
+    if 't.co/' in inlaws or '#malfoid' in inlaws.lower():
+        sys.exit('self-test: The future in-laws kept a hashtag or a t.co link')
     first_comic = cliff_page('my-first-comic')
     if first_comic.count('<img ') != 3:
         sys.exit('self-test: My first comic does not show 3 panels')
