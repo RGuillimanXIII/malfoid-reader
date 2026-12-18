@@ -9933,7 +9933,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133955954152452399",
+   "newest_post_id": "2133987840992190581",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10812,6 +10812,15 @@
      "title": "fear not, pottah. malfoid is here",
      "slug": "fear-not-pottah-malfoid-is-here",
      "date": "2026-12-18"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133987840992190581"
+     ],
+     "title": "here is a pocket sized malfoid for you",
+     "slug": "here-is-a-pocket-sized-malfoid-for-you",
+     "date": "2026-12-18"
     }
    ],
    "posts_cache": {
@@ -11073,6 +11082,11 @@
      "created_at": "2026-12-18T16:02:01.000Z",
      "caption": "fear not, pottah. malfoid is here",
      "title": "fear not, pottah. malfoid is here"
+    },
+    "2133987840992190581": {
+     "created_at": "2026-12-18T18:08:43.000Z",
+     "caption": "here is a pocket sized malfoid for you",
+     "title": "here is a pocket sized malfoid for you"
     }
    }
   }

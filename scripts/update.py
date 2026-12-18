@@ -1283,16 +1283,16 @@ def comic_record(series, p, media_map, year=None, part=None, chapter=None):
     return rec
 
 
-def ingest_comics(series, rows):
+def ingest_comics(series, rows, include_ids=None):
     """Comic pages only. Captions and panels, never a post body.
 
     A snippet series is unnumbered and oldest-first. A series with
     part_headings numbers its pages from "The Nth #malfoid <name> post".
     StarAI numbers its pages from issue labels. HarryDraconia has no such
-    headings.
+    headings. include_ids are posts named with --include.
     """
     if comic_snippets(series):
-        ingest_snippet_comics(series, rows)
+        ingest_snippet_comics(series, rows, include_ids)
         return
     if starai_series(series) or comic_part_headings(series):
         ingest_headed_comics(series, rows)
@@ -1300,7 +1300,7 @@ def ingest_comics(series, rows):
     _ingest_year_comics(series, rows)
 
 
-def ingest_snippet_comics(series, rows):
+def ingest_snippet_comics(series, rows, include_ids=None):
     """Unnumbered caption pages. Oldest first. Caption and media, never prose.
 
     An original post with #malfoid or the typo #maldoid, and an image or a
@@ -1308,7 +1308,12 @@ def ingest_snippet_comics(series, rows):
     title is that caption with hashtags and t.co links removed. A later edit
     of a listed post replaces it and keeps the page slug. Nothing is marked
     needs_review and nothing is placed in a not-yet-placed arc.
+
+    --include names one original post that qualifies even when the tag is
+    absent. It still does not turn a reply, a repost, or a quote into a page,
+    and a post with no image or video stays skipped.
     """
+    include_ids = {str(x) for x in (include_ids or []) if x}
     seen = known_post_ids(series)
     side = load_sidecar(series)
     side_before = json.dumps(side, sort_keys=True)
@@ -1366,7 +1371,8 @@ def ingest_snippet_comics(series, rows):
             remember_skipped(series, seen, latest, 'quote post')
             skipped.append((latest, 'quote post'))
             continue
-        if not snippet_tagged(full_text(p)):
+        named = bool(include_ids & set(edits))
+        if not named and not snippet_tagged(full_text(p)):
             remember_skipped(series, seen, latest, 'not a malfoid comic')
             _skip_other_edits(series, seen, edits, latest, 'earlier edit')
             skipped.append((latest, 'not a malfoid comic'))
@@ -1397,6 +1403,7 @@ def ingest_snippet_comics(series, rows):
         insert_comic_entry(series, entry)
         side[latest] = comic_record(series, p, media)
         seen.add(latest)
+        ADDED_THIS_RUN.add(latest)
         added.append((latest, entry['arc'], entry['title']))
     if json.dumps(side, sort_keys=True) != side_before:
         save_sidecar(series, side)
@@ -2740,11 +2747,15 @@ def cache_post(series, pid, p, extra):
 # Text for an --include extract, held until the chapter row exists.
 # Not written into chapters.json.
 PENDING_EXTRACTS = {}
+# Post ids inserted by the ingest in this process. A following --include
+# for one of them is the same add, not a second chapter.
+ADDED_THIS_RUN = set()
 
 
 def ingest(d, files, keep_text_ids=None):
     assert_no_removed_series(d)
     PENDING_EXTRACTS.clear()
+    ADDED_THIS_RUN.clear()
     keep_text_ids = {str(x) for x in (keep_text_ids or []) if x}
     grouped = {s['author']['id']: [] for s in d['series']}
     ignored = 0
@@ -2790,7 +2801,7 @@ def ingest(d, files, keep_text_ids=None):
         elif mode == 'year':
             ingest_years(series, rows)
         elif mode == 'comic':
-            ingest_comics(series, rows)
+            ingest_comics(series, rows, keep_text_ids)
         else:
             ingest_articles(series, rows)
     if removed:
@@ -8765,7 +8776,7 @@ def self_test(d):
         sys.exit('self-test: DaPacemDomine author handle is wrong')
     if pace.get('title') != "DaPacemDomine's Malfoid Comics":
         sys.exit('self-test: DaPacemDomine home card title is wrong')
-    if pace.get('newest_post_id') != '2133611253671281003':
+    if pace.get('newest_post_id') != '2133957523455750201':
         sys.exit('self-test: DaPacemDomine newest_post_id is wrong')
     if pace.get('source_query') != 'from:da_pacem -is:retweet':
         sys.exit('self-test: DaPacemDomine source_query is wrong')
@@ -8776,9 +8787,9 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows part heading is wrong')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in pace['chapters']):
         sys.exit('self-test: a Deathly Hallows page stores a body, needs review, or sits in the holding arc')
-    if len(pace['chapters']) != 36:
+    if len(pace['chapters']) != 37:
         sys.exit('self-test: Deathly Hallows part count is %d' % len(pace['chapters']))
-    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 37)]:
+    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 38)]:
         sys.exit('self-test: Deathly Hallows parts are out of order')
     if any(ch.get('arc') != 'deathly-hallows' or ch.get('title') != 'Deathly Hallows Part %s' % ch.get('part')
            for ch in pace['chapters']):
@@ -8807,13 +8818,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Deathly Hallows sidecar stores a post body')
         pace_images.extend(rec.get('media') or [])
-    if len(pace_images) != 83:
+    if len(pace_images) != 86:
         sys.exit('self-test: Deathly Hallows panel count is %d' % len(pace_images))
     pace_ordered = ordered_entries(pace)
     pace_slugs = [slug for _ch, _label, slug in pace_ordered]
-    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-36':
+    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-37':
         sys.exit('self-test: Deathly Hallows page paths are %s .. %s' % (pace_slugs[0], pace_slugs[-1]))
-    if len(pace_slugs) != 36 or len(set(pace_slugs)) != 36:
+    if len(pace_slugs) != 37 or len(set(pace_slugs)) != 37:
         sys.exit('self-test: Deathly Hallows page paths are not unique')
     harry_at = home_html.find('href="harrydraconias-malfoid-comics/"')
     pace_at = home_html.find('href="dapacemdomines-malfoid-comics/"')
@@ -8947,7 +8958,7 @@ def self_test(d):
         ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-1', 'index.html'))
     pace_ids = [c['id'] for c in pace_prog['chapters']]
     if (pace_prog.get('current') != 'deathly-hallowsp1'
-            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 37)]
+            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 38)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
     cliff = next((s for s in d['series'] if s['id'] == 'cliffcosmics-malfoid-comics'), None)
@@ -9674,7 +9685,7 @@ def self_test(d):
         'including archived work from the suspended @gremlinfoid account.')
     if grem.get('blurb') != want_blurb or grem.get('page_credit') != want_blurb:
         sys.exit('self-test: Gremfoid description is wrong')
-    if grem.get('newest_post_id') != '2133955954152452399':
+    if grem.get('newest_post_id') != '2133987840992190581':
         sys.exit('self-test: Gremfoid newest post is %s' % grem.get('newest_post_id'))
     if [a.get('id') for a in grem.get('arcs') or []] != ['archived', 'pages']:
         sys.exit('self-test: Gremfoid sections are out of order')
@@ -9684,7 +9695,7 @@ def self_test(d):
         sys.exit('self-test: the archive section does not credit @gremlinfoid')
     archived = [ch for ch in grem['chapters'] if ch.get('arc') == 'archived']
     current = [ch for ch in grem['chapters'] if ch.get('arc') == 'pages']
-    if len(archived) != 74 or len(current) != 22 or len(grem['chapters']) != 96:
+    if len(archived) != 74 or len(current) != 23 or len(grem['chapters']) != 97:
         sys.exit('self-test: Gremfoid page count is %d archived, %d current' % (len(archived), len(current)))
     if any(ch.get('needs_review') or ch.get('text') or ch.get('arc') == 'new' for ch in grem['chapters']):
         sys.exit('self-test: a Gremfoid page is held aside or stores a post body')
@@ -9745,6 +9756,9 @@ def self_test(d):
         ('2133955954152452399',
          'fear not, pottah. malfoid is here',
          'fear-not-pottah-malfoid-is-here', '2026-12-18'),
+        ('2133987840992190581',
+         'here is a pocket sized malfoid for you',
+         'here-is-a-pocket-sized-malfoid-for-you', '2026-12-18'),
     ]
     if [(ch.get('post_ids') or [None])[0] for ch in current] != [row[0] for row in want_current]:
         sys.exit('self-test: the @gremfoid pages are wrong')
@@ -9770,7 +9784,7 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Gremfoid sidecar stores a post body')
         grem_images.extend(rec.get('media') or [])
-    if len(grem_images) != 96:
+    if len(grem_images) != 97:
         sys.exit('self-test: Gremfoid image count is %d' % len(grem_images))
     want_captions = {
         '2132612857569370276':
@@ -9801,6 +9815,8 @@ def self_test(d):
             'a severe case of pottah deficiency',
         '2133955954152452399':
             'fear not, pottah. malfoid is here',
+        '2133987840992190581':
+            'here is a pocket sized malfoid for you',
     }
     for pid, caption in want_captions.items():
         rec = grem_side.get(pid) or {}
@@ -9837,8 +9853,8 @@ def self_test(d):
         if 'gremlinfoid/status/' in page or 'Artwork Archive' in page or 'account was suspended' in page:
             sys.exit('self-test: main page %s carries the archive note' % pid)
     newest = grem_page(current[-1]['slug'])
-    if ('https://x.com/gremfoid/status/2133955954152452399' not in newest
-            or '2133955954152452399-1.jpg' not in newest
+    if ('https://x.com/gremfoid/status/2133987840992190581' not in newest
+            or '2133987840992190581-1.jpg' not in newest
             or newest.count('<img ') != 1):
         sys.exit('self-test: the newest Gremfoid page is wrong')
     if 'gremlinfoid/status/' in newest or 'Artwork Archive' in newest or 'account was suspended' in newest:
@@ -10017,7 +10033,10 @@ def main():
             if a.after:
                 move(d, a.include, a.after, a.arc)
         elif already is not None:
-            sys.exit('post %s is already a chapter' % a.include)
+            # Ingest in this same command already stored the page.
+            if str(a.include) not in ADDED_THIS_RUN and not (
+                    set(str(x) for x in (already.get('post_ids') or [])) & ADDED_THIS_RUN):
+                sys.exit('post %s is already a chapter' % a.include)
         else:
             caption = c.get('text') or c.get('caption') or ''
             entry = {'arc': a.arc or default_arc(series, None), 'post_ids': [a.include],
