@@ -1539,5 +1539,28 @@
    }
   ],
   "part": "37"
+ },
+ "2134043709071323156": {
+  "caption": "The 38th Deathly Hallows post. 1 strip. (Escape from Malfoy Manor continues)",
+  "edit_history_post_ids": [
+   "2134043709071323156"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2134043702578561024",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZ2lcNtawAA1Inb?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZ2lcNtawAA1Inb?format=jpg&name=orig",
+    "file": "media/2134043709071323156-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2134043709071323156-1.jpg",
+    "bytes": 322743,
+    "sha256": "748d0c08bf318e37acb2f48a2b498822816abc5c05140479ca568e7d236b2ac9"
+   }
+  ],
+  "part": "38"
  }
 }
