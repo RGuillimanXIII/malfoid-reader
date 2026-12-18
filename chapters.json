@@ -9887,7 +9887,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133923484795552168",
+   "newest_post_id": "2133937457007559119",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10748,6 +10748,15 @@
      "title": "pearl has been promoted to commanding officer and takes her new position very seriously",
      "slug": "pearl-has-been-promoted-to-commanding-officer-and-takes-her-new-position-very-seriously",
      "date": "2026-12-18"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2133937457007559119"
+     ],
+     "title": "a severe case of pottah deficiency",
+     "slug": "a-severe-case-of-pottah-deficiency",
+     "date": "2026-12-18"
     }
    ],
    "posts_cache": {
@@ -10999,6 +11008,11 @@
      "created_at": "2026-12-18T13:52:59.000Z",
      "caption": "pearl has been promoted to commanding officer and takes her new position very seriously",
      "title": "pearl has been promoted to commanding officer and takes her new position very seriously"
+    },
+    "2133937457007559119": {
+     "created_at": "2026-12-18T14:48:31.000Z",
+     "caption": "a severe case of pottah deficiency",
+     "title": "a severe case of pottah deficiency"
     }
    }
   }
