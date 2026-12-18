@@ -422,7 +422,7 @@ def classify_post(series, post, media_map=None):
     update.redact_article_body(post)
     raw, latest, _edits = _ids(post)
     if update.post_is_removed(post) or update.removed_series_reason(series):
-        return _skip(latest, "Karla's Malfoid Shorts is not ingested", raw, withhold=True)
+        return _skip(latest, 'removed series is not ingested', raw, withhold=True)
     if update.is_owner_excluded(post):
         return _skip(latest, 'excluded', raw, withhold=True)
     known = _known_decision(series, post)

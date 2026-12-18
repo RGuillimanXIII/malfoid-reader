@@ -15,7 +15,7 @@ it does not write the site, commit, or post.
 --apply commits and fast-forwards origin/master. It aborts if that push would
 not be a fast-forward. --post sends one reply per new entry. Without --yes it
 asks y/N for each reply. Credentials come from the environment or .env.
-Article bodies are never stored. Karla's Malfoid Shorts is never fetched.
+Article bodies are never stored. Karla's Malfoid Shorts and Cliff Cosmic's Malfoid Comics are never fetched.
 The Aurondarklord article "Auron, you monster!" (post 2129999511313645689)
 is excluded. A fetch of that post or that exact title is logged as
 "skipped: excluded" and is not added.
@@ -23,10 +23,7 @@ DaPacemDomine's Malfoid Comics (@da_pacem) is fetched with the other series.
 An original post with images qualifies when its text matches
 "The Nth #malfoid Deathly Hallows post", including "very 1st". That post is
 the next Deathly Hallows part. The reply line for it is "All parts:".
-Cliff Cosmic's Malfoid Comics (@CliffC27812) is fetched with the other series.
-An original post with an image or a video qualifies when its text contains
-#malfoid or the typo #maldoid, in any case. Replies, reposts, and quotes do
-not. The reply line for it is "All parts:".
+Cliff Cosmic's Malfoid Comics (@CliffC27812) is not fetched.
 StarAI's Draconia/Potter Comics (@StarAIStarAI) is fetched with the other
 series. An original post with two or more images qualifies when its text
 contains #Malfoid and matches "Draconia/Potter Comic", "Draconia and Potter

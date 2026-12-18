@@ -113,7 +113,6 @@ class QualificationTests(unittest.TestCase):
             'flirt': 'All parts',
             'harrydraconias-malfoid-comics': 'All parts',
             'dapacemdomines-malfoid-comics': 'All parts',
-            'cliffcosmics-malfoid-comics': 'All parts',
             'starais-malfoid-comics': 'All parts',
             'gremfoids-malfoid-comics': 'All parts',
         }
@@ -599,15 +598,23 @@ class QualificationTests(unittest.TestCase):
         nxt, media = post('2130000000000000002', 'The 27th #malfoid Deathly Hallows post.', count=1)
         self.assertEqual(qualify.classify_post(series, nxt, media).action, 'add')
 
-    def test_cliff_snippets_use_the_caption_and_the_typo(self):
-        series = fresh(series_by_id(self.data, 'cliffcosmics-malfoid-comics'))
-        series['id'] = 'preview-cliff-snippets'
+    def test_snippet_comics_use_the_caption_and_the_typo(self):
+        series = {
+            'id': 'preview-snippet-comics',
+            'kind': 'comic',
+            'ingest': 'comic',
+            'snippets': True,
+            'author': {'username': 'SnippetAuthor', 'id': '1', 'name': 'Snippet'},
+            'chapters': [],
+            'skipped': {},
+            'excluded': {},
+            'posts_cache': {},
+            'arcs': [{'id': 'scenes', 'title': 'Scenes'}],
+        }
         author = series['author']['id']
-        self.assertEqual(series['author']['username'], 'CliffC27812')
-        self.assertEqual(author, '1800248283430068224')
         self.assertTrue(series.get('snippets'))
         self.assertEqual(qualify.reply_word(series), 'All parts')
-        fields = qualify.field_params(series_by_id(self.data, 'cliffcosmics-malfoid-comics'))
+        fields = qualify.field_params(series)
         self.assertIn('variants', fields['media.fields'])
         self.assertIn('preview_image_url', fields['media.fields'])
         harry_fields = qualify.field_params(series_by_id(self.data, 'harrydraconias-malfoid-comics'))
@@ -686,7 +693,7 @@ class QualificationTests(unittest.TestCase):
         side = update.load_sidecar(series)
         self.assertTrue(all('text' not in rec for rec in side.values()))
         self.assertEqual(side['2127000000000000001']['caption'], 'Seeing the kids off.')
-        folder = os.path.join(update.ROOT, 'preview-cliff-snippets')
+        folder = os.path.join(update.ROOT, 'preview-snippet-comics')
         if os.path.isdir(folder):
             shutil.rmtree(folder)
 

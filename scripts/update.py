@@ -15,8 +15,8 @@ never stored.
 HarryDraconia's Malfoid Comics (kind "comic") is a table of contents plus one
 page per year part or chapter. DaPacemDomine's Malfoid Comics is the same
 kind of page, with one Deathly Hallows section of numbered parts, so a later
-arc can be another section on that author page. Cliff Cosmic's Malfoid Comics
-is the same kind of page, with snippets instead of numbered parts: one page
+arc can be another section on that author page. A snippet series is the same
+kind of page, with snippets instead of numbered parts: one page
 per post, oldest first, titled from the caption. A video on a snippet page is
 vendored the same way as a letter video. Those pages show the author's
 panels in order, one at a time, and the short caption that labels the page.
@@ -32,6 +32,9 @@ No other series may store a post body.
 Karla's Malfoid Shorts (@KarlaBoban97, author id 2009643135618756609) is
 removed. Posts from that account are ignored. The script does not recreate
 karlas-malfoid-shorts or malfoid-shorts, and --build deletes those paths.
+Cliff Cosmic's Malfoid Comics (@CliffC27812, author id 1800248283430068224)
+is removed. Posts from that account are ignored. The script does not recreate
+cliffcosmics-malfoid-comics, and --build deletes that path. There is no redirect.
 
 Usage:
   python3 scripts/update.py --build
@@ -196,13 +199,8 @@ Usage:
       the panels,
       never the post body. A new page is not marked needs_review and is not
       put in a holding arc.
-      @CliffC27812 posts are unnumbered snippet pages. An original post with
-      an image or a video qualifies when the text contains #malfoid or the
-      typo #maldoid, in any case. Replies, reposts, and quotes are skipped.
-      Pages are ordered oldest first. The title is the caption with hashtags
-      and t.co links removed. The sidecar stores that caption and the media,
-      never the post body. A new page is not marked needs_review and is not
-      put in a holding arc.
+      @CliffC27812 posts are ignored. A saved response for that account does
+      not create a series, a page, or a redirect.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -346,12 +344,15 @@ COMIC_YEAR_RE = re.compile(
 REMOVED_SERIES_IDS = frozenset((
     'karlas-malfoid-shorts',
     'malfoid-shorts',
+    'cliffcosmics-malfoid-comics',
 ))
 REMOVED_AUTHOR_IDS = frozenset((
     '2009643135618756609',
+    '1800248283430068224',
 ))
 REMOVED_USERNAMES = frozenset((
     'karlaboban97',
+    'cliffc27812',
 ))
 # This sentence matches assets/og-image.png. The picture is the site title
 # only: no author handles and no series titles. The home page inlines it.
@@ -387,7 +388,7 @@ def assert_no_removed_series(d):
     for series in d.get('series') or []:
         why = removed_series_reason(series)
         if why:
-            sys.exit("refusing removed series (%s). Karla's Malfoid Shorts is not ingested or rebuilt." % why)
+            sys.exit("refusing removed series (%s). Removed series are not ingested or rebuilt." % why)
 
 
 def post_is_removed(p):
@@ -1076,7 +1077,7 @@ def comic_title_from_caption(caption):
     return sentence
 
 
-# Cliff Cosmic's pages. #maldoid is the author's typo for #malfoid.
+# Snippet pages. #maldoid is accepted as a typo for #malfoid.
 SNIPPET_TAG_RE = re.compile(r'(?i)#mal[fd]oid\b')
 
 
@@ -2805,7 +2806,7 @@ def ingest(d, files, keep_text_ids=None):
         else:
             ingest_articles(series, rows)
     if removed:
-        print("Ignored %d post(s) from removed authors. Karla's Malfoid Shorts is not ingested or recreated." % removed)
+        print("Ignored %d post(s) from removed authors. Karla's Malfoid Shorts is not ingested or recreated. Cliff Cosmic's Malfoid Comics is not ingested or recreated." % removed)
     if ignored:
         print('Ignored %d post(s) from other authors or with no series match.' % ignored)
 
@@ -4968,7 +4969,7 @@ def home_preview_version():
 
 
 def prune_removed_pages():
-    """Delete generated Karla paths so Pages stops serving them."""
+    """Delete generated paths for removed series so Pages stops serving them."""
     for sid in sorted(REMOVED_SERIES_IDS):
         if not re.match(r'^[a-z0-9-]+$', sid):
             sys.exit('removed series id is not a safe page path: %s' % sid)
@@ -6091,6 +6092,12 @@ def check_series_previews(d):
         pass
     else:
         sys.exit('self-test: an og path was allowed for Karla')
+    try:
+        og.rel_path({'id': 'cliffcosmics-malfoid-comics', 'author': {'username': 'CliffC27812'}})
+    except SystemExit:
+        pass
+    else:
+        sys.exit('self-test: an og path was allowed for Cliff Cosmic')
     sample = {'id': 'example-series', 'title': 'Example Series', 'author': {'username': 'Someone'}}
     if og.rel_path(sample) != 'og/example-series.png':
         sys.exit('self-test: a new series would not get og/<id>.png')
@@ -6648,9 +6655,9 @@ def self_test(d):
     if classify_fic(master, auron)[0] == 'embed':
         sys.exit('self-test: a master list was embedded')
     script = home_hash_script(d['series'])
-    for banned in ('karlas-malfoid-shorts', 'malfoid-shorts', 'Karla'):
+    for banned in ('karlas-malfoid-shorts', 'malfoid-shorts', 'Karla', 'cliffcosmics-malfoid-comics', 'CliffC27812'):
         if banned in script:
-            sys.exit('self-test: home hash script still points at Karla (%s)' % banned)
+            sys.exit('self-test: home hash script still points at a removed series (%s)' % banned)
     if "location.replace('aurondarklords-malfoid-fics/' + h);" not in script:
         sys.exit('self-test: home hash script lost Aurondarklord')
     if 'karla' in FROZEN_SERIES_IMAGE_ALT.lower():
@@ -6699,6 +6706,26 @@ def self_test(d):
         'author': {'username': 'Veydrick', 'id': '1'},
         'chapters': [],
     }, 'former path')
+
+    expect_removed({
+        'id': 'cliffcosmics-malfoid-comics',
+        'kind': 'comic', 'ingest': 'comic', 'snippets': True,
+        'author': {'username': 'CliffC27812', 'id': '1800248283430068224', 'name': 'Cliff Cosmic'},
+        'chapters': [],
+    }, 'cliff series id')
+    expect_removed({
+        'id': 'other-comics',
+        'kind': 'comic', 'ingest': 'comic',
+        'author': {'username': 'CliffC27812', 'id': '999'},
+        'chapters': [],
+    }, 'cliff username')
+    expect_removed({
+        'id': 'redirect-cliff',
+        'former_paths': ['cliffcosmics-malfoid-comics'],
+        'kind': 'article',
+        'author': {'username': 'Veydrick', 'id': '1'},
+        'chapters': [],
+    }, 'cliff former path')
 
     sample = {
         'data': [
@@ -8961,498 +8988,20 @@ def self_test(d):
             or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 39)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
-    cliff = next((s for s in d['series'] if s['id'] == 'cliffcosmics-malfoid-comics'), None)
-    if cliff is None:
-        sys.exit('self-test: Cliff Cosmic comics series is missing')
-    if cliff.get('kind') != 'comic' or cliff.get('ingest') != 'comic' or cliff.get('section') != 'comics':
-        sys.exit('self-test: Cliff Cosmic comics kind, ingest, or section is wrong')
-    if not cliff.get('snippets'):
-        sys.exit('self-test: Cliff Cosmic comics are not snippet pages')
-    if (cliff.get('author') or {}).get('id') != '1800248283430068224':
-        sys.exit('self-test: Cliff Cosmic author id is wrong')
-    if (cliff.get('author') or {}).get('username') != 'CliffC27812':
-        sys.exit('self-test: Cliff Cosmic author handle is wrong')
-    if cliff.get('title') != "Cliff Cosmic's Malfoid Comics":
-        sys.exit('self-test: Cliff Cosmic home card title is wrong')
-    if cliff.get('newest_post_id') != '2134032243316441099':
-        sys.exit('self-test: Cliff Cosmic newest_post_id is wrong')
-    if cliff.get('source_query') != 'from:CliffC27812 -is:retweet':
-        sys.exit('self-test: Cliff Cosmic source_query is wrong')
-    if cliff.get('include_in_preview_alt') is not False:
-        sys.exit('self-test: Cliff Cosmic comics would change the frozen home preview alt')
-    if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new'
-           or ch.get('part') is not None or ch.get('chapter') is not None
-           for ch in cliff['chapters']):
-        sys.exit('self-test: a Cliff page stores a body, needs review, is numbered, or sits in the holding arc')
-    if len(cliff['chapters']) != 44:
-        sys.exit('self-test: Cliff page count is %d' % len(cliff['chapters']))
-    cliff_ids = [ch['post_ids'][0] for ch in cliff['chapters']]
-    if cliff_ids != [
-            '2127796753214882029', '2128236879749550555', '2128873018441216437',
-            '2129017350104182813', '2129125822493855750', '2129404653360332839',
-            '2129608498409562493', '2129734628428926994', '2130014473675325508',
-            '2130173262495891792', '2130320798149931077', '2130468410266182093',
-            '2130676446750449682', '2130896132935213560', '2131020274527269296',
-            '2131100138223579566', '2131254392917774734', '2131400964070621631',
-            '2131568629984759983', '2131767669598921067', '2131848137769939288',
-            '2131924765850182061', '2132124029842817457', '2132202756027109887',
-            '2132283783487643770', '2132353893506158939', '2132451986150977669',
-            '2132509300421795894', '2132544696400728402', '2132585453211762805',
-            '2132640995342946789', '2132692441392378031', '2132767409929163087',
-            '2132813991995134292',             '2133004454219895022', '2133036629640228965',
-            '2133215372723785884', '2133307315600392386',
-            '2133367093857006035', '2133552018707132908',
-            '2133674281741832356', '2133729336062837129',
-            '2133950677638693167', '2134032243316441099']:
-        sys.exit('self-test: Cliff pages are not oldest-first (%s)' % cliff_ids)
-    if [ch.get('title') for ch in cliff['chapters']] != [
-            'Is there anyobody at the school NOT shipping them?',
-            'This timeline got weird',
-            "So that's what Ginny's been up to",
-            'My first comic',
-            'One last comic for tonight',
-            'For those unaware, this portrayal of Dudley is based on his characterization...',
-            "There's no grand story to tell, I'm just making snippets of the inanse world...",
-            'Seeing the kids off',
-            'This takes place long before the video',
-            "So that's Hermoine's been up to",
-            'Untitled',
-            'Brunch with the girls',
-            'I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s',
-            'The first date',
-            'At least the book is selling',
-            'All Hermoines are cute, no matter the universe',
-            'Oh look',
-            'Time for grandad to spend time with the kids',
-            'Meant to post it like this',
-            'Poor Ron',
-            'No one must know',
-            'In her defense it is a catchy tune',
-            'Dishing out tough love',
-            'Apparation is nasty',
-            'No malfoid appears in this comic, but he does come into play very soon',
-            'Welcome back Dr',
-            'A cursed child',
-            'The saga continues',
-            'Some habits are genetic',
-            'Wizard pta meetings',
-            "Harry's turn",
-            'James Albus Severus Lily Cassie Reubus Vela and Mira',
-            'Loom at her getting into the spirit',
-            'A nightmare, but for how long?',
-            'The Sorting Hat Saga part 2 Harry just kind started phoning it in when it came to names after a while',
-            'The sorting hat Saga Part 3 Will Draconia succeed?',
-            'The sorting hat saga part 4',
-            'The sorting hat saga part 5',
-            'The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news',
-            'I think we can all agree James was a cute baby',
-            'The man knows how to handle his woman',
-            'Father/son bonding time',
-            'She bounced back quick',
-            'The future in-laws']:
-        sys.exit('self-test: Cliff titles are not the captions')
-    kids_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2129734628428926994')
-    if kids_row.get('summary') != 'Seeing the kids off.':
-        sys.exit('self-test: Seeing the kids off summary is not the caption')
-    selling_row = next(ch for ch in cliff['chapters'] if ch['post_ids'][0] == '2131020274527269296')
-    if selling_row.get('summary') != 'At least the book is selling.':
-        sys.exit('self-test: At least the book is selling summary is not the caption')
-    if cliff['chapters'][-1].get('summary') != 'The future in-laws':
-        sys.exit('self-test: the newest Cliff summary is not the caption')
-    for banned in ('comic', 'panel', 'strip', 'copied', 'copy', 'format', 'vendored', 'snippet'):
-        blob = ((cliff.get('blurb') or '') + ' ' + (cliff.get('page_credit') or '')).lower()
-        if banned in blob:
-            sys.exit('self-test: Cliff description mentions %s' % banned)
-    if cliff.get('skipped', {}).get('2129703055046430997') != 'character reference sheets':
-        sys.exit('self-test: the character reference sheets were not skipped')
-    if cliff.get('skipped', {}).get('2129319511811874821') != 'not a Malfoid comic':
-        sys.exit('self-test: the film clip was not skipped')
-    for skipped_id in ('2129703055046430997', '2129319511811874821'):
-        if any(skipped_id in (ch.get('post_ids') or []) for ch in cliff['chapters']):
-            sys.exit('self-test: skipped post %s is listed' % skipped_id)
-    cliff_side = load_sidecar(cliff)
-    cliff_media = []
-    for rec in cliff_side.values():
-        if rec.get('text'):
-            sys.exit('self-test: Cliff sidecar stores a post body')
-        cliff_media.extend(rec.get('media') or [])
-    if len(cliff_side) != 44 or len(cliff_media) != 57:
-        sys.exit('self-test: Cliff media count is %d posts, %d files' % (len(cliff_side), len(cliff_media)))
-    if sum(1 for item in cliff_media if item.get('type') == 'video') != 2:
-        sys.exit('self-test: Cliff video count is wrong')
-    cliff_ordered = ordered_entries(cliff)
-    cliff_slugs = [slug for _ch, _label, slug in cliff_ordered]
-    if cliff_slugs[0] != 'is-there-anyobody-at-the-school-not-shipping-them' or cliff_slugs[-1] != 'the-future-in-laws':
-        sys.exit('self-test: Cliff page paths are %s .. %s' % (cliff_slugs[0], cliff_slugs[-1]))
-    if len(cliff_slugs) != 44 or len(set(cliff_slugs)) != 44:
-        sys.exit('self-test: Cliff page paths are not unique')
-    cliff_at = home_html.find('href="cliffcosmics-malfoid-comics/"')
-    if cliff_at < 0 or cliff_at < pace_at:
-        sys.exit('self-test: Cliff Cosmic comics are not listed after DaPacemDomine')
-    if "Cliff Cosmic&#x27;s Malfoid Comics" not in home_html and "Cliff Cosmic's Malfoid Comics" not in home_html:
-        sys.exit('self-test: home page does not name Cliff Cosmic comics')
-    cliff_index = os.path.join(ROOT, 'cliffcosmics-malfoid-comics', 'index.html')
-    if not os.path.isfile(cliff_index):
-        sys.exit('self-test: Cliff comics page is missing; run --build')
-    cliff_toc = open(cliff_index, encoding='utf-8').read()
-    if 'href="seeing-the-kids-off/"' not in cliff_toc or 'href="my-first-comic/"' not in cliff_toc:
-        sys.exit('self-test: Cliff contents links are missing')
-    if 'href="this-takes-place-long-before-the-video/"' not in cliff_toc:
-        sys.exit('self-test: Cliff contents links are missing')
-    if 'href="so-that-s-hermoine-s-been-up-to/"' not in cliff_toc:
-        sys.exit('self-test: Cliff contents links are missing')
-    if 'href="untitled/"' not in cliff_toc:
-        sys.exit('self-test: Untitled is missing from the contents')
-    if 'href="i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in cliff_toc:
-        sys.exit('self-test: the Hogwarts grading page is missing from the contents')
-    if 'href="the-first-date/">The first date</a>' not in cliff_toc:
-        sys.exit('self-test: The first date is missing from the contents')
-    if 'href="at-least-the-book-is-selling/">At least the book is selling</a>' not in cliff_toc:
-        sys.exit('self-test: At least the book is selling is missing from the contents')
-    if 'href="a-cursed-child/">A cursed child</a>' not in cliff_toc:
-        sys.exit('self-test: the newest Cliff page is missing from the contents')
-    if 'href="meant-to-post-it-like-this/"' not in cliff_toc:
-        sys.exit('self-test: Meant to post it like this is missing from the contents')
-    if 'href="harry-s-turn/">Harry&#x27;s turn</a>' not in cliff_toc:
-        sys.exit('self-test: Harry\'s turn is missing from the contents')
-    if 'href="james-albus-severus-lily-cassie-reubus-vela-and-mira/">James Albus Severus Lily Cassie Reubus Vela and Mira</a>' not in cliff_toc:
-        sys.exit('self-test: the family lineup is missing from the contents')
-    if 'href="loom-at-her-getting-into-the-spirit/">Loom at her getting into the spirit</a>' not in cliff_toc:
-        sys.exit('self-test: Loom at her getting into the spirit is missing from the contents')
-    if 'href="a-nightmare-but-for-how-long/">A nightmare, but for how long?</a>' not in cliff_toc:
-        sys.exit('self-test: A nightmare, but for how long? is missing from the contents')
-    if 'href="the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/">The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news</a>' not in cliff_toc:
-        sys.exit('self-test: Sorting Hat Saga part 6 is missing from the contents')
-    if 'href="i-think-we-can-all-agree-james-was-a-cute-baby/">I think we can all agree James was a cute baby</a>' not in cliff_toc:
-        sys.exit('self-test: I think we can all agree James was a cute baby is missing from the contents')
-    if 'href="the-man-knows-how-to-handle-his-woman/">The man knows how to handle his woman</a>' not in cliff_toc:
-        sys.exit('self-test: The man knows how to handle his woman is missing from the contents')
-    if 'href="father-son-bonding-time/">Father/son bonding time</a>' not in cliff_toc:
-        sys.exit('self-test: Father/son bonding time is missing from the contents')
-    if 'href="she-bounced-back-quick/">She bounced back quick</a>' not in cliff_toc:
-        sys.exit('self-test: She bounced back quick is missing from the contents')
-    if 'href="the-future-in-laws/">The future in-laws</a>' not in cliff_toc:
-        sys.exit('self-test: The future in-laws is missing from the contents')
-    if '<span class="n">' in cliff_toc:
-        sys.exit('self-test: Cliff contents number the snippets')
-    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">', '<div class="comic">', 'not yet placed'):
-        if banned in cliff_toc:
-            sys.exit('self-test: Cliff contents contain %s' % banned)
+    if any(s.get('id') == 'cliffcosmics-malfoid-comics' for s in d['series']):
+        sys.exit('self-test: Cliff Cosmic series is still registered')
+    if any(((s.get('author') or {}).get('username') or '').lower() == 'cliffc27812' for s in d['series']):
+        sys.exit('self-test: Cliff Cosmic author is still registered')
+    if os.path.lexists(os.path.join(ROOT, 'cliffcosmics-malfoid-comics')):
+        sys.exit('self-test: Cliff Cosmic directory still exists')
+    if os.path.lexists(os.path.join(ROOT, 'og', 'cliffcosmics-malfoid-comics.png')):
+        sys.exit('self-test: Cliff Cosmic preview image still exists')
+    if 'cliffcosmics-malfoid-comics' in home_html or 'Cliff Cosmic' in home_html:
+        sys.exit('self-test: home page still lists Cliff Cosmic')
+    for banned in ('cliffcosmics-malfoid-comics', 'CliffC27812', '1800248283430068224'):
+        if banned in home_hash_script(d['series']):
+            sys.exit('self-test: home hash script still points at Cliff Cosmic (%s)' % banned)
 
-    def cliff_page(slug):
-        path = os.path.join(ROOT, 'cliffcosmics-malfoid-comics', slug, 'index.html')
-        if not os.path.isfile(path):
-            sys.exit('self-test: missing Cliff page %s' % slug)
-        return open(path, encoding='utf-8').read()
-
-    kids = cliff_page('seeing-the-kids-off')
-    if kids.count('<img ') != 1 or '2129734628428926994' not in kids:
-        sys.exit('self-test: Seeing the kids off page is wrong')
-    if 'https://x.com/CliffC27812/status/2129734628428926994' not in kids:
-        sys.exit('self-test: Seeing the kids off does not link to the original post')
-    if 'Art by Cliff Cosmic (@CliffC27812)' not in kids:
-        sys.exit('self-test: Cliff panels are not credited')
-    if '<div class="letter">' in kids or 'needs_review' in kids or 'not yet placed' in kids.lower():
-        sys.exit('self-test: Seeing the kids off copies prose or is held aside')
-    before = cliff_page('this-takes-place-long-before-the-video')
-    if before.count('<img ') != 2 or '2130014473675325508' not in before:
-        sys.exit('self-test: This takes place long before the video page is wrong')
-    if 'https://x.com/CliffC27812/status/2130014473675325508' not in before:
-        sys.exit('self-test: This takes place long before the video does not link to the original post')
-    if '<div class="letter">' in before or 'needs_review' in before or 'not yet placed' in before.lower():
-        sys.exit('self-test: This takes place long before the video copies prose or is held aside')
-    hermoine = cliff_page('so-that-s-hermoine-s-been-up-to')
-    if hermoine.count('<img ') != 1 or '2130173262495891792' not in hermoine:
-        sys.exit('self-test: So that\'s Hermoine\'s been up to page is wrong')
-    if 'https://x.com/CliffC27812/status/2130173262495891792' not in hermoine:
-        sys.exit('self-test: So that\'s Hermoine\'s been up to does not link to the original post')
-    if '<div class="letter">' in hermoine or 'needs_review' in hermoine or 'not yet placed' in hermoine.lower():
-        sys.exit('self-test: So that\'s Hermoine\'s been up to copies prose or is held aside')
-    untitled = cliff_page('untitled')
-    if untitled.count('<img ') != 1 or '2130320798149931077' not in untitled:
-        sys.exit('self-test: Untitled page is wrong')
-    if 'https://x.com/CliffC27812/status/2130320798149931077' not in untitled:
-        sys.exit('self-test: Untitled does not link to the original post')
-    if 'media/2130320798149931077-1.jpg' not in untitled:
-        sys.exit('self-test: the newest Cliff page is missing its panel')
-    if '<h1>Untitled</h1>' not in untitled:
-        sys.exit('self-test: the newest Cliff page is numbered or retitled')
-    if '<div class="letter">' in untitled or 'needs_review' in untitled or 'not yet placed' in untitled.lower():
-        sys.exit('self-test: Untitled copies prose or is held aside')
-    if '<span class="n">' in untitled:
-        sys.exit('self-test: the newest Cliff page is numbered')
-    owls = cliff_page('i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t')
-    if (owls.count('<img ') != 3
-            or '2130676446750449682-1.jpg' not in owls
-            or '2130676446750449682-2.jpg' not in owls
-            or '2130676446750449682-3.jpg' not in owls
-            or '2130676446750449682' not in owls):
-        sys.exit('self-test: the Hogwarts grading page is missing a panel')
-    if '<h1>I found out recently that Hogwarts has a normal grading sytem up until the O.W.L.s</h1>' not in owls:
-        sys.exit('self-test: the Hogwarts grading title was shortened')
-    if 'https://x.com/CliffC27812/status/2130676446750449682' not in owls:
-        sys.exit('self-test: the Hogwarts grading page does not link to the original post')
-    if '<div class="letter">' in owls or 'needs_review' in owls or 'not yet placed' in owls.lower():
-        sys.exit('self-test: the Hogwarts grading page copies prose or is held aside')
-    if '<span class="n">' in owls:
-        sys.exit('self-test: the Hogwarts grading page is numbered')
-    if 'href="../the-first-date/"' not in owls:
-        sys.exit('self-test: the Hogwarts grading page does not continue to The first date')
-    date = cliff_page('the-first-date')
-    if (date.count('<img ') != 4
-            or '2130896132935213560-1.jpg' not in date
-            or '2130896132935213560-2.jpg' not in date
-            or '2130896132935213560-3.jpg' not in date
-            or '2130896132935213560-4.jpg' not in date
-            or '2130896132935213560' not in date):
-        sys.exit('self-test: The first date is missing a panel')
-    if '<h1>The first date</h1>' not in date:
-        sys.exit('self-test: The first date title kept the trailing period or a hashtag')
-    if 'https://x.com/CliffC27812/status/2130896132935213560' not in date:
-        sys.exit('self-test: The first date does not link to the original post')
-    if '<div class="letter">' in date or 'needs_review' in date or 'not yet placed' in date.lower():
-        sys.exit('self-test: The first date copies prose or is held aside')
-    if '<span class="n">' in date:
-        sys.exit('self-test: The first date is numbered')
-    if 'href="../at-least-the-book-is-selling/"' not in date:
-        sys.exit('self-test: The first date does not continue to At least the book is selling')
-    selling = cliff_page('at-least-the-book-is-selling')
-    if (selling.count('<img ') != 1
-            or '2131020274527269296-1.jpg' not in selling
-            or '2131020274527269296' not in selling):
-        sys.exit('self-test: At least the book is selling is missing its panel')
-    if '<h1>At least the book is selling</h1>' not in selling:
-        sys.exit('self-test: At least the book is selling kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2131020274527269296' not in selling:
-        sys.exit('self-test: At least the book is selling does not link to the original post')
-    if '<div class="letter">' in selling or 'needs_review' in selling or 'not yet placed' in selling.lower():
-        sys.exit('self-test: At least the book is selling copies prose or is held aside')
-    if '<span class="n">' in selling:
-        sys.exit('self-test: At least the book is selling is numbered')
-    if 'href="../all-hermoines-are-cute-no-matter-the-universe/"' not in selling:
-        sys.exit('self-test: At least the book is selling does not continue to the next snippet')
-    harry_turn = cliff_page('harry-s-turn')
-    if (harry_turn.count('<img ') != 1
-            or '2132640995342946789-1.jpg' not in harry_turn
-            or '2132640995342946789' not in harry_turn):
-        sys.exit('self-test: Harry\'s turn is missing its panel')
-    if '<h1>Harry&#x27;s turn</h1>' not in harry_turn:
-        sys.exit('self-test: Harry\'s turn kept the trailing period or a hashtag')
-    if 'https://x.com/CliffC27812/status/2132640995342946789' not in harry_turn:
-        sys.exit('self-test: Harry\'s turn does not link to the original post')
-    if '<div class="letter">' in harry_turn or 'needs_review' in harry_turn or 'not yet placed' in harry_turn.lower():
-        sys.exit('self-test: Harry\'s turn copies prose or is held aside')
-    if '<span class="n">' in harry_turn:
-        sys.exit('self-test: Harry\'s turn is numbered')
-    if 'href="../wizard-pta-meetings/"' not in harry_turn:
-        sys.exit('self-test: Harry\'s turn does not continue from Wizard pta meetings')
-    lineup = cliff_page('james-albus-severus-lily-cassie-reubus-vela-and-mira')
-    if (lineup.count('<img ') != 1
-            or '2132692441392378031-1.jpg' not in lineup
-            or '2132692441392378031' not in lineup):
-        sys.exit('self-test: the family lineup is missing its panel')
-    if '<h1>James Albus Severus Lily Cassie Reubus Vela and Mira</h1>' not in lineup:
-        sys.exit('self-test: the family lineup title kept a hashtag or a link')
-    if 'https://x.com/CliffC27812/status/2132692441392378031' not in lineup:
-        sys.exit('self-test: the family lineup does not link to the original post')
-    if '<div class="letter">' in lineup or 'needs_review' in lineup or 'not yet placed' in lineup.lower():
-        sys.exit('self-test: the family lineup copies prose or is held aside')
-    if '<span class="n">' in lineup:
-        sys.exit('self-test: the family lineup is numbered')
-    if 'href="../harry-s-turn/"' not in lineup or 'href="../loom-at-her-getting-into-the-spirit/"' not in lineup:
-        sys.exit('self-test: the family lineup is not between Harry\'s turn and the next snippet')
-    loom = cliff_page('loom-at-her-getting-into-the-spirit')
-    if (loom.count('<img ') != 1
-            or '2132767409929163087-1.jpg' not in loom
-            or '2132767409929163087' not in loom):
-        sys.exit('self-test: Loom at her getting into the spirit is missing its panel')
-    if '<h1>Loom at her getting into the spirit</h1>' not in loom:
-        sys.exit('self-test: Loom at her getting into the spirit kept the trailing period or a hashtag')
-    if 'https://x.com/CliffC27812/status/2132767409929163087' not in loom:
-        sys.exit('self-test: Loom at her getting into the spirit does not link to the original post')
-    if '<div class="letter">' in loom or 'needs_review' in loom or 'not yet placed' in loom.lower():
-        sys.exit('self-test: Loom at her getting into the spirit copies prose or is held aside')
-    if '<span class="n">' in loom:
-        sys.exit('self-test: Loom at her getting into the spirit is numbered')
-    if 'href="../james-albus-severus-lily-cassie-reubus-vela-and-mira/"' not in loom:
-        sys.exit('self-test: Loom at her getting into the spirit does not continue from the family lineup')
-    if 'href="../a-nightmare-but-for-how-long/"' not in loom:
-        sys.exit('self-test: Loom at her getting into the spirit does not continue to the next snippet')
-    nightmare = cliff_page('a-nightmare-but-for-how-long')
-    if (nightmare.count('<img ') != 1
-            or '2132813991995134292-1.jpg' not in nightmare
-            or '2132813991995134292' not in nightmare):
-        sys.exit('self-test: A nightmare, but for how long? is missing its panel')
-    if '<h1>A nightmare, but for how long?</h1>' not in nightmare:
-        sys.exit('self-test: A nightmare, but for how long? kept a hashtag or a link')
-    if 'https://x.com/CliffC27812/status/2132813991995134292' not in nightmare:
-        sys.exit('self-test: A nightmare, but for how long? does not link to the original post')
-    if '<div class="letter">' in nightmare or 'needs_review' in nightmare or 'not yet placed' in nightmare.lower():
-        sys.exit('self-test: A nightmare, but for how long? copies prose or is held aside')
-    if '<span class="n">' in nightmare:
-        sys.exit('self-test: A nightmare, but for how long? is numbered')
-    if 'href="../loom-at-her-getting-into-the-spirit/"' not in nightmare:
-        sys.exit('self-test: A nightmare, but for how long? does not continue from Loom at her getting into the spirit')
-    brunch = cliff_page('brunch-with-the-girls')
-    if 'href="../i-found-out-recently-that-hogwarts-has-a-normal-grading-sytem-up-until-t/"' not in brunch:
-        sys.exit('self-test: Brunch with the girls does not continue to the Hogwarts grading page')
-    finale = cliff_page('the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th')
-    if (finale.count('<img ') != 1
-            or '2133367093857006035-1.jpg' not in finale
-            or '2133367093857006035' not in finale):
-        sys.exit('self-test: Sorting Hat Saga part 6 is missing its panel')
-    if '<h1>The Sorting Hat Saga part 6 (fin) Tune in tomorrow to see how she takes the news</h1>' not in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2133367093857006035' not in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2133367093857006035' not in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 is missing the hidden embed')
-    if '<div class="letter">' in finale or 'needs_review' in finale or 'not yet placed' in finale.lower():
-        sys.exit('self-test: Sorting Hat Saga part 6 copies prose or is held aside')
-    if '<span class="n">' in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 is numbered')
-    if 'href="../the-sorting-hat-saga-part-5/"' not in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 does not follow part 5')
-    if 't.co/' in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 kept a t.co link')
-    if 'href="../i-think-we-can-all-agree-james-was-a-cute-baby/"' not in finale:
-        sys.exit('self-test: Sorting Hat Saga part 6 does not continue to the next snippet')
-    part5 = cliff_page('the-sorting-hat-saga-part-5')
-    if 'href="../the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/"' not in part5:
-        sys.exit('self-test: Sorting Hat Saga part 5 does not continue to part 6')
-    baby = cliff_page('i-think-we-can-all-agree-james-was-a-cute-baby')
-    if (baby.count('<img ') != 1
-            or '2133552018707132908-1.jpg' not in baby
-            or '2133552018707132908' not in baby):
-        sys.exit('self-test: I think we can all agree James was a cute baby is missing its panel')
-    if '<h1>I think we can all agree James was a cute baby</h1>' not in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2133552018707132908' not in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2133552018707132908' not in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby is missing the hidden embed')
-    if '<div class="letter">' in baby or 'needs_review' in baby or 'not yet placed' in baby.lower():
-        sys.exit('self-test: I think we can all agree James was a cute baby copies prose or is held aside')
-    if '<span class="n">' in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby is numbered')
-    if 'href="../the-sorting-hat-saga-part-6-fin-tune-in-tomorrow-to-see-how-she-takes-th/"' not in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby does not follow Sorting Hat Saga part 6')
-    if 'href="../the-man-knows-how-to-handle-his-woman/"' not in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby does not continue to the next snippet')
-    if 't.co/' in baby:
-        sys.exit('self-test: I think we can all agree James was a cute baby kept a t.co link')
-    woman = cliff_page('the-man-knows-how-to-handle-his-woman')
-    if (woman.count('<img ') != 1
-            or '2133674281741832356-1.jpg' not in woman
-            or '2133674281741832356' not in woman):
-        sys.exit('self-test: The man knows how to handle his woman is missing its panel')
-    if '<h1>The man knows how to handle his woman</h1>' not in woman:
-        sys.exit('self-test: The man knows how to handle his woman kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2133674281741832356' not in woman:
-        sys.exit('self-test: The man knows how to handle his woman does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2133674281741832356' not in woman:
-        sys.exit('self-test: The man knows how to handle his woman is missing the hidden embed')
-    if '<div class="letter">' in woman or 'needs_review' in woman or 'not yet placed' in woman.lower():
-        sys.exit('self-test: The man knows how to handle his woman copies prose or is held aside')
-    if '<span class="n">' in woman:
-        sys.exit('self-test: The man knows how to handle his woman is numbered')
-    if 'href="../i-think-we-can-all-agree-james-was-a-cute-baby/"' not in woman:
-        sys.exit('self-test: The man knows how to handle his woman does not follow the previous snippet')
-    if 'href="../father-son-bonding-time/"' not in woman:
-        sys.exit('self-test: The man knows how to handle his woman does not continue to the next snippet')
-    if 't.co/' in woman:
-        sys.exit('self-test: The man knows how to handle his woman kept a t.co link')
-    bonding = cliff_page('father-son-bonding-time')
-    if (bonding.count('<img ') != 1
-            or '2133729336062837129-1.jpg' not in bonding
-            or '2133729336062837129' not in bonding):
-        sys.exit('self-test: Father/son bonding time is missing its panel')
-    if '<h1>Father/son bonding time</h1>' not in bonding:
-        sys.exit('self-test: Father/son bonding time kept a hashtag, a link, or the trailing period')
-    if 'Father/son bonding time. Draconia needs some time to deocompress.' not in bonding:
-        sys.exit('self-test: Father/son bonding time does not show the caption')
-    if 'https://x.com/CliffC27812/status/2133729336062837129' not in bonding:
-        sys.exit('self-test: Father/son bonding time does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2133729336062837129' not in bonding:
-        sys.exit('self-test: Father/son bonding time is missing the hidden embed')
-    if '<div class="letter">' in bonding or 'needs_review' in bonding or 'not yet placed' in bonding.lower():
-        sys.exit('self-test: Father/son bonding time copies prose or is held aside')
-    if '<span class="n">' in bonding:
-        sys.exit('self-test: Father/son bonding time is numbered')
-    if 'href="../the-man-knows-how-to-handle-his-woman/"' not in bonding:
-        sys.exit('self-test: Father/son bonding time does not follow the previous snippet')
-    if 'href="../she-bounced-back-quick/"' not in bonding:
-        sys.exit('self-test: Father/son bonding time does not continue to the next snippet')
-    if 't.co/' in bonding:
-        sys.exit('self-test: Father/son bonding time kept a t.co link')
-    bounced = cliff_page('she-bounced-back-quick')
-    if (bounced.count('<img ') != 1
-            or '2133950677638693167-1.jpg' not in bounced
-            or '2133950677638693167' not in bounced):
-        sys.exit('self-test: She bounced back quick is missing its panel')
-    if '<h1>She bounced back quick</h1>' not in bounced:
-        sys.exit('self-test: She bounced back quick kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2133950677638693167' not in bounced:
-        sys.exit('self-test: She bounced back quick does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2133950677638693167' not in bounced:
-        sys.exit('self-test: She bounced back quick is missing the hidden embed')
-    if '<div class="letter">' in bounced or 'needs_review' in bounced or 'not yet placed' in bounced.lower():
-        sys.exit('self-test: She bounced back quick copies prose or is held aside')
-    if '<span class="n">' in bounced:
-        sys.exit('self-test: She bounced back quick is numbered')
-    if 'href="../father-son-bonding-time/"' not in bounced:
-        sys.exit('self-test: She bounced back quick does not follow the previous snippet')
-    if 'href="../the-future-in-laws/"' not in bounced:
-        sys.exit('self-test: She bounced back quick does not continue to the next snippet')
-    if 't.co/' in bounced or '#malfoid' in bounced.lower():
-        sys.exit('self-test: She bounced back quick kept a hashtag or a t.co link')
-    inlaws = cliff_page('the-future-in-laws')
-    if (inlaws.count('<img ') != 1
-            or '2134032243316441099-1.jpg' not in inlaws
-            or '2134032243316441099' not in inlaws):
-        sys.exit('self-test: The future in-laws is missing its panel')
-    if '<h1>The future in-laws</h1>' not in inlaws:
-        sys.exit('self-test: The future in-laws kept a hashtag, a link, or the trailing period')
-    if 'https://x.com/CliffC27812/status/2134032243316441099' not in inlaws:
-        sys.exit('self-test: The future in-laws does not link to the original post')
-    if 'twitter.com/CliffC27812/status/2134032243316441099' not in inlaws:
-        sys.exit('self-test: The future in-laws is missing the hidden embed')
-    if '<div class="letter">' in inlaws or 'needs_review' in inlaws or 'not yet placed' in inlaws.lower():
-        sys.exit('self-test: The future in-laws copies prose or is held aside')
-    if '<span class="n">' in inlaws:
-        sys.exit('self-test: The future in-laws is numbered')
-    if 'href="../she-bounced-back-quick/"' not in inlaws:
-        sys.exit('self-test: The future in-laws does not follow the previous snippet')
-    if 't.co/' in inlaws or '#malfoid' in inlaws.lower():
-        sys.exit('self-test: The future in-laws kept a hashtag or a t.co link')
-    first_comic = cliff_page('my-first-comic')
-    if first_comic.count('<img ') != 3:
-        sys.exit('self-test: My first comic does not show 3 panels')
-    dudley = cliff_page('for-those-unaware-this-portrayal-of-dudley-is-based-on-his-characterizat')
-    if dudley.count('<img ') != 4:
-        sys.exit('self-test: the Dudley page does not show 4 panels')
-    timeline = cliff_page('this-timeline-got-weird')
-    if '<video' not in timeline or '../media/2128236879749550555-1.mp4' not in timeline:
-        sys.exit('self-test: This timeline got weird does not play the vendored video')
-    if 'poster="../media/2128236879749550555-1-poster.jpg"' not in timeline:
-        sys.exit('self-test: This timeline got weird has no poster')
-    ginny = cliff_page('so-that-s-what-ginny-s-been-up-to')
-    if '<video' not in ginny or '../media/2128873018441216437-1.mp4' not in ginny:
-        sys.exit('self-test: Ginny\'s clip does not play the vendored video')
-    for ch, _label, slug in cliff_ordered:
-        page = cliff_page(slug)
-        assert_credit_embed(page, cliff, ch.get('post_ids') or [], 'cliffcosmics-malfoid-comics/%s' % slug)
-        if 'tw-pending' in page:
-            sys.exit('self-test: Cliff page %s lazy-loads the credit embed' % slug)
-    _cliff_text, cliff_prog = embedded_progress(os.path.join(
-        ROOT, 'cliffcosmics-malfoid-comics', 'seeing-the-kids-off', 'index.html'))
-    cliff_prog_ids = [c['id'] for c in cliff_prog['chapters']]
-    if (cliff_prog.get('current') != 's2129734628428926994'
-            or cliff_prog_ids != ['s' + pid for pid in cliff_ids]
-            or any(c['where'] != 'page' for c in cliff_prog['chapters'])):
-        sys.exit('self-test: Cliff progress order is wrong')
-    if '../assets/progress.js?v=' not in kids:
-        sys.exit('self-test: a Cliff page does not load reading progress')
     star = next((s for s in d['series'] if s['id'] == 'starais-malfoid-comics'), None)
     if star is None:
         sys.exit('self-test: StarAI comics series is missing')
@@ -9538,8 +9087,8 @@ def self_test(d):
     if len(star_slugs) != 26 or len(set(star_slugs)) != 26:
         sys.exit('self-test: StarAI page paths are not unique')
     star_at = home_html.find('href="starais-malfoid-comics/"')
-    if star_at < 0 or star_at < cliff_at:
-        sys.exit('self-test: StarAI comics are not listed after Cliff Cosmic')
+    if star_at < 0 or star_at < pace_at:
+        sys.exit('self-test: StarAI comics are not listed after DaPacemDomine')
     if "StarAI&#x27;s Draconia/Potter Comics" not in home_html and "StarAI's Draconia/Potter Comics" not in home_html:
         sys.exit('self-test: home page does not name StarAI comics')
     star_index = os.path.join(ROOT, 'starais-malfoid-comics', 'index.html')
