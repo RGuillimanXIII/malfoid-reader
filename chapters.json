@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -1643,9 +1643,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
-   "updated": "2026-12-16",
+   "updated": "2026-12-19",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2133329463236776253",
+   "newest_post_id": "2134351126522687623",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -2241,6 +2241,19 @@
      "title": "Christopher and Amelia",
      "summary": "Amelia is caught with Christopher levitating, and Draconia explains that he is a wizard.",
      "kind": "extract"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2134351126522687623"
+     ],
+     "date": "2026-12-19",
+     "title": "Daphne Greengrass and the Knights of Walpurgis",
+     "article_title": "Daphne Greengrass and the Knights of Walpurgis",
+     "article_id": "2134269159055773696",
+     "article_url": "https://x.com/i/article/2134269159055773696",
+     "cover_url": "https://pbs.twimg.com/media/HZ68gWKWUAAUatT.jpg",
+     "arc": "the-half-blood-horrors"
     }
    ],
    "excluded": {
@@ -2770,7 +2783,93 @@
     "2131025029530026257": "reply",
     "2131027778208199063": "quote-only chronology label",
     "2131028793829863878": "quote-only chronology label",
-    "2133320789281898733": "earlier edit"
+    "2133320789281898733": "earlier edit",
+    "2133341617905934346": "not a long-form story",
+    "2133355501039812740": "not a long-form story",
+    "2133358693622440315": "not a long-form story",
+    "2133359130878558516": "not a long-form story",
+    "2133410456777769407": "not a long-form story",
+    "2133464472970748208": "not a long-form story",
+    "2133465034739286313": "not a long-form story",
+    "2133473463780479142": "not a long-form story",
+    "2133476776684736751": "not a long-form story",
+    "2133518315943534652": "not a long-form story",
+    "2133526855743606837": "not a long-form story",
+    "2133527670583402559": "not a long-form story",
+    "2133910415004635287": "not a long-form story",
+    "2133911099242156040": "not a long-form story",
+    "2133911510158098726": "not a long-form story",
+    "2133914830088421672": "not a long-form story",
+    "2133916377278742982": "not a long-form story",
+    "2133917593828294841": "not a long-form story",
+    "2133918805352968256": "not a long-form story",
+    "2133921828645085614": "not a long-form story",
+    "2133926808269795664": "not a long-form story",
+    "2133927701845340671": "not a long-form story",
+    "2133928850237358445": "not a long-form story",
+    "2133933237428699586": "not a long-form story",
+    "2133936391524389006": "not a long-form story",
+    "2133936918890995774": "not a long-form story",
+    "2133938861914964478": "not a long-form story",
+    "2133941189564866832": "not an X Article",
+    "2133942108843057407": "not a long-form story",
+    "2133942495981850926": "not a long-form story",
+    "2133943002129383852": "not a long-form story",
+    "2133943704113094792": "not a long-form story",
+    "2133945499027976528": "not a long-form story",
+    "2133949371305664777": "not a long-form story",
+    "2133949871799283736": "not an X Article",
+    "2133949985393950892": "not a long-form story",
+    "2133950232530669934": "not a long-form story",
+    "2134144824882389380": "not a long-form story",
+    "2134145474613375396": "not an X Article",
+    "2134146330935038024": "not an X Article",
+    "2134146583625417056": "not a long-form story",
+    "2134146754731974728": "not a long-form story",
+    "2134147115484131716": "not a long-form story",
+    "2134147414378627434": "not a long-form story",
+    "2134147598034567223": "not a long-form story",
+    "2134148226668478709": "not a long-form story",
+    "2134149005051584884": "not a long-form story",
+    "2134149147800527133": "not a long-form story",
+    "2134149314637418898": "not a long-form story",
+    "2134149454106128499": "not a long-form story",
+    "2134149606141563295": "not a long-form story",
+    "2134149778615226593": "not a long-form story",
+    "2134150127132499992": "not a long-form story",
+    "2134150272209604773": "not a long-form story",
+    "2134150973446893886": "not a long-form story",
+    "2134151308659568862": "not a long-form story",
+    "2134151517552730200": "not a long-form story",
+    "2134152115069358373": "not a long-form story",
+    "2134152821465645154": "not a long-form story",
+    "2134153420709794187": "not a long-form story",
+    "2134153542474826041": "not a long-form story",
+    "2134154056444821669": "not a long-form story",
+    "2134173280731042001": "not a long-form story",
+    "2134173496292811011": "not a long-form story",
+    "2134173721715769440": "not a long-form story",
+    "2134173819858235727": "not a long-form story",
+    "2134175209389269381": "not a long-form story",
+    "2134175569591849189": "not a long-form story",
+    "2134176400022319192": "not a long-form story",
+    "2134200405877776766": "not a long-form story",
+    "2134205964081643544": "not a long-form story",
+    "2134206912451506665": "not a long-form story",
+    "2134211281448284330": "not a long-form story",
+    "2134214104432722114": "not a long-form story",
+    "2134214836062232582": "not a long-form story",
+    "2134235907343700021": "not a long-form story",
+    "2134238566267969772": "not a long-form story",
+    "2134240257776222313": "not an X Article",
+    "2134244958018187332": "not an X Article",
+    "2134287207678840898": "not a long-form story",
+    "2134295940798583248": "not a long-form story",
+    "2134314392187760990": "not a long-form story",
+    "2134318441498599882": "not an X Article",
+    "2134323992756662387": "not a long-form story",
+    "2134332405133582790": "not an X Article",
+    "2134344934303969334": "not a long-form story"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -4710,6 +4809,355 @@
     "2133321046434656674": {
      "created_at": "2026-12-16T21:59:07.000Z",
      "title": "\"This is...not what it looks like!\""
+    },
+    "2133341617905934346": {
+     "created_at": "2026-12-16T23:20:51.000Z",
+     "title": "@ItsLaneBTW Now do Mohammed."
+    },
+    "2133355501039812740": {
+     "created_at": "2026-12-17T00:16:01.000Z",
+     "title": "@fjhforever Kyle Rittenhouse “crossed state lines” too.  Tha"
+    },
+    "2133358693622440315": {
+     "created_at": "2026-12-17T00:28:43.000Z",
+     "title": "Insane.  This is why we can’t let control over AI be central"
+    },
+    "2133359130878558516": {
+     "created_at": "2026-12-17T00:30:27.000Z",
+     "title": "@ordohereticus2 It’s a holy relic of Krieg now!"
+    },
+    "2133410456777769407": {
+     "created_at": "2026-12-17T03:54:24.000Z"
+    },
+    "2133464472970748208": {
+     "created_at": "2026-12-17T07:29:02.000Z",
+     "title": "@MPVC42 @TreeOfLiberty19 More fan jokes about Umbridge as a "
+    },
+    "2133465034739286313": {
+     "created_at": "2026-12-17T07:31:16.000Z",
+     "title": "So apparently if you're an AI giant, and you want to feed al"
+    },
+    "2133473463780479142": {
+     "created_at": "2026-12-17T08:04:46.000Z",
+     "title": "@PoshAILabsINC Wait, Grok was willing to do that?"
+    },
+    "2133476776684736751": {
+     "created_at": "2026-12-17T08:17:56.000Z",
+     "title": "@YellowFlashGuy Eh, Sentinels are jobbers sometimes.  They h"
+    },
+    "2133518315943534652": {
+     "created_at": "2026-12-17T11:03:00.000Z",
+     "title": "@Elpeocross Someone using it is also an immediate \"you do no"
+    },
+    "2133526855743606837": {
+     "created_at": "2026-12-17T11:36:56.000Z",
+     "title": "@Lorgarwasright2 A modern day one?  It would not do anything"
+    },
+    "2133527670583402559": {
+     "created_at": "2026-12-17T11:40:10.000Z",
+     "title": "Here's the refutation.  Human genetic quality cannot change "
+    },
+    "2133910415004635287": {
+     "created_at": "2026-12-18T13:01:03.000Z",
+     "title": "Needs 100 foot goblin silver snake scale train that cost mor"
+    },
+    "2133911099242156040": {
+     "created_at": "2026-12-18T13:03:46.000Z",
+     "title": "I've actually kinda wondered how people get \"don't be gay\" f"
+    },
+    "2133911510158098726": {
+     "created_at": "2026-12-18T13:05:24.000Z",
+     "title": "I am certain that Mai and Chun-Li are besties and this etern"
+    },
+    "2133914830088421672": {
+     "created_at": "2026-12-18T13:18:36.000Z",
+     "title": "@matt_pxtingalo Free social media pays me.  I made $166 in t"
+    },
+    "2133916377278742982": {
+     "created_at": "2026-12-18T13:24:45.000Z",
+     "title": "@crunchfluff2112 The first-years and almost all underage wiz"
+    },
+    "2133917593828294841": {
+     "created_at": "2026-12-18T13:29:35.000Z",
+     "title": "That's not being slapped in the face, that's just reality.  "
+    },
+    "2133918805352968256": {
+     "created_at": "2026-12-18T13:34:24.000Z",
+     "title": "I am prepared to argue over Sectumsempra, I think it's simpl"
+    },
+    "2133921828645085614": {
+     "created_at": "2026-12-18T13:46:24.000Z",
+     "title": "As a note, some Malfoid stories basically...omit Lord Voldem"
+    },
+    "2133926808269795664": {
+     "created_at": "2026-12-18T14:06:12.000Z",
+     "title": "OMFG stop acting like this Lara isn’t still super censored."
+    },
+    "2133927701845340671": {
+     "created_at": "2026-12-18T14:09:45.000Z",
+     "title": "@SMKP_Films That’s merely a knight."
+    },
+    "2133928850237358445": {
+     "created_at": "2026-12-18T14:14:19.000Z",
+     "title": "I keep her on the inquisitorial squad, but even when her cli"
+    },
+    "2133933237428699586": {
+     "created_at": "2026-12-18T14:31:45.000Z",
+     "title": "1: he has a literal vault of gold.  They’re both really rich"
+    },
+    "2133936391524389006": {
+     "created_at": "2026-12-18T14:44:17.000Z",
+     "title": "Quality dueling."
+    },
+    "2133936918890995774": {
+     "created_at": "2026-12-18T14:46:22.000Z",
+     "title": "I love war stories where both sides fight competently."
+    },
+    "2133938861914964478": {
+     "created_at": "2026-12-18T14:54:06.000Z",
+     "title": "@TardnationDerp That too."
+    },
+    "2133941189564866832": {
+     "created_at": "2026-12-18T15:03:20.000Z",
+     "title": "@KopyMatticus No, after the turn at the battle of Malfoy Man"
+    },
+    "2133942108843057407": {
+     "created_at": "2026-12-18T15:07:00.000Z",
+     "title": "@frCharlesfi She did.  I actually have Luna say that at one "
+    },
+    "2133942495981850926": {
+     "created_at": "2026-12-18T15:08:32.000Z",
+     "title": "@miggerlover It's not an MMO.  As you are commenting on a ga"
+    },
+    "2133943002129383852": {
+     "created_at": "2026-12-18T15:10:33.000Z",
+     "title": "@RGuillimanXIII But then he'll do it and she'll be the one b"
+    },
+    "2133943704113094792": {
+     "created_at": "2026-12-18T15:13:20.000Z",
+     "title": "Before all else, Malfoid should be the story of two teenager"
+    },
+    "2133945499027976528": {
+     "created_at": "2026-12-18T15:20:28.000Z",
+     "title": "@Libertybibbledy I have too many warhammer jokes in my story"
+    },
+    "2133949371305664777": {
+     "created_at": "2026-12-18T15:35:51.000Z",
+     "title": "@SlainbyNehor For a serious tone Malfoid story, it's an esse"
+    },
+    "2133949871799283736": {
+     "created_at": "2026-12-18T15:37:50.000Z",
+     "title": "@drjones84852710 @KopyMatticus Ginny didn't just dramaticall"
+    },
+    "2133949985393950892": {
+     "created_at": "2026-12-18T15:38:18.000Z",
+     "title": "@BigTom977 Well yes, but it's such an extreme example."
+    },
+    "2133950232530669934": {
+     "created_at": "2026-12-18T15:39:16.000Z",
+     "title": "@rickhfox Well, you know how dark things got in mine.  But I"
+    },
+    "2134144824882389380": {
+     "created_at": "2026-12-19T04:32:31.000Z",
+     "title": "@donnyjtrumpeter Yes.  To taunt us.  It's done out of hate."
+    },
+    "2134145474613375396": {
+     "created_at": "2026-12-19T04:35:06.000Z",
+     "title": "@SlainbyNehor Hell?!  What are there literal demons running "
+    },
+    "2134146330935038024": {
+     "created_at": "2026-12-19T04:38:30.000Z",
+     "title": "@Blyndtwit Those are Flesh Tearers.  A Blood Angel successor"
+    },
+    "2134146583625417056": {
+     "created_at": "2026-12-19T04:39:30.000Z",
+     "title": "@AnwaltRitter Naturally Sophie is a Guard player who would p"
+    },
+    "2134146754731974728": {
+     "created_at": "2026-12-19T04:40:11.000Z",
+     "title": "@frCharlesfi The Death Eaters were not expecting to run into"
+    },
+    "2134147115484131716": {
+     "created_at": "2026-12-19T04:41:37.000Z",
+     "title": "@namiragray Sophie: NO GRYFFINDOR WILL FAIL GODRIC TONIGHT! "
+    },
+    "2134147414378627434": {
+     "created_at": "2026-12-19T04:42:48.000Z",
+     "title": "If one side practices relentless ethnic tribalism, the other"
+    },
+    "2134147598034567223": {
+     "created_at": "2026-12-19T04:43:32.000Z",
+     "title": "@MrGenguin You can animate in astra?  Natively?"
+    },
+    "2134148226668478709": {
+     "created_at": "2026-12-19T04:46:02.000Z",
+     "title": "IMO, in serious stories, Hellfire McGonagall's service and f"
+    },
+    "2134149005051584884": {
+     "created_at": "2026-12-19T04:49:08.000Z",
+     "title": "@AndrewCFollett Yes.  We could absolutely make Ginny a top-t"
+    },
+    "2134149147800527133": {
+     "created_at": "2026-12-19T04:49:42.000Z",
+     "title": "@PLeigh_Presents Fully agree."
+    },
+    "2134149314637418898": {
+     "created_at": "2026-12-19T04:50:21.000Z",
+     "title": "@FPalpatine73645 It's a Harry Potter rewrite as a slice of l"
+    },
+    "2134149454106128499": {
+     "created_at": "2026-12-19T04:50:55.000Z",
+     "title": "@JeremyHart2705 @SlainbyNehor So what do you substitute that"
+    },
+    "2134149606141563295": {
+     "created_at": "2026-12-19T04:51:31.000Z",
+     "title": "@Smolgoatie No, I'm ready for it.  Argue your position that "
+    },
+    "2134149778615226593": {
+     "created_at": "2026-12-19T04:52:12.000Z",
+     "title": "@NotSure09013362 @Fire_of_Liberty I'm a Jew, moron."
+    },
+    "2134150127132499992": {
+     "created_at": "2026-12-19T04:53:35.000Z",
+     "title": "@CriticalMist364 Which is their plan, don't fall for it."
+    },
+    "2134150272209604773": {
+     "created_at": "2026-12-19T04:54:10.000Z",
+     "title": "@slothnslide5 They're not looking to make money.  They're lo"
+    },
+    "2134150973446893886": {
+     "created_at": "2026-12-19T04:56:57.000Z",
+     "title": "@RGuillimanXIII @DogHydra25 So then how does Dumbledore's de"
+    },
+    "2134151308659568862": {
+     "created_at": "2026-12-19T04:58:17.000Z",
+     "title": "@DontcaIlmewave A good Ronsy story pairs Hermione with someo"
+    },
+    "2134151517552730200": {
+     "created_at": "2026-12-19T04:59:07.000Z",
+     "title": "@The_Broface I personally agree on Yule Ball date, and them "
+    },
+    "2134152115069358373": {
+     "created_at": "2026-12-19T05:01:29.000Z",
+     "title": "@Azuromesser858 I just think that, combined with her platinu"
+    },
+    "2134152821465645154": {
+     "created_at": "2026-12-19T05:04:17.000Z",
+     "title": "@rickhfox I do Competent Lockhart, that and Lucius training "
+    },
+    "2134153420709794187": {
+     "created_at": "2026-12-19T05:06:40.000Z",
+     "title": "It is very possible to over-idealize the Malfoid story, and "
+    },
+    "2134153542474826041": {
+     "created_at": "2026-12-19T05:07:09.000Z",
+     "title": "@JtwatsonJacob Us too."
+    },
+    "2134154056444821669": {
+     "created_at": "2026-12-19T05:09:12.000Z",
+     "title": "@GrantGooch @VlaCtory Note, it IS possible to allow Voldemor"
+    },
+    "2134173280731042001": {
+     "created_at": "2026-12-19T06:25:35.000Z",
+     "title": "@btfp_project And yet the posts you were spamming that image"
+    },
+    "2134173496292811011": {
+     "created_at": "2026-12-19T06:26:27.000Z",
+     "title": "@btfp_project But you are also, by your own admission, a pro"
+    },
+    "2134173721715769440": {
+     "created_at": "2026-12-19T06:27:20.000Z",
+     "title": "@edu_andy24 I dislike Dracaena because it sounds like a Targ"
+    },
+    "2134173819858235727": {
+     "created_at": "2026-12-19T06:27:44.000Z",
+     "title": "@Yer_Auntie_JuJu In my fic, it's to the point that Hermione "
+    },
+    "2134175209389269381": {
+     "created_at": "2026-12-19T06:33:15.000Z",
+     "title": "@RGuillimanXIII @DogHydra25 I am very concerned with where t"
+    },
+    "2134175569591849189": {
+     "created_at": "2026-12-19T06:34:41.000Z",
+     "title": "@donnyjtrumpeter @Smolgoatie Loli is a niche.  It will alway"
+    },
+    "2134176400022319192": {
+     "created_at": "2026-12-19T06:37:59.000Z",
+     "title": "@SlainbyNehor Wait, what's he crossing over with?"
+    },
+    "2134200405877776766": {
+     "created_at": "2026-12-19T08:13:22.000Z",
+     "title": "@crunchfluff2112 @DontcaIlmewave @schmede_AI I love Pansy.  "
+    },
+    "2134205964081643544": {
+     "created_at": "2026-12-19T08:35:28.000Z",
+     "title": "@PLeigh_Presents I actually pointed out that he deliberately"
+    },
+    "2134206912451506665": {
+     "created_at": "2026-12-19T08:39:14.000Z",
+     "title": "Harry is also the heir to a powerful family and was nearly s"
+    },
+    "2134211281448284330": {
+     "created_at": "2026-12-19T08:56:35.000Z",
+     "title": "The term \"Malfoid\" itself was our shield against infiltratio"
+    },
+    "2134214104432722114": {
+     "created_at": "2026-12-19T09:07:48.000Z",
+     "title": "I don't keep the scars.  Frankly, there's so much dueling in"
+    },
+    "2134214836062232582": {
+     "created_at": "2026-12-19T09:10:43.000Z",
+     "title": "@PLeigh_Presents Yeah, fortunately for him they're bound wit"
+    },
+    "2134235907343700021": {
+     "created_at": "2026-12-19T10:34:27.000Z",
+     "title": "@Evelllex Yeah.  Hermione is a pretty proud person, she's no"
+    },
+    "2134238566267969772": {
+     "created_at": "2026-12-19T10:45:01.000Z",
+     "title": "@CulturalPaladin Again: I don't care what you think about my"
+    },
+    "2134240257776222313": {
+     "created_at": "2026-12-19T10:51:44.000Z",
+     "title": "@fjhforever These characters are culturally Christian, but t"
+    },
+    "2134244958018187332": {
+     "created_at": "2026-12-19T11:10:25.000Z",
+     "title": "@fjhforever Mind, in stories that place Malfoid's turn later"
+    },
+    "2134287207678840898": {
+     "created_at": "2026-12-19T13:58:18.000Z",
+     "title": "@btfp_project The liar is you, the self-admitted propagandis"
+    },
+    "2134295940798583248": {
+     "created_at": "2026-12-19T14:33:00.000Z",
+     "title": "We did it.  We won.  Malfoid is meme of the year!"
+    },
+    "2134314392187760990": {
+     "created_at": "2026-12-19T15:46:19.000Z",
+     "title": "You heard it here first, guys.  Marshall Law is coming."
+    },
+    "2134318441498599882": {
+     "created_at": "2026-12-19T16:02:24.000Z",
+     "title": "@MrGenguin And every time they do it, they mark themselves a"
+    },
+    "2134323992756662387": {
+     "created_at": "2026-12-19T16:24:28.000Z",
+     "title": "@CulturalPaladin I'm saying that I will not engage with anyt"
+    },
+    "2134332405133582790": {
+     "created_at": "2026-12-19T16:57:54.000Z",
+     "title": "@CulturalPaladin My reasoning is that the correct point for "
+    },
+    "2134344934303969334": {
+     "created_at": "2026-12-19T17:47:41.000Z",
+     "title": "@MrGenguin \"Transfiguration, you mean?\""
+    },
+    "2134351126522687623": {
+     "created_at": "2026-12-19T18:12:17.000Z",
+     "article_title": "Daphne Greengrass and the Knights of Walpurgis",
+     "article_id": "2134269159055773696",
+     "cover_url": "https://pbs.twimg.com/media/HZ68gWKWUAAUatT.jpg"
     }
    }
   },

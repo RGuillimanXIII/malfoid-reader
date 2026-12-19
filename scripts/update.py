@@ -6975,17 +6975,18 @@ def self_test(d):
             or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
             or nxt.get('needs_review')):
         sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
-    note = auron['chapters'][-1]
-    horrors = auron['chapters'][-2]
-    potter_wed = auron['chapters'][-3]
-    malfoy_wed = auron['chapters'][-4]
-    aftermath = auron['chapters'][-5]
-    hearts = auron['chapters'][-6]
-    master = auron['chapters'][-7]
-    mother = auron['chapters'][-8]
-    choice = auron['chapters'][-9]
-    bound = auron['chapters'][-10]
-    offense = auron['chapters'][-11]
+    daphne = auron['chapters'][-1]
+    note = auron['chapters'][-2]
+    horrors = auron['chapters'][-3]
+    potter_wed = auron['chapters'][-4]
+    malfoy_wed = auron['chapters'][-5]
+    aftermath = auron['chapters'][-6]
+    hearts = auron['chapters'][-7]
+    master = auron['chapters'][-8]
+    mother = auron['chapters'][-9]
+    choice = auron['chapters'][-10]
+    bound = auron['chapters'][-11]
+    offense = auron['chapters'][-12]
     if (offense.get('arc') != 'battle-of-hogwarts'
             or offense.get('title') != 'The Battle of Hogwarts: Offense Against the Dark Arts'
             or offense.get('needs_review')):
@@ -7076,6 +7077,30 @@ def self_test(d):
             or note.get('needs_review')
             or note.get('text') or note.get('summary') != note_summary):
         sys.exit('self-test: Christopher and Amelia is not the extract after The Half-Blood Horrors')
+    if (daphne.get('arc') != 'the-half-blood-horrors'
+            or daphne.get('kind') != 'article'
+            or daphne.get('title') != 'Daphne Greengrass and the Knights of Walpurgis'
+            or daphne.get('article_title') != daphne.get('title')
+            or daphne.get('post_ids') != ['2134351126522687623']
+            or daphne.get('article_id') != '2134269159055773696'
+            or daphne.get('article_url') != 'https://x.com/i/article/2134269159055773696'
+            or daphne.get('cover_url') != 'https://pbs.twimg.com/media/HZ68gWKWUAAUatT.jpg'
+            or daphne.get('date') != '2026-12-19'
+            or daphne.get('needs_review')
+            or daphne.get('text') or daphne.get('summary')
+            or daphne.get('plain_text') or daphne.get('preview_text')):
+        sys.exit('self-test: Daphne Greengrass and the Knights of Walpurgis is not the article after Christopher and Amelia')
+    daphne_cache = (auron.get('posts_cache') or {}).get('2134351126522687623') or {}
+    if (daphne_cache.get('article_title') != daphne.get('title')
+            or daphne_cache.get('article_id') != '2134269159055773696'
+            or daphne_cache.get('cover_url') != daphne.get('cover_url')
+            or daphne_cache.get('text') or daphne_cache.get('plain_text')
+            or daphne_cache.get('preview_text')):
+        sys.exit('self-test: the Daphne Greengrass cache stored an announcement or an article body')
+    if any(a.get('id') == 'daphne-greengrass-and-the-knights-of-walpurgis'
+           or a.get('title') == 'Daphne Greengrass and the Knights of Walpurgis'
+           for a in auron.get('arcs') or []):
+        sys.exit('self-test: Daphne Greengrass opened a separate section')
     if any('2133329463236776253' in (ch.get('post_ids') or []) for ch in auron['chapters']):
         sys.exit('self-test: the Christopher and Amelia reply is still a chapter')
     note_side = lookup_letter(load_sidecar(auron), '2133321046434656674') or {}
@@ -7121,8 +7146,9 @@ def self_test(d):
             'class="letter"',
             'class="letter-media"',
             'data-nav="chapter-prev" href="../#aurondarklords-malfoid-fics-c-39"',
-            'aria-label="Chapter 40 of 40"',
-            '40 / 40',
+            'data-nav="chapter-next" href="../#aurondarklords-malfoid-fics-c-41"',
+            'aria-label="Chapter 40 of 41"',
+            '40 / 41',
             'comic-reader.js'):
         if needle not in note_html:
             sys.exit('self-test: Christopher and Amelia page is missing %s' % needle)
@@ -7138,8 +7164,8 @@ def self_test(d):
     if note_html.find('class="letter"') > note_html.rfind('class="reader-bar'):
         sys.exit('self-test: Christopher and Amelia page has no chapter bar below the text')
     monster_title = 'Auron, you monster!'
-    if king_i + 13 != len(auron['chapters']):
-        sys.exit('self-test: Christopher and Amelia is not the last Aurondarklord chapter')
+    if king_i + 14 != len(auron['chapters']):
+        sys.exit('self-test: Daphne Greengrass and the Knights of Walpurgis is not the last Aurondarklord chapter')
     if monster_title not in (auron.get('non_fic_article_titles') or []):
         sys.exit('self-test: Auron, you monster! is missing from non_fic_article_titles')
     if (auron.get('excluded') or {}).get('2129999511313645689') != 'excluded':
@@ -7249,6 +7275,12 @@ def self_test(d):
         sys.exit('self-test: the page dropped The Half-Blood Horrors at #39')
     if 'aurondarklords-malfoid-fics-c-40' not in auron_html:
         sys.exit('self-test: the page dropped Christopher and Amelia at #40')
+    if 'aurondarklords-malfoid-fics-c-41' not in auron_html:
+        sys.exit('self-test: the page dropped Daphne Greengrass and the Knights of Walpurgis at #41')
+    if 'Daphne Greengrass and the Knights of Walpurgis' not in auron_html:
+        sys.exit('self-test: the page dropped Daphne Greengrass and the Knights of Walpurgis')
+    if 'https://pbs.twimg.com/media/HZ68gWKWUAAUatT.jpg' not in auron_html:
+        sys.exit('self-test: the page dropped the Daphne Greengrass cover')
     if 'href="entry-christopher-and-amelia/"' not in auron_html:
         sys.exit('self-test: Christopher and Amelia is not linked from the contents')
     if ('Hogwarts School of Witchcraft and Wizardry' in auron_html
