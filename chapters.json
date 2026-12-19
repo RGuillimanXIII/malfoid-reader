@@ -9252,7 +9252,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2133987840992190581",
+   "newest_post_id": "2134089707529347240",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10140,6 +10140,15 @@
      "title": "here is a pocket sized malfoid for you",
      "slug": "here-is-a-pocket-sized-malfoid-for-you",
      "date": "2026-12-18"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2134089707529347240"
+     ],
+     "title": "just two creatures of the pond",
+     "slug": "just-two-creatures-of-the-pond",
+     "date": "2026-12-19"
     }
    ],
    "posts_cache": {
@@ -10406,6 +10415,11 @@
      "created_at": "2026-12-18T18:08:43.000Z",
      "caption": "here is a pocket sized malfoid for you",
      "title": "here is a pocket sized malfoid for you"
+    },
+    "2134089707529347240": {
+     "created_at": "2026-12-19T00:53:30.000Z",
+     "caption": "just two creatures of the pond",
+     "title": "just two creatures of the pond"
     }
    }
   }
