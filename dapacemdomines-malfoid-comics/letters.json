@@ -1562,5 +1562,28 @@
    }
   ],
   "part": "38"
+ },
+ "2134400293261783226": {
+  "caption": "The 39th Deathly Hallows post. 1 strip. (Escape from Malfoy Manor continues)",
+  "edit_history_post_ids": [
+   "2134400293261783226"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2134400284038471680",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HZ7pv_KbIAAvDWq?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HZ7pv_KbIAAvDWq?format=jpg&name=orig",
+    "file": "media/2134400293261783226-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2134400293261783226-1.jpg",
+    "bytes": 347475,
+    "sha256": "527f31e12464d5b39a9c41341766c3f435f907438331ba9eacea92826a96a76e"
+   }
+  ],
+  "part": "39"
  }
 }
