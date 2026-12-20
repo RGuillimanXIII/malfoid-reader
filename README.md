@@ -1,3 +1,5 @@
+[![License: MITCB-1.0](https://img.shields.io/badge/License-MITCB--1.0-red.svg)](https://github.com/RGuillimanXIII/mitcb/blob/main/LICENSE)
+
 # Malfoid story reader
 
 Unofficial reading list of Malfoid stories on X, in story order. Each series stays with its author. The home page has a Stories section and a Comics section. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, and StarAI's Draconia/Potter Comics are shown here as the author's panels, each page linking to the original post. Karla's Malfoid Shorts (@KarlaBoban97) and Cliff Cosmic's Malfoid Comics (@CliffC27812) have been removed and are not ingested again.
