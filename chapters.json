@@ -9725,7 +9725,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2134439165752393888",
+   "newest_post_id": "2134469963909832908",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10658,6 +10658,15 @@
      "title": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)",
      "slug": "christmas-decorations-at-the-malfoy-manor-she-trapped-ginny-in-a-snow-gl",
      "date": "2026-12-20"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2134469963909832908"
+     ],
+     "title": "malfoid has been learning how to knit",
+     "slug": "malfoid-has-been-learning-how-to-knit",
+     "date": "2026-12-20"
     }
    ],
    "posts_cache": {
@@ -10949,6 +10958,11 @@
      "created_at": "2026-12-20T00:02:07.000Z",
      "caption": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)",
      "title": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)"
+    },
+    "2134469963909832908": {
+     "created_at": "2026-12-20T02:04:30.000Z",
+     "caption": "malfoid has been learning how to knit",
+     "title": "malfoid has been learning how to knit"
     }
    }
   }
