@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -8481,7 +8481,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2134400293261783226",
+   "newest_post_id": "2134663454023942340",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -8885,6 +8885,16 @@
      "title": "Deathly Hallows Part 39",
      "summary": "The 39th Deathly Hallows post. 1 strip. (Escape from Malfoy Manor continues)",
      "date": "2026-12-19"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "40",
+     "post_ids": [
+      "2134663108065206709"
+     ],
+     "title": "Deathly Hallows Part 40",
+     "summary": "The 40th Deathly Hallows post. 4 strips. (Escape from Malfoy Manor continues)",
+     "date": "2026-12-20"
     }
    ],
    "skipped": {
@@ -8937,7 +8947,16 @@
     "2134145922141667689": "reply",
     "2134146158700425673": "reply",
     "2134148721181159715": "reply",
-    "2134203005088264612": "reply"
+    "2134203005088264612": "reply",
+    "2134400993257562592": "reply",
+    "2134431665665806671": "reply",
+    "2134463486038258173": "reply",
+    "2134538593783677268": "reply",
+    "2134539124879110456": "reply",
+    "2134542244820693439": "reply",
+    "2134553572293726479": "reply",
+    "2134663416350736712": "reply",
+    "2134663454023942340": "reply"
    },
    "posts_cache": {
     "2123136941143261634": {
@@ -9212,6 +9231,13 @@
      "arc": "deathly-hallows",
      "part": "39",
      "title": "Deathly Hallows Part 39"
+    },
+    "2134663108065206709": {
+     "created_at": "2026-12-20T14:51:59.000Z",
+     "caption": "The 40th Deathly Hallows post. 4 strips. (Escape from Malfoy Manor continues)",
+     "arc": "deathly-hallows",
+     "part": "40",
+     "title": "Deathly Hallows Part 40"
     }
    }
   },
