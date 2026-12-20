@@ -1,7 +1,7 @@
 MIT + NO CLAUDE License (MITNC-1.0)
 SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
-Copyright (c) 2026 RGuillimanXIII
+Copyright (c) 2026 The Shop
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
@@ -43,8 +43,9 @@ is furnished to do so, subject to the following conditions:
              or controlled by Anthropic, PBC or its Affiliates (including
              without limitation Claude, Claude Code, ClaudeBot,
              Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
-             any successor or internal research model) to the extent
-             operating for the benefit of Anthropic, PBC or its Affiliates.
+             any successor or internal research model).
+       (iv)  any person using a system described in (iii) while using such
+             a system.
 
    (b) Excluded Uses. All rights are reserved against any Excluded Party
        with respect to accessing, copying, crawling, scraping, indexing,
