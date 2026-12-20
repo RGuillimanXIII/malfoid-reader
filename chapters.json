@@ -9725,7 +9725,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2134374847039828214",
+   "newest_post_id": "2134439165752393888",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10649,6 +10649,15 @@
      "title": "malfoid noticed the mistletoe was not up to code",
      "slug": "malfoid-noticed-the-mistletoe-was-not-up-to-code",
      "date": "2026-12-19"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2134439165752393888"
+     ],
+     "title": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)",
+     "slug": "christmas-decorations-at-the-malfoy-manor-she-trapped-ginny-in-a-snow-gl",
+     "date": "2026-12-20"
     }
    ],
    "posts_cache": {
@@ -10935,6 +10944,11 @@
      "created_at": "2026-12-19T19:46:32.000Z",
      "caption": "malfoid noticed the mistletoe was not up to code",
      "title": "malfoid noticed the mistletoe was not up to code"
+    },
+    "2134439165752393888": {
+     "created_at": "2026-12-20T00:02:07.000Z",
+     "caption": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)",
+     "title": "christmas decorations at the malfoy manor (she trapped ginny in a snow globe)"
     }
    }
   }
