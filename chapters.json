@@ -9751,7 +9751,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2134469963909832908",
+   "newest_post_id": "2134684402563096689",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -10693,6 +10693,15 @@
      "title": "malfoid has been learning how to knit",
      "slug": "malfoid-has-been-learning-how-to-knit",
      "date": "2026-12-20"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2134684402563096689"
+     ],
+     "title": "malfoid takes snowball fights very seriously",
+     "slug": "malfoid-takes-snowball-fights-very-seriously",
+     "date": "2026-12-20"
     }
    ],
    "posts_cache": {
@@ -10989,6 +10998,11 @@
      "created_at": "2026-12-20T02:04:30.000Z",
      "caption": "malfoid has been learning how to knit",
      "title": "malfoid has been learning how to knit"
+    },
+    "2134684402563096689": {
+     "created_at": "2026-12-20T16:16:36.000Z",
+     "caption": "malfoid takes snowball fights very seriously",
+     "title": "malfoid takes snowball fights very seriously"
     }
    }
   }
