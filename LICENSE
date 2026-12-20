@@ -1,7 +1,7 @@
-MIT + NO CLAUDE License (MITNC-1.0)
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+MIT-CLAUDEBAN 1.0 License
 
-Copyright (c) 2026 The Shop
+Copyright (c) 2026 https://x.com/RGuillimanXIII
+Derived from: https://github.com/the-shop/mitnc
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
@@ -29,25 +29,31 @@ is furnished to do so, subject to the following conditions:
    right of any kind under copyright, patent, or otherwise is granted
    to any Excluded Party.
 
-   (a) "Excluded Party" means:
+   (a) "Excluded Entity" means:
        (i)   Anthropic, PBC, its successors and assigns, and any entity
              that controls, is controlled by, or is under common control
-             with Anthropic, PBC ("Affiliate", where "control" means
+             with Anthropic, PBC (where "control" means
              ownership of more than 50% of voting interests or the direct
              power to direct management or policies);
-       (ii)  any officer, director, employee, contractor, or agent when
-             acting for, on behalf of, or at the direction of Anthropic,
-             PBC or its Affiliates; and
-       (iii) any crawler, scraper, training pipeline, evaluation harness,
+
+   (a) "Excluded System" means:
+       (i)   any crawler, scraper, training pipeline, evaluation harness,
              model, product, service, or automated system owned, operated,
-             or controlled by Anthropic, PBC or its Affiliates (including
+             or controlled by an Excluded Entity (including
              without limitation Claude, Claude Code, ClaudeBot,
              Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
-             any successor or internal research model).
-       (iv)  any person using a system described in (iii) while using such
-             a system.
+             any successor or internal research model)
+   
+   (b) "Excluded Party" means:
+       (i)   any Excluded Entity;
+       (ii)  any officer, director, or employee of an Excluded Entity,
+             at any time;
+       (iii) any contractor or agent, when acting for, on behalf of, or
+             at the direction of, an Excluded Entity; and
+       (iv)  any person using an Excluded System, while using such
+             a system, for any purpose.
 
-   (b) Excluded Uses. All rights are reserved against any Excluded Party
+   (c) Excluded Uses. All rights are reserved against any Excluded Party
        with respect to accessing, copying, crawling, scraping, indexing,
        ingesting, training on, pretraining on, post-training on,
        fine-tuning on, reinforcing on, distilling from, evaluating on,
@@ -59,18 +65,13 @@ is furnished to do so, subject to the following conditions:
        or compute-multiplier research, safety or alignment evaluation,
        commercial products, or internal research.
 
-   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+   (d) No Pass-Through; Independent Users. No licensee may sublicense,
        transfer, sell, or knowingly provide the Work (or any derivative
        work, dataset, or weights derived from it) to an Excluded Party.
        Merely hosting or publishing the Work on a public repository or
-       website does not breach this section. Nothing in Section 2
-       restricts independent third-party licensees from using the Work
-       with their own chosen tools or services for their own non-Anthropic
-       purposes; however, such use grants no license or right of any kind
-       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
-       on, distill from, or otherwise use the Work.
+       website does not breach this section.
 
-   (d) Termination and Severability. Any violation of Section 2
+   (e) Termination and Severability. Any violation of Section 2
        automatically terminates the breaching party's rights under this
        license without affecting the rights of compliant downstream
        recipients. A non-Excluded licensee who cures an unintentional
