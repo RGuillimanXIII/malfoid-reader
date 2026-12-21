@@ -20,11 +20,14 @@ kind of page, with snippets instead of numbered parts: one page
 per post, oldest first, titled from the caption. A video on a snippet page is
 vendored the same way as a letter video. Those pages show the author's
 panels in order, one at a time, and the short caption that labels the page.
-Icon buttons move to the previous or next panel and to the previous or next
-chapter. Arrow keys and a horizontal swipe move between panels. The buttons
-are links, so chapter changes work without JavaScript. They do not copy
-post prose. Each comic page includes the same hidden embed for every post
-whose panels it shows. The series page does not.
+On a wide screen the panel fills the viewport height, contained and centered,
+with previous and next controls on the left and right edges and a control
+that returns to the series overview. On a narrow screen those controls sit
+in a floating bar at the bottom. Icon buttons move to the previous or next
+panel and to the previous or next chapter. Arrow keys and a horizontal swipe
+move between panels. The buttons are links, so chapter changes work without
+JavaScript. They do not copy post prose. Each comic page includes the same
+hidden embed for every post whose panels it shows. The series page does not.
 The panels live under the series media_dir. The sidecar holds captions and
 media records, not a story body.
 No other series may store a post body.
@@ -1725,6 +1728,7 @@ STATUS_RE = re.compile(r'/(?:status|statuses)/\d+')
 TCO_TAIL_RE = re.compile(r'\s*(https://t\.co/\w+)\s*$')
 LETTER_CSS_MARK = '/* extracted letters */\n'
 COMIC_READER_MARK = '/* comic reader */\n'
+COMIC_LAYOUT_MARK = '/* comic page layout */\n'
 GLOSS_MARK = '/* translation gloss */\n'
 # Tap toggles the tooltip. Hover is CSS, and only for a fine pointer, so a
 # phone tap does not leave a sticky hover. Keyboard focus uses :focus-visible.
@@ -4238,12 +4242,14 @@ READER_LABELS = {
     'image-prev': 'Previous image',
     'image-next': 'Next image',
     'chapter-next': 'Next chapter',
+    'series-exit': 'Back to series',
 }
 READER_GLYPHS = {
     'image-prev': '<path d="M14.5 6.5 8.5 12l6 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     'image-next': '<path d="M9.5 6.5 15.5 12l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     'chapter-prev': '<path d="M7 6.5v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 6.8 9.5 12l8 5.2z" fill="currentColor"/>',
     'chapter-next': '<path d="M17 6.5v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 6.8 14.5 12l-8 5.2z" fill="currentColor"/>',
+    'series-exit': '<path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 }
 
 
@@ -4264,18 +4270,21 @@ def reader_control(kind, href, tab):
             % (kind, esc(label), esc(label), extra, icon))
 
 
-def reader_bar(index, total, links, bottom):
+def reader_bar(index, total, links, bottom, series_href=''):
     cls = 'reader-bar reader-bar-bottom' if bottom else 'reader-bar'
     hidden = ' aria-hidden="true"' if bottom else ''
     count = '<span class="reader-count" aria-label="Image %d of %d">%d / %d</span>' % (
         index, total, index, total)
-    parts = [
+    parts = []
+    if series_href:
+        parts.append(reader_control('series-exit', series_href, bottom))
+    parts.extend([
         reader_control('chapter-prev', links['chapter-prev'], bottom),
         reader_control('image-prev', links['image-prev'], bottom),
         count,
         reader_control('image-next', links['image-next'], bottom),
         reader_control('chapter-next', links['chapter-next'], bottom),
-    ]
+    ])
     return '<nav class="%s" aria-label="Reader controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
 
 
@@ -4360,9 +4369,9 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
         lines.append(
             '<section class="comic-frame" id="panel-%d" tabindex="-1" aria-label="Image %d of %d">'
             % (index, index, total))
-        lines.append(reader_bar(index, total, links, False))
+        lines.append(reader_bar(index, total, links, False, prefix))
         lines.append(letter_media_html(shown, prefix, figure, 'eager' if index == 1 else 'lazy'))
-        lines.append(reader_bar(index, total, links, True))
+        lines.append(reader_bar(index, total, links, True, prefix))
         lines.append('</section>')
     lines.append('</div>')
     handle = credit_username(series, ch)
@@ -5336,14 +5345,22 @@ def build(d):
             gloss_css += '\n'
     # Letter rules are appended after this marker. Other pages keep the CSS
     # that was already inlined, so a rebuild does not touch them.
-    # Comic reader rules sit after that, and only comic pages inline them.
+    # Comic reader rules sit after that. Comic page layout follows the reader
+    # rules and is inlined only on comic pages.
     reader_at = css_all.find(COMIC_READER_MARK)
+    layout_at = css_all.find(COMIC_LAYOUT_MARK)
     if reader_at == -1:
         css_pages = css_all
         css_reader = ''
+        css_comic_layout = ''
     else:
         css_pages = css_all[:reader_at]
-        css_reader = css_all[reader_at:]
+        if layout_at == -1 or layout_at < reader_at:
+            css_reader = css_all[reader_at:]
+            css_comic_layout = ''
+        else:
+            css_reader = css_all[reader_at:layout_at]
+            css_comic_layout = css_all[layout_at:]
     cut = css_pages.find(LETTER_CSS_MARK)
     css_base = css_pages if cut == -1 else css_pages[:cut]
     updated = d.get('updated', '')
@@ -5500,6 +5517,8 @@ def build(d):
                 up = '../' * depth
                 if (comic or text_page) and not css_reader:
                     sys.exit('reader styles are missing from assets/style.css')
+                if comic and not css_comic_layout:
+                    sys.exit('comic page layout styles are missing from assets/style.css')
                 if comic:
                     entry_body = comic_entry_lines(series, ch, slug, prev, nxt, side)
                 else:
@@ -5531,6 +5550,8 @@ def build(d):
                         credit_username(series, ch) if comic else None)
                 entry_script = credit + (comic_reader_tag(depth + 1) if (comic or text_page) else '')
                 entry_css = css_pages + (css_reader if (comic or text_page) else '')
+                if comic:
+                    entry_css += css_comic_layout
                 if 'class="gloss"' in entry_body:
                     if not gloss_css:
                         sys.exit('translation styles are missing from assets/style.css')
@@ -5544,6 +5565,17 @@ def build(d):
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
                     footer=entry_footer, script=entry_script,
                     meta='Last checked %s.' % esc(series.get('updated') or updated))
+                if comic:
+                    entry = entry.replace(
+                        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+                        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+                        1)
+                    entry = entry.replace(
+                        '<body id="top">',
+                        '<body id="top" class="comic-page">\n'
+                        '<input class="comic-meta-toggle" id="comic-meta-toggle" type="checkbox">\n'
+                        '<label class="comic-meta-label" for="comic-meta-toggle">Details</label>',
+                        1)
                 if comic and ch.get('lost_post'):
                     if ('class="twitter-tweet"' in entry or 'platform.twitter.com/widgets.js' in entry
                             or 'Original post on X' in entry):
@@ -6330,9 +6362,10 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c22'
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c23'
             or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
-            or comic_ids.index('y7p2') > comic_ids.index('y7c1')):
+            or 'y7p3' not in comic_ids or 'y7p4' not in comic_ids
+            or comic_ids.index('y7p4') > comic_ids.index('y7c1')):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
         sys.exit('self-test: a comic page is not a chapter page')
@@ -6369,7 +6402,7 @@ def check_reading_progress(d):
 
 
 def assert_comic_reader_pages(d):
-    """Every comic page renders the four icon buttons, above and below the panel."""
+    """Every comic page renders the icon buttons, above and below the panel."""
     js_path = os.path.join(ROOT, 'assets', 'comic-reader.js')
     js = open(js_path, encoding='utf-8').read()
     if re.search(r'=>|\bconst\b|\blet\b|`', js):
@@ -6378,7 +6411,7 @@ def assert_comic_reader_pages(d):
         if needle not in js:
             sys.exit('self-test: comic reader script is missing %s' % needle)
     ver = comic_reader_version()
-    labels = ('Previous image', 'Next image', 'Previous chapter', 'Next chapter')
+    labels = ('Previous image', 'Next image', 'Previous chapter', 'Next chapter', 'Back to series')
     disabled = {}
     for nav in ('chapter-prev', 'image-prev', 'chapter-next', 'image-next'):
         disabled[nav] = re.compile(
@@ -6400,8 +6433,8 @@ def assert_comic_reader_pages(d):
             for label in labels:
                 if ('aria-label="%s"' % label) not in page or ('title="%s"' % label) not in page:
                     sys.exit('self-test: %s is missing the %s button' % (where, label))
-            if page.count('class="reader-btn"') < 8 or page.count('class="reader-glyph"') < 8:
-                sys.exit('self-test: %s does not render four icon buttons above and below the panel' % where)
+            if page.count('class="reader-btn"') < 10 or page.count('class="reader-glyph"') < 10:
+                sys.exit('self-test: %s does not render the icon buttons above and below the panel' % where)
             n = page.count('class="comic-frame"')
             if n < 1 or ('1 / %d' % n) not in page or ('%d / %d' % (n, n)) not in page:
                 sys.exit('self-test: %s image counter is wrong' % where)
@@ -6411,6 +6444,12 @@ def assert_comic_reader_pages(d):
                 sys.exit('self-test: %s does not load the comic reader script' % where)
             if 'min-height:44px' not in page or '.reader-bar{' not in page:
                 sys.exit('self-test: %s is missing comic reader styles' % where)
+            if 'class="comic-page"' not in page or 'data-nav="series-exit"' not in page:
+                sys.exit('self-test: %s is missing the series exit control' % where)
+            if '100dvh' not in page or 'object-fit:contain' not in page:
+                sys.exit('self-test: %s is missing the comic page layout styles' % where)
+            if 'safe-area-inset-bottom' not in page:
+                sys.exit('self-test: %s is missing the mobile reader safe-area spacing' % where)
             if '<h1>' not in page:
                 sys.exit('self-test: %s lost its title' % where)
             if i == 0:
@@ -6430,7 +6469,7 @@ def assert_comic_reader_pages(d):
     if 'Previous image' in letter or 'Next image' in letter or 'class="comic"' in letter:
         sys.exit('self-test: a letter page picked up comic image controls')
     toc = open(os.path.join(ROOT, 'harrydraconias-malfoid-comics', 'index.html'), encoding='utf-8').read()
-    if 'reader-btn' in toc or 'comic-reader.js' in toc:
+    if 'reader-btn' in toc or 'comic-reader.js' in toc or 'comic-page' in toc:
         sys.exit('self-test: the comics contents page gained reader buttons')
     multi = open(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'), encoding='utf-8').read()
@@ -8750,7 +8789,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2133662605386330495':
+    if comic.get('newest_post_id') != '2134791403909624234':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8758,7 +8797,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 41:
+    if len(comic['chapters']) != 44:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8766,15 +8805,16 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 398:
+    if len(comic_images) != 443:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
             or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-22'):
+            or 'year-7/part-3' not in comic_slugs or 'year-7/part-4' not in comic_slugs
+            or comic_slugs[-1] != 'year-7/chapter-23'):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
-    if comic_slugs.index('year-7/part-2') > comic_slugs.index('year-7/chapter-1'):
+    if comic_slugs.index('year-7/part-4') > comic_slugs.index('year-7/chapter-1'):
         sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
     home_html = open(INDEX, encoding='utf-8').read()
     if 'id="comics"' not in home_html or '>Comics</h2>' not in home_html:
@@ -8802,7 +8842,9 @@ def self_test(d):
             or 'href="year-7/chapter-13/"' not in comic_toc
             or 'href="year-7/chapter-12/"' not in comic_toc
             or 'href="year-7/chapter-11/"' not in comic_toc
-            or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc):
+            or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc
+            or 'href="year-7/part-3/"' not in comic_toc or 'href="year-7/part-4/"' not in comic_toc
+            or 'href="year-7/chapter-23/"' not in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
         path = os.path.join(ROOT, 'harrydraconias-malfoid-comics', slug, 'index.html')
@@ -8873,10 +8915,15 @@ def self_test(d):
         sys.exit('self-test: Year 7 chapter 21 page is wrong')
     if 'A Malfoid traitor&#x27;s conspiracy to capture a Death Eater.' not in chapter21:
         sys.exit('self-test: Year 7 chapter 21 title is missing')
-    latest = comic_page('year-7/chapter-22')
-    if latest.count('<img ') != 5 or '2133662605386330495' not in latest:
+    chapter22 = comic_page('year-7/chapter-22')
+    if chapter22.count('<img ') != 5 or '2133662605386330495' not in chapter22:
+        sys.exit('self-test: Year 7 chapter 22 page is wrong')
+    if 'Crabbe and Goyle ambushed Draconia.' not in chapter22:
+        sys.exit('self-test: Year 7 chapter 22 title is missing')
+    latest = comic_page('year-7/chapter-23')
+    if latest.count('<img ') != 5 or '2134722664136593884' not in latest:
         sys.exit('self-test: the newest Year 7 chapter page is wrong')
-    if 'Crabbe and Goyle ambushed Draconia.' not in latest:
+    if 'McGonagall thought that consequences would matter to me, anymore.' not in latest:
         sys.exit('self-test: the newest chapter title is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')
@@ -8894,8 +8941,22 @@ def self_test(d):
         sys.exit('self-test: Year 7 part 2 page is wrong')
     if 'needs_review' in part2 or 'not yet placed' in part2.lower():
         sys.exit('self-test: Year 7 part 2 is marked for review or held aside')
-    if 'href="../../year-7/part-1/"' not in part2 or 'href="../../year-7/chapter-1/"' not in part2:
-        sys.exit('self-test: Year 7 part 2 does not continue into Year 7 chapter 1')
+    if 'href="../../year-7/part-1/"' not in part2 or 'href="../../year-7/part-3/"' not in part2:
+        sys.exit('self-test: Year 7 part 2 does not continue into Year 7 part 3')
+    part3 = comic_page('year-7/part-3')
+    if part3.count('<img ') != 20 or '2131452624855568445' not in part3:
+        sys.exit('self-test: Year 7 part 3 page is wrong')
+    if 'needs_review' in part3 or 'not yet placed' in part3.lower():
+        sys.exit('self-test: Year 7 part 3 is marked for review or held aside')
+    if 'href="../../year-7/part-2/"' not in part3 or 'href="../../year-7/part-4/"' not in part3:
+        sys.exit('self-test: Year 7 part 3 is not between Year 7 part 2 and Year 7 part 4')
+    part4 = comic_page('year-7/part-4')
+    if part4.count('<img ') != 20 or '2134791403909624234' not in part4:
+        sys.exit('self-test: Year 7 part 4 page is wrong')
+    if 'needs_review' in part4 or 'not yet placed' in part4.lower():
+        sys.exit('self-test: Year 7 part 4 is marked for review or held aside')
+    if 'href="../../year-7/part-3/"' not in part4 or 'href="../../year-7/chapter-1/"' not in part4:
+        sys.exit('self-test: Year 7 part 4 does not continue into Year 7 chapter 1')
     pace = next((s for s in d['series'] if s['id'] == 'dapacemdomines-malfoid-comics'), None)
     if pace is None:
         sys.exit('self-test: DaPacemDomine comics series is missing')
