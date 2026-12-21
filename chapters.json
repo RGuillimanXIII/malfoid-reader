@@ -7644,7 +7644,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2134791403909624234",
+   "newest_post_id": "2135092785279844814",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8091,6 +8091,16 @@
      "title": "Year 7, part 24",
      "summary": "McGonagall thought that consequences would matter to me, anymore. At best, I would become a forced Squib. At worst, my soul would be consumed by Tom Riddle, in just 7 months.",
      "part": "24"
+    },
+    {
+     "post_ids": [
+      "2135092785279844814"
+     ],
+     "date": "2026-12-21",
+     "arc": "year-7",
+     "title": "Year 7, part 25",
+     "summary": "Madame Pomfrey may have been the Nurse in charge of the Hospital Wing, but I refused to leave Draconia in a compromised state without my being there.",
+     "part": "25"
     }
    ],
    "excluded": {},
@@ -8572,6 +8582,10 @@
      "year": 7,
      "part": "4",
      "title": "Year 7, part 4"
+    },
+    "2135092785279844814": {
+     "created_at": "2026-12-21T19:19:22.000Z",
+     "caption": "Madame Pomfrey may have been the Nurse in charge of the Hospital Wing, but I refused to leave Draconia in a compromised state without my being there."
     }
    }
   },
