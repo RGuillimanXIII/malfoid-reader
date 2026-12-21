@@ -7837,94 +7837,64 @@
      "summary": "Posted 2026-11-30."
     },
     {
+     "arc": "year-7",
+     "post_ids": [
+      "2127616442094825816"
+     ],
+     "date": "2026-12-01",
+     "title": "Year 7, part 1",
+     "summary": "Even after everything. After all of the chaos. The one constant was that Draconia and Ron would talk down to one another.",
+     "part": "1"
+    },
+    {
+     "arc": "year-7",
+     "post_ids": [
+      "2127985900109906008"
+     ],
+     "date": "2026-12-02",
+     "title": "Year 7, part 2",
+     "summary": "First day of my last year, I was already having to use Tom's power to protect Draconia. I should have known. I wasn't proud of it. But it kept her safe. Still, I wonder: If he'd challenged me, what spell would I have used on him?",
+     "part": "2"
+    },
+    {
+     "arc": "year-7",
+     "post_ids": [
+      "2128335358689464486"
+     ],
+     "date": "2026-12-03",
+     "title": "Year 7, part 3",
+     "summary": "An experiment for the ages was about to occur. Would I survive?",
+     "part": "3"
+    },
+    {
      "post_ids": [
       "2129667276593045831"
      ],
      "date": "2026-12-06",
      "arc": "year-7",
-     "part": "1",
-     "title": "Year 7, part 1",
-     "summary": "Posted 2026-12-06."
-    },
-    {
-     "post_ids": [
-      "2129668779106025621"
-     ],
-     "date": "2026-12-06",
-     "arc": "year-7",
-     "part": "2",
-     "title": "Year 7, part 2",
-     "summary": "Posted 2026-12-06."
-    },
-    {
-     "post_ids": [
-      "2131452624855568445"
-     ],
-     "date": "2026-12-11",
-     "arc": "year-7",
-     "part": "3",
-     "title": "Year 7, part 3",
-     "summary": "Posted 2026-12-11."
-    },
-    {
-     "post_ids": [
-      "2134791403909624234"
-     ],
-     "date": "2026-12-20",
-     "arc": "year-7",
      "part": "4",
      "title": "Year 7, part 4",
-     "summary": "Posted 2026-12-20."
+     "summary": "Posted 2026-12-06."
     },
     {
      "arc": "year-7",
-     "chapter": 1,
-     "post_ids": [
-      "2127616442094825816"
-     ],
-     "date": "2026-12-01",
-     "title": "Ron and Draconia talk down",
-     "summary": "Even after everything. After all of the chaos. The one constant was that Draconia and Ron would talk down to one another."
-    },
-    {
-     "arc": "year-7",
-     "chapter": 2,
-     "post_ids": [
-      "2127985900109906008"
-     ],
-     "date": "2026-12-02",
-     "title": "First day of the last year",
-     "summary": "First day of my last year, I was already having to use Tom's power to protect Draconia. I should have known. I wasn't proud of it. But it kept her safe. Still, I wonder: If he'd challenged me, what spell would I have used on him?"
-    },
-    {
-     "arc": "year-7",
-     "chapter": 3,
-     "post_ids": [
-      "2128335358689464486"
-     ],
-     "date": "2026-12-03",
-     "title": "An experiment for the ages",
-     "summary": "An experiment for the ages was about to occur. Would I survive?"
-    },
-    {
-     "arc": "year-7",
-     "chapter": 4,
      "post_ids": [
       "2128486797579550987"
      ],
      "date": "2026-12-03",
-     "title": "I reached into the dark and dragged Tom out",
-     "summary": "I reached into the dark and dragged Tom out. While I was still in control, his powers were my own. Impressive as it was, I had yet to realize the spell was never the point. The words spoken after were the entire lesson."
+     "title": "Year 7, part 5",
+     "summary": "I reached into the dark and dragged Tom out. While I was still in control, his powers were my own. Impressive as it was, I had yet to realize the spell was never the point. The words spoken after were the entire lesson.",
+     "part": "5"
     },
     {
      "arc": "year-7",
-     "chapter": 5,
      "post_ids": [
       "2128702275472306529"
      ],
      "date": "2026-12-04",
-     "title": "Professor Slughorn",
-     "summary": "\"Professor Slughorn, it seemed, had insight of some worth, after all. It warranted further investigation.\""
+     "title": "Year 7, part 6",
+     "summary": "\"Professor Slughorn, it seemed, had insight of some worth, after all. It warranted further investigation.\"",
+     "part": "6"
     },
     {
      "post_ids": [
@@ -7932,9 +7902,9 @@
      ],
      "date": "2026-12-05",
      "arc": "year-7",
-     "chapter": 6,
-     "title": "I was curious as to why Lily's protective charm would expire",
-     "summary": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald."
+     "title": "Year 7, part 7",
+     "summary": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald.",
+     "part": "7"
     },
     {
      "post_ids": [
@@ -7942,9 +7912,9 @@
      ],
      "date": "2026-12-05",
      "arc": "year-7",
-     "chapter": 7,
-     "title": "All shall bow to the yearn.",
-     "summary": "All shall bow to the yearn. Naturally."
+     "title": "Year 7, part 8",
+     "summary": "All shall bow to the yearn. Naturally.",
+     "part": "8"
     },
     {
      "post_ids": [
@@ -7952,9 +7922,9 @@
      ],
      "date": "2026-12-05",
      "arc": "year-7",
-     "chapter": 8,
-     "title": "Potter would remain oblivious to what I was about to do.",
-     "summary": "\"Potter would remain oblivious to what I was about to do. I was to go to him. I would consult with Grindelwald. And I would do it, in person. Father would arrange my travel amenities. There were no options left.\""
+     "title": "Year 7, part 9",
+     "summary": "\"Potter would remain oblivious to what I was about to do. I was to go to him. I would consult with Grindelwald. And I would do it, in person. Father would arrange my travel amenities. There were no options left.\"",
+     "part": "9"
     },
     {
      "post_ids": [
@@ -7962,9 +7932,9 @@
      ],
      "date": "2026-12-05",
      "arc": "year-7",
-     "chapter": 9,
-     "title": "Father appeared.",
-     "summary": "\"Father appeared. I knew how much he despised Potter. But he came. In spite of his transgressions against both Harry and myself. I begged the universe. I plead with Merlin himself to have the answers. And then...the door was opened.\""
+     "title": "Year 7, part 10",
+     "summary": "\"Father appeared. I knew how much he despised Potter. But he came. In spite of his transgressions against both Harry and myself. I begged the universe. I plead with Merlin himself to have the answers. And then...the door was opened.\"",
+     "part": "10"
     },
     {
      "post_ids": [
@@ -7972,9 +7942,9 @@
      ],
      "date": "2026-12-06",
      "arc": "year-7",
-     "chapter": 10,
-     "title": "Chapter 10",
-     "summary": "Posted 2026-12-06."
+     "title": "Year 7, part 11",
+     "summary": "Posted 2026-12-06.",
+     "part": "11"
     },
     {
      "post_ids": [
@@ -7982,9 +7952,9 @@
      ],
      "date": "2026-12-06",
      "arc": "year-7",
-     "chapter": 11,
-     "title": "In his presence, every expectation I had arrived with seemed beneath him, and...",
-     "summary": "\"In his presence, every expectation I had arrived with seemed beneath him, and he had not lifted a finger. I did not doubt, for a moment, that he was Albus Dumbledore's equal.\""
+     "title": "Year 7, part 12",
+     "summary": "\"In his presence, every expectation I had arrived with seemed beneath him, and he had not lifted a finger. I did not doubt, for a moment, that he was Albus Dumbledore's equal.\"",
+     "part": "12"
     },
     {
      "post_ids": [
@@ -7992,9 +7962,9 @@
      ],
      "date": "2026-12-08",
      "arc": "year-7",
-     "chapter": 12,
-     "title": "How could I have been so blind?",
-     "summary": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\""
+     "title": "Year 7, part 13",
+     "summary": "\"How could I have been so blind? We'd had the answer all along. I had to return to Potter. We had to find an enemy to sacrifice.\"",
+     "part": "13"
     },
     {
      "post_ids": [
@@ -8002,9 +7972,9 @@
      ],
      "date": "2026-12-08",
      "arc": "year-7",
-     "chapter": 13,
-     "title": "Fetching Potter to return to Hogwarts for the final time.",
-     "summary": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\""
+     "title": "Year 7, part 14",
+     "summary": "\"Fetching Potter to return to Hogwarts for the final time. I'd always been curious to see the place where he'd been raised. He'd never told the truth of the Dursley's.\"",
+     "part": "14"
     },
     {
      "post_ids": [
@@ -8012,9 +7982,9 @@
      ],
      "date": "2026-12-09",
      "arc": "year-7",
-     "chapter": 14,
-     "title": "At first glance, they'd seemed quaint enough.",
-     "summary": "\"At first glance, they'd seemed quaint enough. They understood hierarchy when they saw it. I was a Pure Blood. They were Muggles. All was as it should be.\""
+     "title": "Year 7, part 15",
+     "summary": "\"At first glance, they'd seemed quaint enough. They understood hierarchy when they saw it. I was a Pure Blood. They were Muggles. All was as it should be.\"",
+     "part": "15"
     },
     {
      "post_ids": [
@@ -8022,9 +7992,9 @@
      ],
      "date": "2026-12-10",
      "arc": "year-7",
-     "chapter": 15,
-     "title": "It was a chair.",
-     "summary": "\"It was a chair. Or lack thereof. And everything that lack thereof implied.\""
+     "title": "Year 7, part 16",
+     "summary": "\"It was a chair. Or lack thereof. And everything that lack thereof implied.\"",
+     "part": "16"
     },
     {
      "post_ids": [
@@ -8032,9 +8002,9 @@
      ],
      "date": "2026-12-11",
      "arc": "year-7",
-     "chapter": 16,
-     "title": "I could see it in Draconia's eyes.",
-     "summary": "I could see it in Draconia's eyes. The pain. The anguish. The guilt. Everything she'd done to me and to herself. And even the things she had yet to do."
+     "title": "Year 7, part 17",
+     "summary": "I could see it in Draconia's eyes. The pain. The anguish. The guilt. Everything she'd done to me and to herself. And even the things she had yet to do.",
+     "part": "17"
     },
     {
      "post_ids": [
@@ -8042,9 +8012,9 @@
      ],
      "date": "2026-12-12",
      "arc": "year-7",
-     "chapter": 17,
-     "title": "I saw it in his eyes.",
-     "summary": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\""
+     "title": "Year 7, part 18",
+     "summary": "\"I saw it in his eyes. He saw it in mine. Two words was all it took. Such trivial words. But each carried a nightmare.\"",
+     "part": "18"
     },
     {
      "post_ids": [
@@ -8052,9 +8022,9 @@
      ],
      "date": "2026-12-14",
      "arc": "year-7",
-     "chapter": 18,
-     "title": "For an instant, I thought Aunt Petunia might say something.",
-     "summary": "For an instant, I thought Aunt Petunia might say something. Anything. An apology. A curse. But she was a coward. A coward who was unable to speak, the one time it mattered. And it would be the last time. Good riddance."
+     "title": "Year 7, part 19",
+     "summary": "For an instant, I thought Aunt Petunia might say something. Anything. An apology. A curse. But she was a coward. A coward who was unable to speak, the one time it mattered. And it would be the last time. Good riddance.",
+     "part": "19"
     },
     {
      "post_ids": [
@@ -8062,9 +8032,9 @@
      ],
      "date": "2026-12-15",
      "arc": "year-7",
-     "chapter": 19,
-     "title": "The offer was again put at Potter's feet.",
-     "summary": "\"The offer was again put at Potter's feet. It served two purposes: To keep him yearning to live, and to find discover how hard he was willing to go for it.\""
+     "title": "Year 7, part 20",
+     "summary": "\"The offer was again put at Potter's feet. It served two purposes: To keep him yearning to live, and to find discover how hard he was willing to go for it.\"",
+     "part": "20"
     },
     {
      "post_ids": [
@@ -8072,9 +8042,9 @@
      ],
      "date": "2026-12-16",
      "arc": "year-7",
-     "chapter": 20,
-     "title": "It was simply inevitable.",
-     "summary": "\"It was simply inevitable.\""
+     "title": "Year 7, part 21",
+     "summary": "\"It was simply inevitable.\"",
+     "part": "21"
     },
     {
      "post_ids": [
@@ -8082,9 +8052,9 @@
      ],
      "date": "2026-12-16",
      "arc": "year-7",
-     "chapter": 21,
-     "title": "A Malfoid traitor's conspiracy to capture a Death Eater.",
-     "summary": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\""
+     "title": "Year 7, part 22",
+     "summary": "\"A Malfoid traitor's conspiracy to capture a Death Eater.\"",
+     "part": "22"
     },
     {
      "post_ids": [
@@ -8092,9 +8062,9 @@
      ],
      "date": "2026-12-17",
      "arc": "year-7",
-     "chapter": 22,
-     "title": "Crabbe and Goyle ambushed Draconia.",
-     "summary": "Crabbe and Goyle ambushed Draconia. Right in the middle of the Great Hall. Revenge was starting to spill over."
+     "title": "Year 7, part 23",
+     "summary": "Crabbe and Goyle ambushed Draconia. Right in the middle of the Great Hall. Revenge was starting to spill over.",
+     "part": "23"
     },
     {
      "post_ids": [
@@ -8102,9 +8072,9 @@
      ],
      "date": "2026-12-20",
      "arc": "year-7",
-     "chapter": 23,
-     "title": "McGonagall thought that consequences would matter to me, anymore.",
-     "summary": "McGonagall thought that consequences would matter to me, anymore. At best, I would become a forced Squib. At worst, my soul would be consumed by Tom Riddle, in just 7 months."
+     "title": "Year 7, part 24",
+     "summary": "McGonagall thought that consequences would matter to me, anymore. At best, I would become a forced Squib. At worst, my soul would be consumed by Tom Riddle, in just 7 months.",
+     "part": "24"
     }
    ],
    "excluded": {},
@@ -8378,7 +8348,10 @@
     "2134750786282217631": "reply",
     "2134776689469104447": "quote post",
     "2134783210781282390": "quote post",
-    "2134787862063468855": "reply"
+    "2134787862063468855": "reply",
+    "2129668779106025621": "duplicate Year 7 compilation",
+    "2131452624855568445": "duplicate Year 7 compilation",
+    "2134791403909624234": "duplicate Year 7 compilation"
    },
    "posts_cache": {
     "2125758455105372604": {

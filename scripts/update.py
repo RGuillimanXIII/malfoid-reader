@@ -6362,10 +6362,9 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c23'
-            or 'y7p1' not in comic_ids or 'y7p2' not in comic_ids
-            or 'y7p3' not in comic_ids or 'y7p4' not in comic_ids
-            or comic_ids.index('y7p4') > comic_ids.index('y7c1')):
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p24'
+            or comic_ids[-24:] != ['y7p%d' % n for n in range(1, 25)]
+            or any(i.startswith('y7c') for i in comic_ids)):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
         sys.exit('self-test: a comic page is not a chapter page')
@@ -8797,7 +8796,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 44:
+    if len(comic['chapters']) != 41:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8805,17 +8804,34 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 443:
+    if len(comic_images) != 366:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
+    expect_y7 = ['year-7/part-%d' % n for n in range(1, 25)]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
-            or 'year-7/part-1' not in comic_slugs or 'year-7/part-2' not in comic_slugs
-            or 'year-7/part-3' not in comic_slugs or 'year-7/part-4' not in comic_slugs
-            or comic_slugs[-1] != 'year-7/chapter-23'):
+            or comic_slugs[-24:] != expect_y7 or comic_slugs[-1] != 'year-7/part-24'
+            or any(slug.startswith('year-7/chapter-') for slug in comic_slugs)):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
-    if comic_slugs.index('year-7/part-4') > comic_slugs.index('year-7/chapter-1'):
-        sys.exit('self-test: Year 7 parts are not listed before Year 7 chapters')
+    y7 = [ch for ch in comic['chapters'] if ch.get('arc') == 'year-7']
+    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 25)]
+            or any(ch.get('chapter') is not None or ch.get('part') != str(i)
+                   for i, ch in enumerate(y7, start=1))):
+        sys.exit('self-test: Year 7 titles are not Year 7, part N')
+    early_titles = [ch.get('title') for ch in comic['chapters'] if ch.get('arc') != 'year-7']
+    if early_titles != [
+            'Year 1', 'Year 2', 'Year 3',
+            'Year 4, part 1', 'Year 4, part 2',
+            'Year 5, part 1', 'Year 5, part 2', 'Year 5, part 3',
+            'Year 6, part 1', 'Year 6, part 2', 'Year 6, part 3', 'Year 6, part 4',
+            'Year 6, part 5', 'Year 6, part 6', 'Year 6, part 7', 'Year 6, part 8',
+            'Year 6, part 9']:
+        sys.exit('self-test: Years 1-6 titles drifted (%s)' % (early_titles,))
+    for pid in ('2129668779106025621', '2131452624855568445', '2134791403909624234'):
+        if comic.get('skipped', {}).get(pid) != 'duplicate Year 7 compilation':
+            sys.exit('self-test: duplicate Year 7 compilation %s is not skipped' % pid)
+        if any(pid in (ch.get('post_ids') or []) for ch in comic['chapters']):
+            sys.exit('self-test: duplicate Year 7 compilation %s is still a page' % pid)
     home_html = open(INDEX, encoding='utf-8').read()
     if 'id="comics"' not in home_html or '>Comics</h2>' not in home_html:
         sys.exit('self-test: home page has no Comics section')
@@ -8835,16 +8851,9 @@ def self_test(d):
         sys.exit('self-test: comics contents page is stale; run --build')
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
-    if ('href="year-1/part-1/"' not in comic_toc or 'href="year-7/chapter-17/"' not in comic_toc
-            or 'href="year-7/chapter-16/"' not in comic_toc
-            or 'href="year-7/chapter-15/"' not in comic_toc
-            or 'href="year-7/chapter-14/"' not in comic_toc
-            or 'href="year-7/chapter-13/"' not in comic_toc
-            or 'href="year-7/chapter-12/"' not in comic_toc
-            or 'href="year-7/chapter-11/"' not in comic_toc
-            or 'href="year-7/part-1/"' not in comic_toc or 'href="year-7/part-2/"' not in comic_toc
-            or 'href="year-7/part-3/"' not in comic_toc or 'href="year-7/part-4/"' not in comic_toc
-            or 'href="year-7/chapter-23/"' not in comic_toc):
+    if ('href="year-1/part-1/"' not in comic_toc
+            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 25))
+            or 'href="year-7/chapter-' in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
         path = os.path.join(ROOT, 'harrydraconias-malfoid-comics', slug, 'index.html')
@@ -8868,95 +8877,90 @@ def self_test(d):
     year4 = comic_page('year-4/part-1')
     if year4.count('<img ') != 20:
         sys.exit('self-test: Year 4 part 1 does not show 20 panels')
-    prior = comic_page('year-7/chapter-5')
+    prior = comic_page('year-7/part-6')
     if prior.count('<img ') != 6 or '2128702275472306529' not in prior or 'Professor Slughorn' not in prior:
-        sys.exit('self-test: Year 7 chapter 5 page is wrong')
-    chapter8 = comic_page('year-7/chapter-8')
-    if chapter8.count('<img ') != 3 or '2129260655135895960' not in chapter8:
-        sys.exit('self-test: Year 7 chapter 8 page is wrong')
-    chapter11 = comic_page('year-7/chapter-11')
-    if chapter11.count('<img ') != 7 or '2129621820542251195' not in chapter11 or 'In his presence' not in chapter11:
-        sys.exit('self-test: Year 7 chapter 11 page is wrong')
-    chapter14 = comic_page('year-7/chapter-14')
-    if chapter14.count('<img ') != 2 or '2130788146031796243' not in chapter14:
-        sys.exit('self-test: Year 7 chapter 14 page is wrong')
-    if 'At first glance, they&#x27;d seemed quaint enough.' not in chapter14:
-        sys.exit('self-test: Year 7 chapter 14 title is missing')
-    chapter15 = comic_page('year-7/chapter-15')
-    if (chapter15.count('<img ') != 5 or '2131130496427933772' not in chapter15
-            or 'It was a chair.' not in chapter15):
-        sys.exit('self-test: Year 7 chapter 15 page is wrong')
-    chapter16 = comic_page('year-7/chapter-16')
-    if (chapter16.count('<img ') != 5 or '2131420431370399976' not in chapter16
-            or 'I could see it in Draconia&#x27;s eyes.' not in chapter16):
-        sys.exit('self-test: Year 7 chapter 16 page is wrong')
-    chapter17 = comic_page('year-7/chapter-17')
-    if chapter17.count('<img ') != 2 or '2131809613582405714' not in chapter17:
-        sys.exit('self-test: Year 7 chapter 17 page is wrong')
-    if 'I saw it in his eyes.' not in chapter17:
-        sys.exit('self-test: Year 7 chapter 17 title is missing')
-    chapter18 = comic_page('year-7/chapter-18')
-    if chapter18.count('<img ') != 5 or '2132483280934949030' not in chapter18:
-        sys.exit('self-test: Year 7 chapter 18 page is wrong')
-    if 'For an instant, I thought Aunt Petunia might say something.' not in chapter18:
-        sys.exit('self-test: Year 7 chapter 18 title is missing')
-    chapter19 = comic_page('year-7/chapter-19')
-    if chapter19.count('<img ') != 5 or '2132849331224895647' not in chapter19:
-        sys.exit('self-test: Year 7 chapter 19 page is wrong')
-    if 'The offer was again put at Potter&#x27;s feet.' not in chapter19:
-        sys.exit('self-test: Year 7 chapter 19 title is missing')
-    chapter20 = comic_page('year-7/chapter-20')
-    if chapter20.count('<img ') != 1 or '2132995126834135075' not in chapter20:
-        sys.exit('self-test: Year 7 chapter 20 page is wrong')
-    if 'It was simply inevitable.' not in chapter20:
-        sys.exit('self-test: Year 7 chapter 20 title is missing')
-    chapter21 = comic_page('year-7/chapter-21')
-    if chapter21.count('<img ') != 6 or '2133263525212496035' not in chapter21:
-        sys.exit('self-test: Year 7 chapter 21 page is wrong')
-    if 'A Malfoid traitor&#x27;s conspiracy to capture a Death Eater.' not in chapter21:
-        sys.exit('self-test: Year 7 chapter 21 title is missing')
-    chapter22 = comic_page('year-7/chapter-22')
-    if chapter22.count('<img ') != 5 or '2133662605386330495' not in chapter22:
-        sys.exit('self-test: Year 7 chapter 22 page is wrong')
-    if 'Crabbe and Goyle ambushed Draconia.' not in chapter22:
-        sys.exit('self-test: Year 7 chapter 22 title is missing')
-    latest = comic_page('year-7/chapter-23')
+        sys.exit('self-test: Year 7 part 6 page is wrong')
+    part9 = comic_page('year-7/part-9')
+    if part9.count('<img ') != 3 or '2129260655135895960' not in part9:
+        sys.exit('self-test: Year 7 part 9 page is wrong')
+    part12 = comic_page('year-7/part-12')
+    if part12.count('<img ') != 7 or '2129621820542251195' not in part12 or 'In his presence' not in part12:
+        sys.exit('self-test: Year 7 part 12 page is wrong')
+    part15 = comic_page('year-7/part-15')
+    if part15.count('<img ') != 2 or '2130788146031796243' not in part15:
+        sys.exit('self-test: Year 7 part 15 page is wrong')
+    if 'At first glance, they&#x27;d seemed quaint enough.' not in part15:
+        sys.exit('self-test: Year 7 part 15 caption is missing')
+    part16 = comic_page('year-7/part-16')
+    if (part16.count('<img ') != 5 or '2131130496427933772' not in part16
+            or 'It was a chair.' not in part16 or '2131130496427933772-3.jpg' not in part16):
+        sys.exit('self-test: Year 7 part 16 page is wrong')
+    part17 = comic_page('year-7/part-17')
+    if (part17.count('<img ') != 5 or '2131420431370399976' not in part17
+            or 'I could see it in Draconia&#x27;s eyes.' not in part17):
+        sys.exit('self-test: Year 7 part 17 page is wrong')
+    part18 = comic_page('year-7/part-18')
+    if part18.count('<img ') != 2 or '2131809613582405714' not in part18:
+        sys.exit('self-test: Year 7 part 18 page is wrong')
+    if 'I saw it in his eyes.' not in part18:
+        sys.exit('self-test: Year 7 part 18 caption is missing')
+    part19 = comic_page('year-7/part-19')
+    if part19.count('<img ') != 5 or '2132483280934949030' not in part19:
+        sys.exit('self-test: Year 7 part 19 page is wrong')
+    if 'For an instant, I thought Aunt Petunia might say something.' not in part19:
+        sys.exit('self-test: Year 7 part 19 caption is missing')
+    part20 = comic_page('year-7/part-20')
+    if part20.count('<img ') != 5 or '2132849331224895647' not in part20:
+        sys.exit('self-test: Year 7 part 20 page is wrong')
+    if 'The offer was again put at Potter&#x27;s feet.' not in part20:
+        sys.exit('self-test: Year 7 part 20 caption is missing')
+    part21 = comic_page('year-7/part-21')
+    if part21.count('<img ') != 1 or '2132995126834135075' not in part21:
+        sys.exit('self-test: Year 7 part 21 page is wrong')
+    if 'It was simply inevitable.' not in part21:
+        sys.exit('self-test: Year 7 part 21 caption is missing')
+    part22 = comic_page('year-7/part-22')
+    if part22.count('<img ') != 6 or '2133263525212496035' not in part22:
+        sys.exit('self-test: Year 7 part 22 page is wrong')
+    if 'A Malfoid traitor&#x27;s conspiracy to capture a Death Eater.' not in part22:
+        sys.exit('self-test: Year 7 part 22 caption is missing')
+    part23 = comic_page('year-7/part-23')
+    if part23.count('<img ') != 5 or '2133662605386330495' not in part23:
+        sys.exit('self-test: Year 7 part 23 page is wrong')
+    if 'Crabbe and Goyle ambushed Draconia.' not in part23:
+        sys.exit('self-test: Year 7 part 23 caption is missing')
+    latest = comic_page('year-7/part-24')
     if latest.count('<img ') != 5 or '2134722664136593884' not in latest:
-        sys.exit('self-test: the newest Year 7 chapter page is wrong')
+        sys.exit('self-test: the newest Year 7 part page is wrong')
     if 'McGonagall thought that consequences would matter to me, anymore.' not in latest:
-        sys.exit('self-test: the newest chapter title is missing')
+        sys.exit('self-test: the newest Year 7 caption is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
+    if 'href="../../year-7/part-23/"' not in latest:
+        sys.exit('self-test: Year 7 part 24 does not continue from Year 7 part 23')
     part1 = comic_page('year-7/part-1')
-    if part1.count('<img ') != 20 or '2129667276593045831' not in part1:
+    if part1.count('<img ') != 4 or '2127616442094825816' not in part1:
         sys.exit('self-test: Year 7 part 1 page is wrong')
     if 'needs_review' in part1 or 'not yet placed' in part1.lower():
         sys.exit('self-test: Year 7 part 1 is marked for review or held aside')
     if 'href="../../year-6/part-9/"' not in part1 or 'href="../../year-7/part-2/"' not in part1:
         sys.exit('self-test: Year 7 part 1 is not between Year 6 part 9 and Year 7 part 2')
-    part2 = comic_page('year-7/part-2')
-    if part2.count('<img ') != 18 or '2129668779106025621' not in part2:
-        sys.exit('self-test: Year 7 part 2 page is wrong')
-    if 'needs_review' in part2 or 'not yet placed' in part2.lower():
-        sys.exit('self-test: Year 7 part 2 is marked for review or held aside')
-    if 'href="../../year-7/part-1/"' not in part2 or 'href="../../year-7/part-3/"' not in part2:
-        sys.exit('self-test: Year 7 part 2 does not continue into Year 7 part 3')
-    part3 = comic_page('year-7/part-3')
-    if part3.count('<img ') != 20 or '2131452624855568445' not in part3:
-        sys.exit('self-test: Year 7 part 3 page is wrong')
-    if 'needs_review' in part3 or 'not yet placed' in part3.lower():
-        sys.exit('self-test: Year 7 part 3 is marked for review or held aside')
-    if 'href="../../year-7/part-2/"' not in part3 or 'href="../../year-7/part-4/"' not in part3:
-        sys.exit('self-test: Year 7 part 3 is not between Year 7 part 2 and Year 7 part 4')
     part4 = comic_page('year-7/part-4')
-    if part4.count('<img ') != 20 or '2134791403909624234' not in part4:
+    if (part4.count('<img ') != 1 or '2129667276593045831-17.jpg' not in part4
+            or '2129667276593045831' not in part4):
         sys.exit('self-test: Year 7 part 4 page is wrong')
     if 'needs_review' in part4 or 'not yet placed' in part4.lower():
         sys.exit('self-test: Year 7 part 4 is marked for review or held aside')
-    if 'href="../../year-7/part-3/"' not in part4 or 'href="../../year-7/chapter-1/"' not in part4:
-        sys.exit('self-test: Year 7 part 4 does not continue into Year 7 chapter 1')
+    if 'href="../../year-7/part-3/"' not in part4 or 'href="../../year-7/part-5/"' not in part4:
+        sys.exit('self-test: Year 7 part 4 is not between Year 7 part 3 and Year 7 part 5')
+    part8 = comic_page('year-7/part-8')
+    if part8.count('<img ') != 1 or '2129171435646034415' not in part8:
+        sys.exit('self-test: Year 7 part 8 page is wrong')
+    part11 = comic_page('year-7/part-11')
+    if part11.count('<img ') != 1 or '2129433847913726059' not in part11:
+        sys.exit('self-test: Year 7 part 11 page is wrong')
     pace = next((s for s in d['series'] if s['id'] == 'dapacemdomines-malfoid-comics'), None)
     if pace is None:
         sys.exit('self-test: DaPacemDomine comics series is missing')
