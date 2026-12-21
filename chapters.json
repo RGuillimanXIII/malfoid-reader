@@ -6418,9 +6418,19 @@
      "date": "2026-12-16",
      "title": "Year 4, Chapter 36",
      "summary": "Posted 2026-12-16."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 37,
+     "post_ids": [
+      "2135087916741198318"
+     ],
+     "date": "2026-12-21",
+     "title": "Year 4, Chapter 37",
+     "summary": "Posted 2026-12-21."
     }
    ],
-   "newest_post_id": "2133258676857360703",
+   "newest_post_id": "2135087916741198318",
    "posts_cache": {
     "2108657501407433152": {
      "created_at": "2026-10-09T20:34:59.000Z",
@@ -6862,6 +6872,12 @@
      "year": 4,
      "chapter": 36,
      "caption": "Year 4, Chapter 36"
+    },
+    "2135087916741198318": {
+     "created_at": "2026-12-21T19:00:02.000Z",
+     "year": 4,
+     "chapter": 37,
+     "caption": "Year 4, Chapter 37"
     }
    },
    "skipped": {
