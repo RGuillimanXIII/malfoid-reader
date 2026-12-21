@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="canonical" href="{{canonical}}">
+<meta http-equiv="refresh" content="0; url={{target}}">
+<script>
+(function () {
+  var h = location.hash || '';
+  var oldId = {{old_id}};
+  var newId = {{new_id}};
+  if (h === '#' + oldId) h = '#' + newId;
+  else if (h.indexOf('#' + oldId + '-') === 0) h = '#' + newId + '-' + h.substring(oldId.length + 2);
+  location.replace('{{target}}' + h);
+}());
+</script>
+</head>
+<body>
+<p><a href="{{target}}">{{title}}</a></p>
+</body>
+</html>

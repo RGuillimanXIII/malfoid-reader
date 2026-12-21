@@ -1,0 +1,10 @@
+{
+  "arc": "the-half-blood-horrors",
+  "kind": "extract",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Extract title",
+  "summary": "Short caption for the contents page."
+}

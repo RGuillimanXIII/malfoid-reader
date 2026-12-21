@@ -1,0 +1,7 @@
+<script>
+(function () {
+  var map = {{map}};
+  var h = (location.hash || "").replace(/^#/, "");
+  if (Object.prototype.hasOwnProperty.call(map, h)) location.replace(map[h]);
+}());
+</script>

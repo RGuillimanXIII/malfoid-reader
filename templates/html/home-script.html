@@ -1,0 +1,13 @@
+<script>
+(function () {
+  var h = location.hash;
+  if (!h) return;
+  var m = /^#c(\d+)$/.exec(h);
+  if (h === '#book1' || h === '#book2' || m || h === '#love-at-second-sight' || h.indexOf('#love-at-second-sight-') === 0) {
+    if (h === '#book1') h = '#love-at-second-sight-book1';
+    else if (h === '#book2') h = '#love-at-second-sight-book2';
+    else if (m) h = '#love-at-second-sight-c-' + m[1];
+    location.replace('love-at-second-sight/' + h);
+  }
+}());
+</script>

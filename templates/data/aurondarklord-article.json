@@ -1,0 +1,13 @@
+{
+  "arc": "the-half-blood-horrors",
+  "kind": "article",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Official article title",
+  "article_title": "Official article title",
+  "article_id": "ARTICLE_ID",
+  "article_url": "https://x.com/i/article/ARTICLE_ID",
+  "cover_url": "https://pbs.twimg.com/media/COVER.jpg"
+}

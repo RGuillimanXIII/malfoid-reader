@@ -1,0 +1,15 @@
+{
+  "arc": "book1",
+  "chapter": 18,
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Chapter 18",
+  "summary": "Short caption for the contents page.",
+  "text": "Announcement caption only. Never the article body.",
+  "article_title": "Love at Second Sight Chapter 18",
+  "article_id": "ARTICLE_ID",
+  "article_url": "https://x.com/i/article/ARTICLE_ID",
+  "cover_url": "https://pbs.twimg.com/media/COVER.jpg"
+}

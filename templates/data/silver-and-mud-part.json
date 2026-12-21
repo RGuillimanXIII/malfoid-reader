@@ -1,0 +1,10 @@
+{
+  "arc": "parts",
+  "part": "24",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Part 24",
+  "summary": "Posted YYYY-MM-DD."
+}

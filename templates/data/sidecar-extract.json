@@ -1,0 +1,14 @@
+{
+  "POST_ID": {
+    "text_source": "note_tweet",
+    "heading": "",
+    "body_offset": 0,
+    "text": "Full extract text.",
+    "quoted_post_id": null,
+    "edit_history_post_ids": [
+      "POST_ID"
+    ],
+    "entities_urls": [],
+    "media": []
+  }
+}

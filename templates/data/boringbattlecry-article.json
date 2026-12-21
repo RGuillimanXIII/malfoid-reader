@@ -1,0 +1,13 @@
+{
+  "arc": "full-circle",
+  "kind": "article",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Full Circle, Part Three",
+  "article_title": "Full Circle, Part Three",
+  "article_id": "ARTICLE_ID",
+  "article_url": "https://x.com/i/article/ARTICLE_ID",
+  "cover_url": "https://pbs.twimg.com/media/COVER.jpg"
+}

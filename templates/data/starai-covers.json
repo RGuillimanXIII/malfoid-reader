@@ -1,0 +1,10 @@
+{
+  "arc": "issue-001",
+  "part": "0",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Covers",
+  "summary": "Short caption, not a prose retelling."
+}

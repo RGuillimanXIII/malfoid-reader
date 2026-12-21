@@ -1,0 +1,9 @@
+{
+  "arc": "pages",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Caption used as the page title",
+  "slug": "caption-used-as-the-page-title"
+}

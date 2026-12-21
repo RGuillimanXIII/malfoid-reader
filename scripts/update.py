@@ -69,10 +69,17 @@ Usage:
       that records the build. The next rebuild refreshes it. See
       home_preview_version.
       Other series are left unchanged.
+      Pages are rendered from templates/html, templates/listings, and the
+      JSON entry shapes in templates/data. See templates/README.md.
       404.html is the GitHub Pages missing-path page. Pages serves that one
       file for a missing URL at any depth, so the stylesheet and the home
       link are root-relative (/malfoid-reader/assets/style.css and
       /malfoid-reader/), not paths relative to the missing URL.
+  python3 scripts/update.py --list-templates
+      Print every file under templates/.
+  python3 scripts/update.py --entry-template NAME
+      Print one JSON entry template from templates/data, such as
+      flirt-chapter or harrydraconia-part.
   python3 scripts/update.py --og
       Redraw every series link-preview image, then rebuild the pages.
   python3 scripts/update.py --fetch-media
@@ -226,8 +233,64 @@ import argparse, hashlib, html, json, os, re, shutil, struct, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'chapters.json')
 INDEX = os.path.join(ROOT, 'index.html')
+TEMPLATES = os.path.join(ROOT, 'templates')
 DEFAULT_PAGES = 'https://rguillimanxiii.github.io/malfoid-reader/'
 DEFAULT_REPO = 'https://github.com/RGuillimanXIII/malfoid-reader'
+_TEMPLATE_CACHE = {}
+_PLACEHOLDER_RE = re.compile(r'\{\{([A-Za-z0-9_]+)\}\}')
+
+
+def load_template(rel, keep_newline=True):
+    """Read one file under templates/. Fragment files drop a final newline."""
+    key = (rel, keep_newline)
+    cached = _TEMPLATE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    path = os.path.join(TEMPLATES, *rel.split('/'))
+    if not os.path.isfile(path):
+        sys.exit('missing template %s' % rel)
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    if not keep_newline and text.endswith('\n'):
+        text = text[:-1]
+    _TEMPLATE_CACHE[key] = text
+    return text
+
+
+def fill_template(rel, keep_newline=True, **values):
+    """Replace {{name}} placeholders in one pass. Values are not re-scanned."""
+    text = load_template(rel, keep_newline=keep_newline)
+
+    def repl(match):
+        name = match.group(1)
+        if name not in values:
+            sys.exit('template %s missing %s' % (rel, name))
+        return str(values[name])
+
+    return _PLACEHOLDER_RE.sub(repl, text)
+
+
+def list_templates():
+    """Print every template path, relative to templates/."""
+    rows = []
+    for folder, _dirs, names in os.walk(TEMPLATES):
+        for name in names:
+            path = os.path.join(folder, name)
+            rows.append(os.path.relpath(path, TEMPLATES))
+    for rel in sorted(rows):
+        print(rel)
+
+
+def print_entry_template(name):
+    """Print one canonical JSON entry or sidecar template."""
+    rel = name if name.endswith('.json') else (name + '.json')
+    if '/' not in rel:
+        rel = 'data/' + rel
+    path = os.path.join(TEMPLATES, *rel.split('/'))
+    if not os.path.isfile(path):
+        sys.exit('unknown entry template %s' % name)
+    with open(path, encoding='utf-8') as f:
+        sys.stdout.write(f.read())
 
 ARTICLE_TITLE_RE = re.compile(r'Love\s+at\s+Second\s+Sight\s+Chapter\s+(\d+)\s*$', re.I)
 ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\d+)', re.I)
@@ -1733,73 +1796,9 @@ GLOSS_MARK = '/* translation gloss */\n'
 # Tap toggles the tooltip. Hover is CSS, and only for a fine pointer, so a
 # phone tap does not leave a sticky hover. Keyboard focus uses :focus-visible.
 # ES5 so an older phone can still open the translation.
-GLOSS_SCRIPT = '''<script>
-(function () {
-  var terms = document.querySelectorAll('.gloss-term');
-  function tipOf(btn) {
-    var id = btn.getAttribute('aria-describedby');
-    return id ? document.getElementById(id) : null;
-  }
-  function place(btn) {
-    var tip = tipOf(btn);
-    if (!tip) return;
-    tip.style.left = '0px';
-    tip.style.top = '';
-    tip.style.bottom = '';
-    var pad = 8;
-    var r = tip.getBoundingClientRect();
-    if (r.right > window.innerWidth - pad)
-      tip.style.left = Math.round(window.innerWidth - pad - r.right) + 'px';
-    r = tip.getBoundingClientRect();
-    if (r.left < pad) {
-      var left = parseFloat(tip.style.left || '0');
-      tip.style.left = Math.round(left + (pad - r.left)) + 'px';
-    }
-    r = tip.getBoundingClientRect();
-    if (r.top < pad) {
-      tip.style.bottom = 'auto';
-      tip.style.top = 'calc(100% + .4rem)';
-    }
-  }
-  function closeAll() {
-    for (var i = 0; i < terms.length; i++)
-      terms[i].setAttribute('aria-expanded', 'false');
-  }
-  for (var i = 0; i < terms.length; i++) {
-    (function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        var open = btn.getAttribute('aria-expanded') === 'true';
-        closeAll();
-        if (open) {
-          if (e.detail !== 0) btn.blur();
-          return;
-        }
-        btn.setAttribute('aria-expanded', 'true');
-        place(btn);
-      });
-      btn.addEventListener('mouseenter', function () { place(btn); });
-      btn.addEventListener('focus', function () { place(btn); });
-    })(terms[i]);
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return;
-    closeAll();
-    var active = document.activeElement;
-    if (active && active.classList && active.classList.contains('gloss-term'))
-      active.blur();
-  });
-  document.addEventListener('click', function (e) {
-    var node = e.target;
-    while (node && node !== document) {
-      if (node.classList && node.classList.contains('gloss')) return;
-      node = node.parentNode;
-    }
-    closeAll();
-  });
-})();
-</script>
-'''
+GLOSS_SCRIPT = load_template('html/gloss-script.html')
+HOME_SCRIPT = load_template('html/home-script.html')
+EMBED_SCRIPT = load_template('html/embed-script.html')
 
 
 def entities_of(p):
@@ -4057,7 +4056,9 @@ def description_paragraphs(text, css_class):
     chunks = [chunk.strip() for chunk in re.split(r'\n[ \t]*\n', raw)] if raw else ['']
     chunks = [chunk for chunk in chunks if chunk] or ['']
     return ''.join(
-        '<p class="%s">%s</p>' % (css_class, description_html(chunk))
+        fill_template(
+            'html/description-paragraph.html', keep_newline=False,
+            css_class=css_class, html=description_html(chunk))
         for chunk in chunks)
 
 
@@ -4180,12 +4181,9 @@ def entry_redirect_script(series, kinds=None):
         mapping[aid] = slug + '/'
     if not mapping:
         return ''
-    return (
-        '<script>\n(function () {\n  var map = %s;\n'
-        '  var h = (location.hash || "").replace(/^#/, "");\n'
-        '  if (Object.prototype.hasOwnProperty.call(map, h)) location.replace(map[h]);\n'
-        '}());\n</script>\n'
-        % json.dumps(mapping, sort_keys=True, ensure_ascii=True))
+    return fill_template(
+        'html/entry-redirect-script.html',
+        map=json.dumps(mapping, sort_keys=True, ensure_ascii=True))
 
 
 def media_src(path, prefix):
@@ -4198,31 +4196,34 @@ def letter_media_html(item, prefix='', figure_class='letter-media', loading='laz
     alt = item.get('alt_text') or ''
     width = item.get('width')
     height = item.get('height')
+    size = ''
+    if width:
+        size += ' width="%s"' % esc(str(width))
+    if height:
+        size += ' height="%s"' % esc(str(height))
     if item.get('type') == 'video':
         poster = (item.get('poster') or {}).get('file') or ''
-        tag = '<video controls preload="none" playsinline'
-        if poster:
-            tag += ' poster="%s"' % esc(media_src(poster, prefix))
-        if width:
-            tag += ' width="%s"' % esc(str(width))
-        if height:
-            tag += ' height="%s"' % esc(str(height))
-        tag += '><source src="%s" type="video/mp4"></video>' % esc(media_src(item.get('file') or '', prefix))
-        return '<figure class="%s">%s</figure>' % (figure_class, tag)
-    img = '<img src="%s" alt="%s"' % (esc(media_src(item.get('file') or '', prefix)), esc(alt))
-    if width:
-        img += ' width="%s"' % esc(str(width))
-    if height:
-        img += ' height="%s"' % esc(str(height))
+        poster_attr = (' poster="%s"' % esc(media_src(poster, prefix))) if poster else ''
+        return fill_template(
+            'html/letter-video.html', keep_newline=False,
+            figure_class=figure_class, poster=poster_attr, size=size,
+            src=esc(media_src(item.get('file') or '', prefix)))
     if loading not in ('lazy', 'eager'):
         loading = 'lazy'
-    img += ' loading="%s" decoding="async">' % loading
+    img = fill_template(
+        'html/letter-image-tag.html', keep_newline=False,
+        src=esc(media_src(item.get('file') or '', prefix)), alt=esc(alt),
+        size=size, loading=loading)
     link = item.get('x_media_permalink')
     if link:
-        inner = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(link), img)
+        inner = fill_template(
+            'html/letter-image-link.html', keep_newline=False,
+            href=esc(link), img=img)
     else:
         inner = img
-    return '<figure class="%s">%s</figure>' % (figure_class, inner)
+    return fill_template(
+        'html/letter-image.html', keep_newline=False,
+        figure_class=figure_class, inner=inner)
 
 
 def comic_alt(series, ch, item):
@@ -4254,8 +4255,8 @@ READER_GLYPHS = {
 
 
 def reader_glyph(kind):
-    return ('<svg class="reader-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">%s</svg>'
-            % READER_GLYPHS[kind])
+    return fill_template(
+        'html/reader-glyph.html', keep_newline=False, path=READER_GLYPHS[kind])
 
 
 def reader_control(kind, href, tab):
@@ -4264,17 +4265,20 @@ def reader_control(kind, href, tab):
     icon = reader_glyph(kind)
     extra = ' tabindex="-1"' if tab else ''
     if href:
-        return ('<a class="reader-btn" data-nav="%s" href="%s" aria-label="%s" title="%s"%s>%s</a>'
-                % (kind, esc(href), esc(label), esc(label), extra, icon))
-    return ('<button type="button" class="reader-btn" data-nav="%s" aria-label="%s" title="%s" disabled%s>%s</button>'
-            % (kind, esc(label), esc(label), extra, icon))
+        return fill_template(
+            'html/reader-control-link.html', keep_newline=False,
+            kind=kind, href=esc(href), label=esc(label), extra=extra, icon=icon)
+    return fill_template(
+        'html/reader-control-disabled.html', keep_newline=False,
+        kind=kind, label=esc(label), extra=extra, icon=icon)
 
 
 def reader_bar(index, total, links, bottom, series_href=''):
     cls = 'reader-bar reader-bar-bottom' if bottom else 'reader-bar'
     hidden = ' aria-hidden="true"' if bottom else ''
-    count = '<span class="reader-count" aria-label="Image %d of %d">%d / %d</span>' % (
-        index, total, index, total)
+    count = fill_template(
+        'html/reader-count-image.html', keep_newline=False,
+        index=index, total=total)
     parts = []
     if series_href:
         parts.append(reader_control('series-exit', series_href, bottom))
@@ -4285,21 +4289,26 @@ def reader_bar(index, total, links, bottom, series_href=''):
         reader_control('image-next', links['image-next'], bottom),
         reader_control('chapter-next', links['chapter-next'], bottom),
     ])
-    return '<nav class="%s" aria-label="Reader controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
+    return fill_template(
+        'html/reader-bar-comic.html', keep_newline=False,
+        cls=cls, hidden=hidden, controls=''.join(parts))
 
 
 def chapter_nav_bar(prev_href, next_href, index, total, bottom):
     """Previous and next chapter, with the position between them."""
     cls = 'reader-bar reader-bar-bottom' if bottom else 'reader-bar'
     hidden = ' aria-hidden="true"' if bottom else ''
-    count = '<span class="reader-count" aria-label="Chapter %d of %d">%d / %d</span>' % (
-        index, total, index, total)
+    count = fill_template(
+        'html/reader-count-chapter.html', keep_newline=False,
+        index=index, total=total)
     parts = [
         reader_control('chapter-prev', prev_href, bottom),
         count,
         reader_control('chapter-next', next_href, bottom),
     ]
-    return '<nav class="%s" aria-label="Chapter controls"%s>%s</nav>' % (cls, hidden, ''.join(parts))
+    return fill_template(
+        'html/reader-bar-text.html', keep_newline=False,
+        cls=cls, hidden=hidden, controls=''.join(parts))
 
 
 def comic_page_media(ch, side):
@@ -4343,7 +4352,7 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
         _ch, _label, nxt_slug = nxt
         chapter_next = prefix + nxt_slug + '/'
         next_first = chapter_next + '#panel-1'
-    lines = ['<div class="comic">']
+    frames = []
     for index, item in enumerate(media, start=1):
         shown = dict(item)
         shown['alt_text'] = comic_alt(series, ch, item)
@@ -4366,32 +4375,36 @@ def comic_entry_lines(series, ch, slug, prev, nxt, side):
             'image-next': image_next,
             'chapter-next': chapter_next,
         }
-        lines.append(
-            '<section class="comic-frame" id="panel-%d" tabindex="-1" aria-label="Image %d of %d">'
-            % (index, index, total))
-        lines.append(reader_bar(index, total, links, False, prefix))
-        lines.append(letter_media_html(shown, prefix, figure, 'eager' if index == 1 else 'lazy'))
-        lines.append(reader_bar(index, total, links, True, prefix))
-        lines.append('</section>')
-    lines.append('</div>')
+        frames.append(fill_template(
+            'html/comic-frame.html', keep_newline=False,
+            index=index, total=total,
+            bar_top=reader_bar(index, total, links, False, prefix),
+            figure=letter_media_html(shown, prefix, figure, 'eager' if index == 1 else 'lazy'),
+            bar_bottom=reader_bar(index, total, links, True, prefix)))
     handle = credit_username(series, ch)
     lost = bool(ch.get('lost_post'))
     source = status_source(media) if lost else None
     foot = []
     if not lost:
-        foot = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
-                % (esc(handle), esc(pid)) for pid in ids]
+        foot = [fill_template(
+            'html/orig-link.html', keep_newline=False,
+            href=esc('https://x.com/%s/status/%s' % (handle, pid)),
+            label='Original post on X') for pid in ids]
     elif source:
         user, pid = source
-        foot.append(
-            '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Source post on X</a>'
-            % (esc(user), esc(pid)))
-    foot.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
-    lines.append('<p class="orig">%s</p>' % ' · '.join(foot))
+        foot.append(fill_template(
+            'html/orig-link.html', keep_newline=False,
+            href=esc('https://x.com/%s/status/%s' % (user, pid)),
+            label='Source post on X'))
+    foot.append(fill_template(
+        'html/series-link.html', keep_newline=False,
+        href=esc(prefix), title=esc(series['title'])))
     note = archive_note_html(ch, chapter_arc(series, ch), source)
-    if note:
-        lines.append(note)
-    return '\n'.join(lines)
+    return fill_template(
+        'html/comic-page-body.html', keep_newline=False,
+        frames='\n'.join(frames) + '\n',
+        links=' · '.join(foot),
+        note=('\n' + note) if note else '')
 
 
 def chapter_arc(series, ch):
@@ -4449,11 +4462,14 @@ def archive_note_html(ch, arc, source=None):
     who = (arc or {}).get('credit_username') or ''
     if not who:
         sys.exit('archive note has no account')
-    link = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(url), esc(label))
+    link = fill_template(
+        'html/orig-link.html', keep_newline=False, href=esc(url), label=esc(label))
     if ch.get('lost_post') and source:
         user, pid = source
-        post = ('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">@%s</a>'
-                % (esc(user), esc(pid), esc(user)))
+        post = fill_template(
+            'html/orig-link.html', keep_newline=False,
+            href=esc('https://x.com/%s/status/%s' % (user, pid)),
+            label='@' + esc(user))
         text = ('The @%s account was suspended, and this post\'s id was not recovered. '
                 'This image was re-shared by %s.' % (esc(who), post))
     elif ch.get('lost_post'):
@@ -4462,7 +4478,7 @@ def archive_note_html(ch, arc, source=None):
     else:
         text = ('The @%s account was suspended. These images are from %s.'
                 % (esc(who), link))
-    return '<p class="orig">%s</p>' % text
+    return fill_template('html/archive-note.html', keep_newline=False, text=text)
 
 
 def kept_translations(previous, text):
@@ -4556,12 +4572,9 @@ def gloss_html(text, translations):
     for n, (start, end, en) in enumerate(spans, 1):
         parts.append(esc(text[cursor:start]))
         gid = 'gloss-%d' % n
-        parts.append(
-            '<span class="gloss">'
-            '<button type="button" class="gloss-term" lang="fr" '
-            'aria-expanded="false" aria-describedby="%s">%s</button>'
-            '<span id="%s" lang="en" role="tooltip" class="gloss-tip">%s</span>'
-            '</span>' % (gid, esc(text[start:end]), gid, esc(en)))
+        parts.append(fill_template(
+            'html/gloss.html', keep_newline=False,
+            gid=gid, fr=esc(text[start:end]), en=esc(en)))
         cursor = end
     parts.append(esc(text[cursor:]))
     return ''.join(parts)
@@ -4602,35 +4615,38 @@ def extracted_entry_lines(series, ch, slug, prev, nxt, side, index, total):
     prefix = '../' * entry_depth(slug)
     prev_href = neighbor_page_href(series, prev, prefix)
     next_href = neighbor_page_href(series, nxt, prefix)
-    lines = [chapter_nav_bar(prev_href, next_href, index, total, False)]
-    lines.append('<div class="letter">%s</div>' % gloss_html(body, entry_translations(side, ch)))
-    for item in media:
-        lines.append(letter_media_html(item, prefix))
-    lines.append(chapter_nav_bar(prev_href, next_href, index, total, True))
+    media_html = ''
+    if media:
+        media_html = '\n'.join(letter_media_html(item, prefix) for item in media) + '\n'
     handle = series['author']['username']
-    links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
-             % (esc(handle), esc(str(ch['post_ids'][0])))]
-    links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
-    lines.append('<p class="orig">%s</p>' % ' · '.join(links))
-    return '\n'.join(lines)
+    links = [
+        fill_template(
+            'html/orig-link.html', keep_newline=False,
+            href=esc('https://x.com/%s/status/%s' % (handle, str(ch['post_ids'][0]))),
+            label='Original post on X'),
+        fill_template(
+            'html/series-link.html', keep_newline=False,
+            href=esc(prefix), title=esc(series['title'])),
+    ]
+    return fill_template(
+        'html/text-page-body.html', keep_newline=False,
+        nav_top=chapter_nav_bar(prev_href, next_href, index, total, False),
+        letter=gloss_html(body, entry_translations(side, ch)),
+        media=media_html,
+        nav_bottom=chapter_nav_bar(prev_href, next_href, index, total, True),
+        links=' · '.join(links))
 
 
 def reader_footer(series, prof, handle, takedown, depth):
     """depth 0 is the series page. An entry page is nested that many directories deeper."""
     all_href = '../' * (depth + 1)
+    values = dict(
+        title=esc(series['title']), prof=esc(prof), handle=esc(handle),
+        all_href=esc(all_href), takedown=takedown)
     if series.get('permission_url'):
-        return ('This is an unofficial fan reading list of %s by '
-                '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
-                'The letters are <a href="%s" target="_blank" rel="noopener">shown with the author\'s permission</a>. '
-                'The words and images belong to the author. Please read, like, and repost them on X. '
-                '<a href="%s">All series</a>. %s'
-                % (esc(series['title']), esc(prof), esc(handle),
-                   esc(series['permission_url']), esc(all_href), takedown))
-    return ('This is an unofficial fan reading list of %s by '
-            '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
-            'The words and images belong to the author. Please read, like, and repost them on X. '
-            '<a href="%s">All series</a>. %s'
-            % (esc(series['title']), esc(prof), esc(handle), esc(all_href), takedown))
+        values['permission_url'] = esc(series['permission_url'])
+        return fill_template('html/footer-permission.html', keep_newline=False, **values)
+    return fill_template('html/footer-plain.html', keep_newline=False, **values)
 
 
 ENTRY_DIR_RE = re.compile(r'^(?:part|year|chapter|entry)-[a-z0-9-]+$')
@@ -4707,52 +4723,64 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
     linked = paged or chapter_kind(series, ch) == 'extract'
     # #s1 … on the old Karla page, in this same in-universe order.
     if shorts:
-        block.append('<span id="s%s"></span>' % esc(label))
-    block.append('<article class="short" id="%s">' % esc(aid))
+        block.append(fill_template(
+            'listings/shorts-anchor.html', keep_newline=False, id='s' + esc(label)))
+    inner = []
     if linked:
         slug = entry_slug(series, ch, label)
-        if comic_snippets(series):
-            block.append('<h4><a href="%s">%s</a></h4>' % (
-                esc(slug + '/'), esc(ch['title'])))
-        elif str(ch.get('part')) == '0':
-            block.append('<h4><a href="%s">%s</a></h4>' % (
-                esc(slug + '/'), esc(ch['title'])))
+        href = esc(slug + '/')
+        if comic_snippets(series) or str(ch.get('part')) == '0':
+            inner.append(fill_template(
+                'listings/heading-linked-title.html', keep_newline=False,
+                href=href, title=esc(ch['title'])))
         else:
-            block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
-                esc(slug + '/'), esc(label), esc(ch['title'])))
+            inner.append(fill_template(
+                'listings/heading-linked-numbered.html', keep_newline=False,
+                href=href, label=esc(label), title=esc(ch['title'])))
     else:
-        block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
+        inner.append(fill_template(
+            'listings/heading-numbered.html', keep_newline=False,
+            label=esc(label), title=esc(ch['title'])))
     if ch.get('summary') and not (comic_snippets(series) and caption_repeats_title(ch.get('title'), ch.get('summary'))):
-        block.append('<p class="sum">%s</p>' % esc(ch['summary']))
+        inner.append(fill_template(
+            'listings/summary.html', keep_newline=False, summary=esc(ch['summary'])))
     if linked:
-        pass
+        kind = 'paged' if paged else 'extract'
     elif chapter_kind(series, ch) == 'embed':
+        kind = 'embed'
         for pid in ch['post_ids']:
-            block.append(embed_html(series, ch, pid))
-        links = [
-            '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
-            % (esc(handle), ch['post_ids'][0]),
-            '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
-            '<a href="#top">top</a>']
+            inner.append(embed_html(series, ch, pid))
+        shorts_bit = ''
         if shorts:
-            links.insert(-1, '<a href="#s%s">#s%s</a>' % (esc(label), esc(label)))
-        block.append('<p class="orig">%s</p>' % ' · '.join(links))
+            shorts_bit = ' · <a href="#s%s">#s%s</a>' % (esc(label), esc(label))
+        inner.append(fill_template(
+            'html/orig-paragraph.html', keep_newline=False,
+            text=fill_template(
+                'listings/embed-links.html', keep_newline=False,
+                post_url=esc('https://x.com/%s/status/%s' % (handle, ch['post_ids'][0])),
+                aid=esc(aid), label=esc(label), shorts=shorts_bit)))
     else:
+        kind = 'article'
         read_id = progress_key(series, ch)
-        block.append(article_card_html(ch, label, read_id))
-        links = []
+        inner.append(article_card_html(ch, label, read_id))
         article_url = ch.get('article_url') or (
             ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
         read_attr = (' data-read="%s"' % esc(read_id)) if article_url else ''
+        article_link = ''
         if article_url:
-            links.append('<a href="%s" target="_blank" rel="noopener"%s>Open article on X</a>'
-                         % (esc(article_url), read_attr))
-        links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
-                     % (esc(handle), ch['post_ids'][0]))
-        links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
-        links.append('<a href="#top">top</a>')
-        block.append('<p class="orig">%s</p>' % ' · '.join(links))
-    block.append('</article>')
+            article_link = fill_template(
+                'listings/article-open.html', keep_newline=False,
+                article_url=esc(article_url), read_attr=read_attr)
+        inner.append(fill_template(
+            'html/orig-paragraph.html', keep_newline=False,
+            text=fill_template(
+                'listings/article-links.html', keep_newline=False,
+                article_link=article_link,
+                post_url=esc('https://x.com/%s/status/%s' % (handle, ch['post_ids'][0])),
+                aid=esc(aid), label=esc(label))))
+    block.append(fill_template(
+        'listings/%s.html' % kind, keep_newline=False,
+        aid=esc(aid), body='\n'.join(inner)))
 
 
 def listing_html(series):
@@ -4772,7 +4800,7 @@ def listing_html(series):
             continue
         shown += len(items)
         dom = arc_dom_id(sid, a['id'])
-        block = ['<section class="arc" id="%s">' % esc(dom)]
+        block = []
         groups = letter_subsection_groups(series, items)
         if groups:
             # The arc id stays so an old #silver-and-mud-parts hash still lands.
@@ -4782,33 +4810,43 @@ def listing_html(series):
                 sub_id = (sub or {}).get('id') or a['id']
                 sub_dom = arc_dom_id(sid, sub_id)
                 style = '' if i == 0 else ' style="margin-top:2.2rem"'
-                block.append('<h3 class="arc-title" id="%s"%s>%s</h3>' % (
-                    esc(sub_dom), style, esc(title)))
+                block.append(fill_template(
+                    'listings/arc-title-id.html', keep_newline=False,
+                    dom=esc(sub_dom), style=style, title=esc(title)))
                 first_label = entry_label(series, chs[0], pos)
                 last_label = entry_label(series, chs[-1], pos)
                 span = first_label if first_label == last_label else '%s–%s' % (first_label, last_label)
-                inner.append('<a class="btn" href="#%s">%s <span class="c">%s</span></a>' % (
-                    esc(sub_dom), esc(title), esc(span)))
+                inner.append(fill_template(
+                    'listings/jump-link.html', keep_newline=False,
+                    dom=esc(sub_dom), title=esc(title), span=esc(span)))
                 for ch in chs:
                     append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged)
         else:
             # The old Karla page used the bare arc id (#prologue, #summer, ...).
             if shorts:
-                block.append('<span id="%s"></span>' % esc(a['id']))
-            block.append('<h3 class="arc-title">%s</h3>' % esc(a['title']))
+                block.append(fill_template(
+                    'listings/shorts-anchor.html', keep_newline=False, id=esc(a['id'])))
+            block.append(fill_template(
+                'listings/arc-title.html', keep_newline=False, title=esc(a['title'])))
             if a.get('blurb'):
-                block.append('<p class="sub">%s</p>' % esc(a['blurb']))
+                block.append(fill_template(
+                    'listings/arc-blurb.html', keep_newline=False, blurb=esc(a['blurb'])))
             first_label = entry_label(series, items[0], pos)
             last_label = entry_label(series, items[-1], pos)
-            inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
-                esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
+            inner.append(fill_template(
+                'listings/jump-link.html', keep_newline=False,
+                dom=esc(dom), title=esc(a['title']),
+                span=esc('%s–%s' % (first_label, last_label))))
             for ch in items:
                 append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged)
-        block.append('</section>')
-        blocks.append('\n'.join(block))
+        blocks.append(fill_template(
+            'listings/arc.html', keep_newline=False,
+            dom=esc(dom), inner='\n'.join(block)))
     nav = ''
     if len(inner) > 1:
-        nav = '<nav class="jump" aria-label="%s">\n  %s\n  </nav>' % (esc(series['title']), '\n  '.join(inner))
+        nav = fill_template(
+            'listings/jump.html', keep_newline=False,
+            title=esc(series['title']), links='\n  '.join(inner))
     return nav, '\n'.join(blocks), shown
 
 
@@ -4848,19 +4886,8 @@ def external_redirect(url, link_text):
         sys.exit('unsafe redirect url')
     if any(ch in link_text for ch in '"<>'):
         sys.exit('unsafe redirect label')
-    return (
-        '<!doctype html>\n'
-        '<html lang="en">\n'
-        '<head>\n'
-        '<meta charset="utf-8">\n'
-        '<meta http-equiv="refresh" content="0; url=%s">\n'
-        '<title>Redirecting</title>\n'
-        '<script>location.replace("%s");</script>\n'
-        '</head>\n'
-        '<body>\n'
-        '<p><a href="%s">%s</a></p>\n'
-        '</body>\n'
-        '</html>\n' % (url, url, url, link_text))
+    return fill_template(
+        'html/external-redirect.html', url=url, link_text=link_text)
 
 
 def alias_redirect(series, old_id, root):
@@ -4869,31 +4896,13 @@ def alias_redirect(series, old_id, root):
         sys.exit('former path is not a safe page path: %s' % old_id)
     new_id = series_dir(series)
     target = '../%s/' % new_id
-    return '''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s</title>
-<link rel="canonical" href="%s%s/">
-<meta http-equiv="refresh" content="0; url=%s">
-<script>
-(function () {
-  var h = location.hash || '';
-  var oldId = %s;
-  var newId = %s;
-  if (h === '#' + oldId) h = '#' + newId;
-  else if (h.indexOf('#' + oldId + '-') === 0) h = '#' + newId + '-' + h.substring(oldId.length + 2);
-  location.replace('%s' + h);
-}());
-</script>
-</head>
-<body>
-<p><a href="%s">%s</a></p>
-</body>
-</html>
-''' % (esc(series['title']), esc(root), esc(new_id), esc(target),
-       json.dumps(old_id), json.dumps(new_id), target, esc(target), esc(series['title']))
+    return fill_template(
+        'html/alias-redirect.html',
+        title=esc(series['title']),
+        canonical=esc(root) + esc(new_id) + '/',
+        target=esc(target),
+        old_id=json.dumps(old_id),
+        new_id=json.dumps(new_id))
 
 
 def alias_entry_redirect(series, old_id, slug, root):
@@ -4903,30 +4912,17 @@ def alias_entry_redirect(series, old_id, slug, root):
     assert_entry_slug(slug)
     new_id = series_dir(series)
     target = ('../' * (entry_depth(slug) + 1)) + '%s/%s/' % (new_id, slug)
-    return '''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s</title>
-<link rel="canonical" href="%s%s/%s/">
-<meta http-equiv="refresh" content="0; url=%s">
-<script>
-(function () {
-  location.replace(%s + (location.hash || ''));
-}());
-</script>
-</head>
-<body>
-<p><a href="%s">%s</a></p>
-</body>
-</html>
-''' % (esc(series['title']), esc(root), esc(new_id), esc(slug), esc(target),
-       json.dumps(target), esc(target), esc(series['title']))
+    return fill_template(
+        'html/alias-entry-redirect.html',
+        title=esc(series['title']),
+        canonical=esc(root) + esc(new_id) + '/' + esc(slug) + '/',
+        target=esc(target),
+        target_js=json.dumps(target))
 
 
-def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta):
-    return TEMPLATE.format(
+def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta, shell='html/page.html'):
+    return fill_template(
+        shell,
         title=esc(title), desc=esc(desc), canonical=esc(canonical), image=esc(image),
         image_alt=esc(image_alt), css=css, kicker=kicker, heading=esc(heading),
         intro=intro, nav=nav, body=body, footer=footer, script=script, meta=meta)
@@ -5168,16 +5164,14 @@ def comic_reader_version():
 def comic_reader_tag(asset_depth):
     """Page-relative script. asset_depth is how many directories up the repo root is."""
     src = ('../' * asset_depth) + 'assets/comic-reader.js?v=' + comic_reader_version()
-    return '<script src="%s"></script>\n' % esc(src)
+    return fill_template('html/comic-reader-tag.html', src=esc(src))
 
 
 def progress_tags(payload, depth):
     raw = json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
     raw = raw.replace('<', '\\u003c')
     src = ('../' * depth) + 'assets/progress.js?v=' + progress_js_version()
-    return (
-        '<script type="application/json" id="malfoid-progress">%s</script>\n'
-        '<script src="%s"></script>\n' % (raw, esc(src)))
+    return fill_template('html/progress-tags.html', payload=raw, src=esc(src))
 
 
 def attach_progress(html, payload, depth):
@@ -5273,10 +5267,12 @@ def image_pixel_size(path):
 def series_art_img(series, rel, depth, css_class, alt):
     src = series_art_src(series, rel, depth)
     width, height = image_pixel_size(os.path.join(ROOT, *rel.split('/')))
-    tag = '<img class="%s" src="%s" alt="%s"' % (css_class, esc(src), esc(alt))
+    size = ''
     if width and height:
-        tag += ' width="%d" height="%d"' % (width, height)
-    return tag + '>'
+        size = ' width="%d" height="%d"' % (width, height)
+    return fill_template(
+        'html/series-art-img.html', keep_newline=False,
+        css_class=css_class, src=esc(src), alt=esc(alt), size=size)
 
 
 NOT_FOUND_MESSAGE = (
@@ -5298,25 +5294,9 @@ def not_found_html(site):
         sys.exit('404 message needs escaping')
     css = root_path + 'assets/style.css'
     home = root_path
-    return (
-        '<!doctype html>\n'
-        '<html lang="en">\n'
-        '<head>\n'
-        '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<title>404 — %s</title>\n'
-        '<link rel="stylesheet" href="%s">\n'
-        '</head>\n'
-        '<body id="top">\n'
-        '<header class="hero">\n'
-        '  <p class="kicker"><a href="%s">%s</a></p>\n'
-        '  <h1>404</h1>\n'
-        '  <p class="credit">%s</p>\n'
-        '  <p class="orig"><a class="btn" href="%s">%s</a></p>\n'
-        '</header>\n'
-        '</body>\n'
-        '</html>\n'
-    ) % (esc(title), esc(css), esc(home), esc(title), NOT_FOUND_MESSAGE, esc(home), esc(title))
+    return fill_template(
+        'html/not-found.html',
+        title=esc(title), css=esc(css), home=esc(home), message=NOT_FOUND_MESSAGE)
 
 
 def build(d):
@@ -5444,17 +5424,17 @@ def build(d):
         thumb_html = ''
         if shown_on_home(series) and thumb_rel:
             home_art = True
-            thumb_html = '<a href="%s">%s</a>' % (
-                esc(href), series_art_img(series, thumb_rel, 0, 'series-thumb', series['title']))
+            thumb_html = fill_template(
+                'html/home-thumb.html', keep_newline=False,
+                href=esc(href),
+                img=series_art_img(series, thumb_rel, 0, 'series-thumb', series['title']))
         if shown_on_home(series):
-            cards.append((series,
-                '<li>%s<h2><a href="%s">%s</a></h2>'
-                '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-                '%s'
-                '<p class="read-continue" data-for="%s" hidden></p>'
-                '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
-                % (thumb_html, esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-                   description_paragraphs(blurb_count, 'sum'), esc(series['id']), esc(href))))
+            cards.append((series, fill_template(
+                'html/home-card.html', keep_newline=False,
+                thumb=thumb_html, href=esc(href), title=esc(series['title']),
+                prof=esc(prof), name=esc(name), handle=esc(handle),
+                blurb=description_paragraphs(blurb_count, 'sum'),
+                series_id=esc(series['id']))))
         bits = []
         # The on-page text is the story blurb, the same text as the cards
         # and the link preview. A newline is a line break. A blank line is
@@ -5467,8 +5447,9 @@ def build(d):
         if credit:
             bits.append(description_paragraphs(credit, 'credit'))
         if series.get('master_list_url'):
-            bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
-                        % esc(series['master_list_url']))
+            bits.append(fill_template(
+                'html/master-list.html', keep_newline=False,
+                href=esc(series['master_list_url'])))
         page_desc = '%s by @%s. %s' % (series['title'], handle, blurb_count)
         page_footer = reader_footer(series, prof, handle, takedown, 0)
         series_image, series_alt = series_preview(site, series)
@@ -5478,10 +5459,14 @@ def build(d):
             css=with_art_css(css_base, SERIES_COVER_CSS if cover_rel else ''),
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
             canonical=root + href, image=series_image, image_alt=series_alt,
-            kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
-            intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s'
-                  '<p class="read-continue" data-for="%s" hidden></p>%s'
-                  % (esc(prof), esc(name), esc(handle), ''.join(bits), esc(series['id']), nav),
+            kicker=fill_template(
+                'html/kicker-link.html', keep_newline=False,
+                href='../', title=esc(site_title)),
+            heading=series['title'],
+            intro=fill_template(
+                'html/series-intro.html', keep_newline=False,
+                prof=esc(prof), name=esc(name), handle=esc(handle),
+                bits=''.join(bits), series_id=esc(series['id']), nav=nav),
             nav='', body=listing, footer=page_footer,
             script=EMBED_SCRIPT if uses_embed else '',
             meta=('In in-universe order, not posting order. Last checked %s.'
@@ -5527,13 +5512,21 @@ def build(d):
                 entry_footer = reader_footer(series, prof, handle, takedown, depth)
                 entry_title = '%s · %s by @%s' % (series['title'], ch['title'], handle)
                 entry_desc = '%s. %s' % (entry_title, blurb_count)
-                intro = ('<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-                         % (esc(prof), esc(name), esc(handle)))
+                summary = ''
                 if ch.get('summary') and not (
                         comic and comic_snippets(series)
                         and caption_repeats_title(ch.get('title'), ch.get('summary'))):
-                    intro += '<p class="sum">%s</p>' % esc(ch['summary'])
-                kicker = '<a href="%s">%s</a>' % (esc(up), esc(series['title']))
+                    summary = fill_template(
+                        'html/summary.html', keep_newline=False, summary=esc(ch['summary']))
+                intro = fill_template(
+                    'html/entry-intro.html', keep_newline=False,
+                    byline=fill_template(
+                        'html/byline.html', keep_newline=False,
+                        prof=esc(prof), name=esc(name), handle=esc(handle)),
+                    summary=summary)
+                kicker = fill_template(
+                    'html/kicker-link.html', keep_newline=False,
+                    href=esc(up), title=esc(series['title']))
                 if ingest_mode(series) == 'letter':
                     sub = chapter_subsection(series, ch)
                     if sub and sub.get('path') and sub.get('title'):
@@ -5564,18 +5557,8 @@ def build(d):
                     kicker=kicker,
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
                     footer=entry_footer, script=entry_script,
-                    meta='Last checked %s.' % esc(series.get('updated') or updated))
-                if comic:
-                    entry = entry.replace(
-                        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-                        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-                        1)
-                    entry = entry.replace(
-                        '<body id="top">',
-                        '<body id="top" class="comic-page">\n'
-                        '<input class="comic-meta-toggle" id="comic-meta-toggle" type="checkbox">\n'
-                        '<label class="comic-meta-label" for="comic-meta-toggle">Details</label>',
-                        1)
+                    meta='Last checked %s.' % esc(series.get('updated') or updated),
+                    shell='html/comic-page.html' if comic else 'html/text-page.html')
                 if comic and ch.get('lost_post'):
                     if ('class="twitter-tweet"' in entry or 'platform.twitter.com/widgets.js' in entry
                             or 'Original post on X' in entry):
@@ -5633,8 +5616,8 @@ def build(d):
                     n_alias += 1
                 print('Built %d entry redirect(s) under %s/' % (n_alias, old_id))
     home_desc = 'Unofficial Malfoid story reader.'
-    home_footer = ('This is an unofficial fan reading list. '
-                   'The words and images belong to their authors. Please read, like, and repost them on X. ' + takedown)
+    home_footer = fill_template(
+        'html/home-footer.html', keep_newline=False, takedown=takedown)
     section_names = {'stories': 'Stories', 'comics': 'Comics'}
     grouped = []
     buckets = {}
@@ -5649,9 +5632,9 @@ def build(d):
     home_sections = []
     for key in grouped:
         title = section_names.get(key) or key[:1].upper() + key[1:]
-        home_sections.append(
-            '<section class="home-group" id="%s">\n<h2 class="home-section">%s</h2>\n<ul class="series-index">\n%s\n</ul>\n</section>'
-            % (esc(key), esc(title), '\n'.join(buckets[key])))
+        home_sections.append(fill_template(
+            'html/home-section.html', keep_newline=False,
+            key=esc(key), title=esc(title), cards='\n'.join(buckets[key])))
     home = render_page(
         css=with_art_css(css_base, SERIES_THUMB_CSS if home_art else ''),
         title=site_title, desc=home_desc, canonical=root, image=image, image_alt=home_image_alt,
@@ -5680,16 +5663,18 @@ def article_card_html(ch, label, read_id=None):
     aid = ch.get('article_id')
     article_url = ch.get('article_url') or (('https://x.com/i/article/%s' % aid) if aid else None)
     if not article_url:
-        return '<p class="sum">No article id stored for this chapter yet.</p>'
+        return fill_template('listings/article-missing.html', keep_newline=False)
     cover = ch.get('cover_url')
     atitle = ch.get('article_title') or ('Love at Second Sight Chapter %s' % label)
     read_attr = (' data-read="%s"' % esc(read_id)) if read_id else ''
-    card = ['<a class="article-card" href="%s" target="_blank" rel="noopener"%s>' % (esc(article_url), read_attr)]
+    cover_html = ''
     if cover:
-        card.append('<img src="%s" alt="" width="1672" height="669">' % esc(cover))
-    card.append('<span class="atitle">%s</span>' % esc(atitle))
-    card.append('<span class="read">Read the article on X</span></a>')
-    return ''.join(card)
+        cover_html = fill_template(
+            'listings/article-card-cover.html', keep_newline=False, cover=esc(cover))
+    return fill_template(
+        'listings/article-card.html', keep_newline=False,
+        article_url=esc(article_url), read_attr=read_attr,
+        cover=cover_html, atitle=esc(atitle))
 
 
 CREDIT_WIDGET_SCRIPT = (
@@ -5725,12 +5710,9 @@ def credit_embed_html(series, post_ids, handle=None):
     quotes = []
     for pid in ids:
         url = 'https://twitter.com/%s/status/%s' % (handle, pid)
-        quotes.append(
-            '<blockquote class="twitter-tweet" data-dnt="true"><a href="%s"></a></blockquote>'
-            % esc(url))
-    return (
-        '<div class="x-credit" aria-hidden="true">\n%s\n</div>\n%s\n'
-        % ('\n'.join(quotes), CREDIT_WIDGET_SCRIPT))
+        quotes.append(fill_template(
+            'html/credit-quote.html', keep_newline=False, url=esc(url)))
+    return fill_template('html/credit-embed.html', quotes='\n'.join(quotes))
 
 
 def assert_credit_embed(page, series, post_ids, where, handle=None):
@@ -5773,77 +5755,11 @@ def embed_html(series, ch, pid=None):
     label = label_of(ch)
     fallback = ch.get('title') or ('Part %s' % label)
     when = ch.get('date') or ''
-    return ('<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none">'
-            '<p lang="en" dir="ltr">%s</p>&mdash; %s (@%s)<br><a href="%s">%s</a></blockquote></div>'
-            % (esc(fallback), esc(name), esc(handle), esc(url), esc(when if when else 'View on X')))
+    return fill_template(
+        'listings/embed-block.html', keep_newline=False,
+        fallback=esc(fallback), name=esc(name), handle=esc(handle),
+        url=esc(url), when=esc(when if when else 'View on X'))
 
-
-TEMPLATE = u'''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{canonical}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Malfoid story reader">
-<meta property="og:url" content="{canonical}">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:image" content="{image}">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{image_alt}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{image}">
-<meta name="twitter:image:alt" content="{image_alt}">
-<meta name="twitter:widgets:theme" content="dark">
-<style>
-{css}
-</style>
-</head>
-<body id="top">
-<header class="hero">
-  <p class="kicker">{kicker}</p>
-  <h1>{heading}</h1>
-  {intro}
-  {nav}
-  <p class="meta">{meta}</p>
-</header>
-<main>
-{body}
-</main>
-<footer class="foot">
-  {footer}
-</footer>
-{script}
-</body>
-</html>
-'''
-
-# On the home page, old in-page hashes move to the series page that still has those anchors.
-# Runs from the head, and stays ES5 for iOS Safari.
-# Love at Second Sight stays in this string because #book1, #book2, and #cN
-# are rewritten before the series id. A renamed series, including Silver and
-# Mud (former path letters-to-my-cousin), is appended from former_paths.
-HOME_SCRIPT = r'''<script>
-(function () {
-  var h = location.hash;
-  if (!h) return;
-  var m = /^#c(\d+)$/.exec(h);
-  if (h === '#book1' || h === '#book2' || m || h === '#love-at-second-sight' || h.indexOf('#love-at-second-sight-') === 0) {
-    if (h === '#book1') h = '#love-at-second-sight-book1';
-    else if (h === '#book2') h = '#love-at-second-sight-book2';
-    else if (m) h = '#love-at-second-sight-c-' + m[1];
-    location.replace('love-at-second-sight/' + h);
-  }
-}());
-</script>
-'''
 
 # Hash routes already written into HOME_SCRIPT. A new series, and a former path
 # that is not one of these, are appended so a rename does not need a hand edit.
@@ -5883,60 +5799,6 @@ def home_hash_script(series_list):
         sys.exit('home hash script anchor missing')
     insert = "    location.replace('love-at-second-sight/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
     return HOME_SCRIPT.replace(needle, insert, 1)
-
-
-# ES5 only, so iOS Safari and the X in-app browser can run it.
-# Blockquotes start as tw-pending and become twitter-tweet near the viewport,
-# so a phone does not load every long post at once. widgets.js then replaces
-# each blockquote with the official post. The letter text is not in the page.
-EMBED_SCRIPT = r'''<script>
-(function () {
-  var pending = [];
-  function all() { return document.querySelectorAll('blockquote.tw-pending'); }
-  function activate(bq) {
-    if (!bq || bq.className.indexOf('tw-pending') === -1) return;
-    bq.className = 'twitter-tweet';
-    if (window.twttr && window.twttr.widgets && window.twttr.widgets.load) {
-      window.twttr.widgets.load(bq.parentNode);
-    } else {
-      pending.push(bq);
-    }
-  }
-  function flush() {
-    if (!(window.twttr && window.twttr.widgets && window.twttr.widgets.load)) return;
-    for (var i = 0; i < pending.length; i++) window.twttr.widgets.load(pending[i].parentNode);
-    pending = [];
-  }
-  window.twttr = (function (d, s, id) {
-    var js, fjs = d.getElementsByTagName(s)[0], t = window.twttr || {};
-    if (d.getElementById(id)) return t;
-    js = d.createElement(s); js.id = id; js.async = true; js.charset = 'utf-8';
-    js.src = 'https://platform.twitter.com/widgets.js';
-    fjs.parentNode.insertBefore(js, fjs);
-    t._e = []; t.ready = function (f) { t._e.push(f); };
-    return t;
-  }(document, 'script', 'twitter-wjs'));
-  if (window.twttr.ready) window.twttr.ready(function () { flush(); });
-  var list = all();
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) { io.unobserve(entries[i].target); activate(entries[i].target); }
-      }
-    }, { rootMargin: '600px 0px' });
-    for (var i = 0; i < list.length; i++) io.observe(list[i]);
-  } else {
-    for (var j = 0; j < list.length; j++) activate(list[j]);
-  }
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return;
-    var rest = all();
-    for (var k = 0; k < rest.length; k++) activate(rest[k]);
-    flush();
-  });
-}());
-</script>
-'''
 
 
 def record_download(dest, record):
@@ -9719,6 +9581,8 @@ def main():
     ap.add_argument('--og', action='store_true', help='redraw every series link-preview image')
     ap.add_argument('--fetch-media', action='store_true')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--list-templates', action='store_true')
+    ap.add_argument('--entry-template')
     ap.add_argument('--move'); ap.add_argument('--after'); ap.add_argument('--arc')
     ap.add_argument('--set'); ap.add_argument('--title'); ap.add_argument('--summary')
     ap.add_argument('--reviewed', action='store_true')
@@ -9726,6 +9590,12 @@ def main():
     ap.add_argument('--exclude'); ap.add_argument('--include')
     ap.add_argument('--updated')
     a = ap.parse_args()
+    if a.list_templates:
+        list_templates()
+        return
+    if a.entry_template:
+        print_entry_template(a.entry_template)
+        return
     d = load()
     if 'series' not in d:
         sys.exit('chapters.json has no series list; it should be the multi-series reader file')

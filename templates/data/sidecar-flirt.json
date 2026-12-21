@@ -1,0 +1,22 @@
+{
+  "POST_ID": {
+    "year": 4,
+    "chapter": 37,
+    "text_source": "note_tweet",
+    "heading": "Year 4, Chapter 37",
+    "body_offset": 0,
+    "text": "Full note_tweet, including the Year/Chapter heading.",
+    "quoted_post_id": null,
+    "edit_history_post_ids": [
+      "POST_ID"
+    ],
+    "entities_urls": [],
+    "media": [],
+    "translations": [
+      {
+        "fr": "French phrase copied from the note",
+        "en": "English gloss"
+      }
+    ]
+  }
+}

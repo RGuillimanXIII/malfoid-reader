@@ -1,0 +1,9 @@
+{
+  "arc": "ARC_ID",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Short title",
+  "summary": "Short caption."
+}

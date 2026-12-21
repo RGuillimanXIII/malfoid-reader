@@ -1,0 +1,47 @@
+<script>
+(function () {
+  var pending = [];
+  function all() { return document.querySelectorAll('blockquote.tw-pending'); }
+  function activate(bq) {
+    if (!bq || bq.className.indexOf('tw-pending') === -1) return;
+    bq.className = 'twitter-tweet';
+    if (window.twttr && window.twttr.widgets && window.twttr.widgets.load) {
+      window.twttr.widgets.load(bq.parentNode);
+    } else {
+      pending.push(bq);
+    }
+  }
+  function flush() {
+    if (!(window.twttr && window.twttr.widgets && window.twttr.widgets.load)) return;
+    for (var i = 0; i < pending.length; i++) window.twttr.widgets.load(pending[i].parentNode);
+    pending = [];
+  }
+  window.twttr = (function (d, s, id) {
+    var js, fjs = d.getElementsByTagName(s)[0], t = window.twttr || {};
+    if (d.getElementById(id)) return t;
+    js = d.createElement(s); js.id = id; js.async = true; js.charset = 'utf-8';
+    js.src = 'https://platform.twitter.com/widgets.js';
+    fjs.parentNode.insertBefore(js, fjs);
+    t._e = []; t.ready = function (f) { t._e.push(f); };
+    return t;
+  }(document, 'script', 'twitter-wjs'));
+  if (window.twttr.ready) window.twttr.ready(function () { flush(); });
+  var list = all();
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { io.unobserve(entries[i].target); activate(entries[i].target); }
+      }
+    }, { rootMargin: '600px 0px' });
+    for (var i = 0; i < list.length; i++) io.observe(list[i]);
+  } else {
+    for (var j = 0; j < list.length; j++) activate(list[j]);
+  }
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var rest = all();
+    for (var k = 0; k < rest.length; k++) activate(rest[k]);
+    flush();
+  });
+}());
+</script>

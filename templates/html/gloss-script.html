@@ -1,0 +1,66 @@
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gloss-term');
+  function tipOf(btn) {
+    var id = btn.getAttribute('aria-describedby');
+    return id ? document.getElementById(id) : null;
+  }
+  function place(btn) {
+    var tip = tipOf(btn);
+    if (!tip) return;
+    tip.style.left = '0px';
+    tip.style.top = '';
+    tip.style.bottom = '';
+    var pad = 8;
+    var r = tip.getBoundingClientRect();
+    if (r.right > window.innerWidth - pad)
+      tip.style.left = Math.round(window.innerWidth - pad - r.right) + 'px';
+    r = tip.getBoundingClientRect();
+    if (r.left < pad) {
+      var left = parseFloat(tip.style.left || '0');
+      tip.style.left = Math.round(left + (pad - r.left)) + 'px';
+    }
+    r = tip.getBoundingClientRect();
+    if (r.top < pad) {
+      tip.style.bottom = 'auto';
+      tip.style.top = 'calc(100% + .4rem)';
+    }
+  }
+  function closeAll() {
+    for (var i = 0; i < terms.length; i++)
+      terms[i].setAttribute('aria-expanded', 'false');
+  }
+  for (var i = 0; i < terms.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        closeAll();
+        if (open) {
+          if (e.detail !== 0) btn.blur();
+          return;
+        }
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn);
+      });
+      btn.addEventListener('mouseenter', function () { place(btn); });
+      btn.addEventListener('focus', function () { place(btn); });
+    })(terms[i]);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return;
+    closeAll();
+    var active = document.activeElement;
+    if (active && active.classList && active.classList.contains('gloss-term'))
+      active.blur();
+  });
+  document.addEventListener('click', function (e) {
+    var node = e.target;
+    while (node && node !== document) {
+      if (node.classList && node.classList.contains('gloss')) return;
+      node = node.parentNode;
+    }
+    closeAll();
+  });
+})();
+</script>

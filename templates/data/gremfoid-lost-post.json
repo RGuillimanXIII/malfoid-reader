@@ -1,0 +1,10 @@
+{
+  "arc": "archived",
+  "post_ids": [
+    "ARCHIVE_KEY"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Archived page title",
+  "slug": "archived-page-title",
+  "lost_post": true
+}
