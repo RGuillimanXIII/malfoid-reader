@@ -111,12 +111,12 @@ body.comic-page .comic-frame{margin:0}
 body.comic-page .comic-frame .comic-panel,body.comic-page .comic-panel.portrait{margin:0;max-width:none;width:100%;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center}
 body.comic-page .comic-panel img,body.comic-page .comic-panel video,body.comic-page .letter-media img,body.comic-page .letter-media video{display:block;width:auto;height:100vh;height:100dvh;max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain;border-radius:0;background:transparent}
 body.comic-page .comic-frame .reader-bar{position:fixed;inset:0;width:auto;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0;pointer-events:none;display:block}
-body.comic-page .comic-frame .reader-bar .reader-btn,body.comic-page .comic-frame .reader-bar .reader-count{pointer-events:auto}
+body.comic-page .comic-frame .reader-bar .reader-btn{pointer-events:auto}
 body.comic-page .reader-bar [data-nav="series-exit"],body.comic-page .reader-bar [data-nav="image-prev"]{position:fixed;left:0;z-index:6;width:3.4rem;min-width:3.4rem;height:5.2rem;border-radius:0 14px 14px 0;background:rgba(29,21,25,.78);border:1px solid var(--line);border-left:0}
 body.comic-page .reader-bar [data-nav="series-exit"]{top:calc(50% - 5.55rem)}
 body.comic-page .reader-bar [data-nav="image-prev"]{top:calc(50% + .35rem)}
 body.comic-page .reader-bar [data-nav="image-next"]{position:fixed;right:0;top:calc(50% - 3.4rem);z-index:6;width:3.4rem;min-width:3.4rem;height:6.8rem;border-radius:14px 0 0 14px;background:rgba(29,21,25,.78);border:1px solid var(--line);border-right:0}
-body.comic-page .reader-count{position:fixed;left:50%;top:.55rem;transform:translateX(-50%);z-index:6;padding:.2rem .7rem;border-radius:999px;background:rgba(29,21,25,.78);border:1px solid var(--line)}
+body.comic-page .reader-count{display:none}
 }
 @media (max-width:800px){
 body.comic-page{padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}
