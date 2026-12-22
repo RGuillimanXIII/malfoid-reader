@@ -1715,5 +1715,28 @@
    }
   ],
   "part": "41"
+ },
+ "2135398537802444819": {
+  "caption": "The 42nd Deathly Hallows post. 1 strips. (Escape from Malfoy Manor completed)",
+  "edit_history_post_ids": [
+   "2135398537802444819"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2135398530223333377",
+    "alt_text": "",
+    "width": 1024,
+    "height": 1536,
+    "source_url": "https://pbs.twimg.com/media/HaJ1pj_aYAEg133.jpg?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaJ1pj_aYAEg133.jpg?format=jpg&name=orig",
+    "file": "media/2135398537802444819-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2135398537802444819-1.jpg",
+    "bytes": 235040,
+    "sha256": "d64e6e31c4a61ec412e6d8a48fdb8bd1ca65ea900349bbf5e09952005a26f05f"
+   }
+  ],
+  "part": "42"
  }
 }

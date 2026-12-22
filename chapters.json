@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -8605,7 +8605,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2135084123517764086",
+   "newest_post_id": "2135398537802444819",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -9029,6 +9029,16 @@
      "title": "Deathly Hallows Part 41",
      "summary": "The 41st Deathly Hallows post. 4 strips. (Escape from Malfoy Manor continues) [Corrected and reposted]",
      "date": "2026-12-21"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "42",
+     "post_ids": [
+      "2135398537802444819"
+     ],
+     "title": "Deathly Hallows Part 42",
+     "summary": "The 42nd Deathly Hallows post. 1 strips. (Escape from Malfoy Manor completed)",
+     "date": "2026-12-22"
     }
    ],
    "skipped": {
@@ -9379,6 +9389,13 @@
      "arc": "deathly-hallows",
      "part": "41",
      "title": "Deathly Hallows Part 41"
+    },
+    "2135398537802444819": {
+     "created_at": "2026-12-22T15:34:19.000Z",
+     "caption": "The 42nd Deathly Hallows post. 1 strips. (Escape from Malfoy Manor completed)",
+     "arc": "deathly-hallows",
+     "part": "42",
+     "title": "Deathly Hallows Part 42"
     }
    }
   },
