@@ -6260,8 +6260,8 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p25'
-            or comic_ids[-25:] != ['y7p%d' % n for n in range(1, 26)]
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p26'
+            or comic_ids[-26:] != ['y7p%d' % n for n in range(1, 27)]
             or any(i.startswith('y7c') for i in comic_ids)):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
@@ -8690,7 +8690,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2135092785279844814':
+    if comic.get('newest_post_id') != '2135840259585851443':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8698,7 +8698,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 42:
+    if len(comic['chapters']) != 43:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8706,17 +8706,17 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 369:
+    if len(comic_images) != 375:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    expect_y7 = ['year-7/part-%d' % n for n in range(1, 26)]
+    expect_y7 = ['year-7/part-%d' % n for n in range(1, 27)]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
-            or comic_slugs[-25:] != expect_y7 or comic_slugs[-1] != 'year-7/part-25'
+            or comic_slugs[-26:] != expect_y7 or comic_slugs[-1] != 'year-7/part-26'
             or any(slug.startswith('year-7/chapter-') for slug in comic_slugs)):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     y7 = [ch for ch in comic['chapters'] if ch.get('arc') == 'year-7']
-    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 26)]
+    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 27)]
             or any(ch.get('chapter') is not None or ch.get('part') != str(i)
                    for i, ch in enumerate(y7, start=1))):
         sys.exit('self-test: Year 7 titles are not Year 7, part N')
@@ -8754,7 +8754,7 @@ def self_test(d):
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
     if ('href="year-1/part-1/"' not in comic_toc
-            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 26))
+            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 27))
             or 'href="year-7/chapter-' in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
@@ -8838,17 +8838,24 @@ def self_test(d):
         sys.exit('self-test: Year 7 part 24 caption is missing')
     if 'href="../../year-7/part-23/"' not in part24 or 'href="../../year-7/part-25/"' not in part24:
         sys.exit('self-test: Year 7 part 24 is not between Year 7 part 23 and Year 7 part 25')
-    latest = comic_page('year-7/part-25')
-    if latest.count('<img ') != 3 or '2135092785279844814' not in latest:
+    part25 = comic_page('year-7/part-25')
+    if part25.count('<img ') != 3 or '2135092785279844814' not in part25:
+        sys.exit('self-test: Year 7 part 25 page is wrong')
+    if 'Madame Pomfrey may have been the Nurse in charge of the Hospital Wing' not in part25:
+        sys.exit('self-test: Year 7 part 25 caption is missing')
+    if 'href="../../year-7/part-24/"' not in part25 or 'href="../../year-7/part-26/"' not in part25:
+        sys.exit('self-test: Year 7 part 25 is not between Year 7 part 24 and Year 7 part 26')
+    latest = comic_page('year-7/part-26')
+    if latest.count('<img ') != 6 or '2135840259585851443' not in latest:
         sys.exit('self-test: the newest Year 7 part page is wrong')
-    if 'Madame Pomfrey may have been the Nurse in charge of the Hospital Wing' not in latest:
+    if 'Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked.' not in latest:
         sys.exit('self-test: the newest Year 7 caption is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
-    if 'href="../../year-7/part-24/"' not in latest:
-        sys.exit('self-test: Year 7 part 25 does not continue from Year 7 part 24')
+    if 'href="../../year-7/part-25/"' not in latest:
+        sys.exit('self-test: Year 7 part 26 does not continue from Year 7 part 25')
     part1 = comic_page('year-7/part-1')
     if part1.count('<img ') != 4 or '2127616442094825816' not in part1:
         sys.exit('self-test: Year 7 part 1 page is wrong')

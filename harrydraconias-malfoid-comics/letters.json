@@ -5288,5 +5288,93 @@
   ],
   "year": 7,
   "part": "25"
+ },
+ "2135840259585851443": {
+  "caption": "Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked.",
+  "edit_history_post_ids": [
+   "2135840259585851443"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaQHUdbWUAEClzK?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHUdbWUAEClzK?format=jpg&name=orig",
+    "file": "media/2135840259585851443-1.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-1.jpg",
+    "bytes": 559676,
+    "sha256": "e9f94e80c486487febb2eb18f438adb655bc4bdbe838f8979b66587f44a0bcf2"
+   },
+   {
+    "n": 2,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1200,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaQHVoHWEAAX__l?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHVoHWEAAX__l?format=jpg&name=orig",
+    "file": "media/2135840259585851443-2.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-2.jpg",
+    "bytes": 325842,
+    "sha256": "622d8f57c56b3733c9dfa3a4a7aeb57bfea3c6d858a81f4d2d5ab98fbb55fea7"
+   },
+   {
+    "n": 3,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaQHWf7W8AEii9d?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHWf7W8AEii9d?format=jpg&name=orig",
+    "file": "media/2135840259585851443-3.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-3.jpg",
+    "bytes": 493567,
+    "sha256": "4d3ca761cdedd5ad55559658d071184cfce77d8c337c43cb61233bf1842017ed"
+   },
+   {
+    "n": 4,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1024,
+    "height": 1024,
+    "source_url": "https://pbs.twimg.com/media/HaQHXeyWsAAHHjY?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHXeyWsAAHHjY?format=jpg&name=orig",
+    "file": "media/2135840259585851443-4.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-4.jpg",
+    "bytes": 248977,
+    "sha256": "5f153cb7079120209d1bec829d81255a681c6f39fe985bb56b6740cc83276326"
+   },
+   {
+    "n": 5,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaQHX1fX0AMblfc?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHX1fX0AMblfc?format=jpg&name=orig",
+    "file": "media/2135840259585851443-5.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-5.jpg",
+    "bytes": 500215,
+    "sha256": "0226aed9662b87261e7d122e137ceda1c2463143eb60b1522040d3f58225aa62"
+   },
+   {
+    "n": 6,
+    "type": "photo",
+    "alt_text": "",
+    "width": 1800,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaQHY4EWAAA_KAV?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaQHY4EWAAA_KAV?format=jpg&name=orig",
+    "file": "media/2135840259585851443-6.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2135840259585851443-6.jpg",
+    "bytes": 445971,
+    "sha256": "b30e60c3d3f84f6cf99629a63b0663399909cdf0f68f3fe537ef4159d555c79c"
+   }
+  ],
+  "year": 7,
+  "part": "26"
  }
 }

@@ -8089,7 +8089,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2135092785279844814",
+   "newest_post_id": "2135840259585851443",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8546,6 +8546,16 @@
      "title": "Year 7, part 25",
      "summary": "Madame Pomfrey may have been the Nurse in charge of the Hospital Wing, but I refused to leave Draconia in a compromised state without my being there.",
      "part": "25"
+    },
+    {
+     "post_ids": [
+      "2135840259585851443"
+     ],
+     "date": "2026-12-23",
+     "arc": "year-7",
+     "title": "Year 7, part 26",
+     "summary": "Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked.",
+     "part": "26"
     }
    ],
    "excluded": {},
@@ -9031,6 +9041,10 @@
     "2135092785279844814": {
      "created_at": "2026-12-21T19:19:22.000Z",
      "caption": "Madame Pomfrey may have been the Nurse in charge of the Hospital Wing, but I refused to leave Draconia in a compromised state without my being there."
+    },
+    "2135840259585851443": {
+     "created_at": "2026-12-23T20:49:34.000Z",
+     "caption": "Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked."
     }
    }
   },
