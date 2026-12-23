@@ -1,0 +1,15 @@
+{
+  "arc": "yandere-malfoid",
+  "chapter": 4,
+  "kind": "article",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Yandere Malfoid 4: Subtitle",
+  "summary": "Short caption for the contents page.",
+  "article_title": "Yandere Malfoid 4: Subtitle",
+  "article_id": "ARTICLE_ID",
+  "article_url": "https://x.com/i/article/ARTICLE_ID",
+  "cover_url": "https://pbs.twimg.com/media/COVER.jpg"
+}

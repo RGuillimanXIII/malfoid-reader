@@ -105,6 +105,7 @@ Copy the matching JSON into the series `chapters[]` list, or into that series si
 | File | Add this |
 | --- | --- |
 | `data/love-at-second-sight-article.json` | Love at Second Sight article card. |
+| `data/yandere-malfoid-article.json` | Yandere Malfoid article card. |
 | `data/silver-and-mud-part.json` | Silver and Mud Letters part. |
 | `data/silver-and-mud-subsection-part.json` | Silver and Mud part in a later subsection. |
 | `data/aurondarklord-article.json` | Aurondarklord article card. |

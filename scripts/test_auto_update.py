@@ -109,6 +109,7 @@ class QualificationTests(unittest.TestCase):
             'aurondarklords-malfoid-fics': 'Story index',
             'sanctuarium': 'Story index',
             'boringbattlecrys-malfoid-stories': 'Story index',
+            'yandere-malfoid': 'Story index',
             'silver-and-mud': 'All parts',
             'flirt': 'All parts',
             'harrydraconias-malfoid-comics': 'All parts',

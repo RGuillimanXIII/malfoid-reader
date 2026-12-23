@@ -90,6 +90,10 @@ PRESETS = {
         # Keep the upper part of a cover that prints its own caption.
         'keep_top': 0.72,
     },
+    'yandere-malfoid': {
+        'layout': 'bottom', 'title': (236, 196, 206), 'accent': (196, 92, 112), 'ink': CREAM,
+        'muted': (206, 168, 176), 'veil': (18, 6, 10), 'photo_dark': 0.42, 'mark': 'diamond',
+    },
     'harrydraconias-malfoid-comics': {
         'layout': 'bottom', 'title': (232, 236, 226), 'accent': (176, 196, 154), 'ink': CREAM,
         'muted': (196, 206, 186), 'veil': (8, 20, 14), 'photo_dark': 0.36, 'mark': 'diamond',

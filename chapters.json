@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, Yandere Malfoid, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, Yandere Malfoid, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
  "updated": "2026-12-23",
  "series": [
@@ -7006,6 +7006,84 @@
     "2133236173447512517": "reply",
     "2133242973626433731": "reply"
    }
+  },
+  {
+   "id": "yandere-malfoid",
+   "title": "Yandere Malfoid",
+   "kind": "article",
+   "ingest": "story",
+   "include_in_preview_alt": true,
+   "blurb": "An unhinged Malfoid AU following Dracina Malfoy as she clears every obstacle between herself and a lifetime with Harry Potter.",
+   "page_credit": "An unhinged Malfoid AU following Dracina Malfoy as she clears every obstacle between herself and a lifetime with Harry Potter.",
+   "author": {
+    "username": "Sheepfarmer373",
+    "id": "1852881287440437248",
+    "name": "Sheepfarmer373"
+   },
+   "source_query": "from:Sheepfarmer373 -is:retweet",
+   "master_list_url": "https://x.com/Sheepfarmer373/status/2126867560771543426",
+   "updated": "2026-12-23",
+   "non_fic_article_titles": [
+    "Under a Green Star (Story Index)"
+   ],
+   "arcs": [
+    {
+     "id": "yandere-malfoid",
+     "title": "Yandere Malfoid",
+     "blurb": "In reading order."
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "yandere-malfoid",
+     "chapter": 1,
+     "kind": "article",
+     "post_ids": [
+      "2115299389564485949"
+     ],
+     "date": "2026-10-28",
+     "title": "Yandere Malfoid, Ep 1: Umbridge",
+     "summary": "Dracina has witnessed Cho Chang kissing Harry. She correctly identifies the structural problem and moves to remedy it. With prejudice.",
+     "article_title": "Yandere Malfoid, Ep 1: Umbridge",
+     "article_id": "2115297890457268225",
+     "article_url": "https://x.com/i/article/2115297890457268225",
+     "cover_url": "https://pbs.twimg.com/media/HVsMf6XWcAAAcZD.jpg"
+    },
+    {
+     "arc": "yandere-malfoid",
+     "chapter": 2,
+     "kind": "article",
+     "post_ids": [
+      "2121689992866984275"
+     ],
+     "date": "2026-11-14",
+     "title": "Yandere Malfoid 2: Ownership",
+     "summary": "Dracina refuses to risk a repeat of the Cho Chang incident. She consolidates her claim before sixth year begins.",
+     "article_title": "Yandere Malfoid 2: Ownership",
+     "article_id": "2121689212197994496",
+     "article_url": "https://x.com/i/article/2121689212197994496",
+     "cover_url": "https://pbs.twimg.com/media/HXHBPWmXQAAfbeY.jpg"
+    },
+    {
+     "arc": "yandere-malfoid",
+     "chapter": 3,
+     "kind": "article",
+     "post_ids": [
+      "2135589909670814061"
+     ],
+     "date": "2026-12-23",
+     "title": "Yandere Malfoid 3: Asset Retrieval",
+     "summary": "It's year 6, and Dracina starts clearing her problems by dealing with an inconsiderate thief bringing Harry grief.",
+     "article_title": "Yandere Malfoid 3: Asset Retrieval",
+     "article_id": "2135587713138987008",
+     "article_url": "https://x.com/i/article/2135587713138987008",
+     "cover_url": "https://pbs.twimg.com/media/HaMh0ryXYAAwTvW.jpg"
+    }
+   ],
+   "skipped": {
+    "2126867560771543426": "story index"
+   },
+   "newest_post_id": "2135589909670814061"
   },
   {
    "id": "boringbattlecrys-malfoid-stories",

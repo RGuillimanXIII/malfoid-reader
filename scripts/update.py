@@ -315,6 +315,10 @@ CHAPTER_WORDS = {
 }
 # "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
 STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
+YANDERE_SERIES_ID = 'yandere-malfoid'
+YANDERE_ARC_ID = 'yandere-malfoid'
+YANDERE_CHAPTER_RE = re.compile(
+    r'yandere\s+malfoid(?:\s*,)?\s*(?:ep(?:isode)?\.?\s*)?(\d+)\b', re.I)
 # Book Two is its own section. The chapter token may be a digit or a word.
 # The section title is the book name, not the first chapter's full title.
 BOOK_TWO_SECTION = 'Malfoid, Book Two (Redi Domum)'
@@ -3161,12 +3165,44 @@ def insert_sanctuarium_chapter(series, entry, arc_id):
     insert_at_arc_end(series, entry, arc_id)
 
 
+def yandere_chapter_number(title):
+    m = YANDERE_CHAPTER_RE.search(title or '')
+    return int(m.group(1)) if m else None
+
+
+def place_yandere_chapter(series, entry, official_title=None):
+    """Place a Yandere Malfoid article in the one series arc. Never a holding arc.
+
+    Titles vary (`Ep 1`, then `2`, then `3`), so the colon-prefix and
+    CatholicComedy section rules are not used. needs_review is not set.
+    """
+    official = official_title or entry.get('article_title') or entry.get('title') or ''
+    n = yandere_chapter_number(official)
+    if n is not None:
+        entry['chapter'] = n
+    elif entry.get('chapter') is None:
+        nums = [ch.get('chapter') for ch in series.get('chapters') or []
+                if isinstance(ch.get('chapter'), int)]
+        entry['chapter'] = (max(nums) + 1) if nums else 1
+    arcs = [a for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
+    arc_id = arcs[0]['id'] if arcs else YANDERE_ARC_ID
+    if not any(a.get('id') == arc_id for a in series.get('arcs') or []):
+        series.setdefault('arcs', []).append({'id': arc_id, 'title': 'Yandere Malfoid'})
+    entry.pop('needs_review', None)
+    insert_sanctuarium_chapter(series, entry, arc_id)
+    if entry.get('arc') == 'new':
+        sys.exit('refusing to place a Yandere Malfoid article in the holding arc')
+    return arc_id
+
+
 def place_story_chapter(series, entry, official_title=None):
     """Place a CatholicComedy article in its story section. Never a holding arc.
 
     Sanctuarium grouping uses the chapter regex, not the text before a colon.
     needs_review is not set.
     """
+    if series.get('id') == YANDERE_SERIES_ID:
+        return place_yandere_chapter(series, entry, official_title)
     official = official_title or entry.get('article_title') or entry.get('title') or ''
     display = sanctuarium_display_title(series, official)
     if display:
