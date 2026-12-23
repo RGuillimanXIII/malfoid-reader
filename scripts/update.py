@@ -6253,7 +6253,7 @@ def check_reading_progress(d):
     if 'https://www.royalroad.com/fiction/210206/silver-and-mud' not in silver_redirect:
         sys.exit('self-test: Silver and Mud part page does not redirect to Royal Road')
     flirt_text, flirt = embedded_progress(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'))
-    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c37':
+    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c38':
         sys.exit('self-test: Flirt progress ids are wrong')
     if '../../../assets/progress.js?v=%s' % ver not in flirt_text:
         sys.exit('self-test: a nested chapter page has the wrong script path')
@@ -7671,16 +7671,16 @@ def self_test(d):
     else:
         sys.exit('self-test: a series other than Letters and Flirt was extracted')
     flirt_rows = flirt_saved.get('chapters') or []
-    if len(flirt_rows) != 37:
-        sys.exit('self-test: expected 37 Flirt chapters, got %d' % len(flirt_rows))
-    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 38)):
+    if len(flirt_rows) != 38:
+        sys.exit('self-test: expected 38 Flirt chapters, got %d' % len(flirt_rows))
+    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 39)):
         sys.exit('self-test: Flirt chapters are not in chapter order')
     if any(ch.get('arc') != 'year-4' for ch in flirt_rows):
         sys.exit('self-test: a Flirt chapter is outside Year 4')
     if flirt_rows[0].get('title') != 'Year 4, Chapter 1' or flirt_rows[0].get('post_ids') != ['2108657501407433152']:
         sys.exit('self-test: Flirt chapter 1 is not the Year-only post')
-    if flirt_rows[-1].get('chapter') != 37 or flirt_rows[-1].get('post_ids') != ['2135087916741198318']:
-        sys.exit('self-test: Flirt chapter 37 is not the latest post')
+    if flirt_rows[-1].get('chapter') != 38 or flirt_rows[-1].get('post_ids') != ['2135812695639433468']:
+        sys.exit('self-test: Flirt chapter 38 is not the latest post')
     latest_edits = {
         3: '2109237408558657817',
         4: '2109680916922769738',
@@ -7701,6 +7701,8 @@ def self_test(d):
         sys.exit('self-test: Flirt chapter 35 post id changed')
     if by_num[36].get('post_ids') != ['2133258676857360703']:
         sys.exit('self-test: Flirt chapter 36 post id changed')
+    if by_num[37].get('post_ids') != ['2135087916741198318']:
+        sys.exit('self-test: Flirt chapter 37 post id changed')
     for num, pid in latest_edits.items():
         if by_num[num].get('post_ids') != [pid]:
             sys.exit('self-test: Flirt chapter %s is not the latest edit' % num)
@@ -7728,12 +7730,12 @@ def self_test(d):
     if series_uses_embed(flirt_saved):
         sys.exit('self-test: Flirt still uses official embeds')
     flirt_side = load_sidecar(flirt_saved)
-    if len(flirt_side) != 37:
-        sys.exit('self-test: expected 37 Flirt extracts, got %d' % len(flirt_side))
+    if len(flirt_side) != 38:
+        sys.exit('self-test: expected 38 Flirt extracts, got %d' % len(flirt_side))
     _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
-    if flirt_shown != 37 or '<div class="letter">' in flirt_html:
+    if flirt_shown != 38 or '<div class="letter">' in flirt_html:
         sys.exit('self-test: Flirt contents page is not a chapter list')
-    if flirt_html.count('href="year-4/chapter-') != 37:
+    if flirt_html.count('href="year-4/chapter-') != 38:
         sys.exit('self-test: Flirt contents page does not link every chapter')
     for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X', 'Original post on X'):
         if banned in flirt_html:
@@ -7757,8 +7759,8 @@ def self_test(d):
         if banned in flirt_page:
             sys.exit('self-test: Flirt contents page still carries an extract (%s)' % banned)
     flirt_ordered = ordered_entries(flirt_saved)
-    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 38)]:
-        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-37')
+    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 39)]:
+        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-38')
     flirt_rendered = []
     for ch, _label, slug in flirt_ordered:
         entry_path = os.path.join(ROOT, 'flirt', slug, 'index.html')
