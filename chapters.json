@@ -8725,7 +8725,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2135398537802444819",
+   "newest_post_id": "2135760008243826975",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -9159,6 +9159,16 @@
      "title": "Deathly Hallows Part 42",
      "summary": "The 42nd Deathly Hallows post. 1 strips. (Escape from Malfoy Manor completed)",
      "date": "2026-12-22"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "43",
+     "post_ids": [
+      "2135760008243826975"
+     ],
+     "title": "Deathly Hallows Part 43",
+     "summary": "The 43rd Deathly Hallows post. 1 strip.",
+     "date": "2026-12-23"
     }
    ],
    "skipped": {
@@ -9516,6 +9526,13 @@
      "arc": "deathly-hallows",
      "part": "42",
      "title": "Deathly Hallows Part 42"
+    },
+    "2135760008243826975": {
+     "created_at": "2026-12-23T15:30:41.000Z",
+     "caption": "The 43rd Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "43",
+     "title": "Deathly Hallows Part 43"
     }
    }
   },

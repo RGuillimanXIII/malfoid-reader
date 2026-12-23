@@ -1738,5 +1738,28 @@
    }
   ],
   "part": "42"
+ },
+ "2135760008243826975": {
+  "caption": "The 43rd Deathly Hallows post. 1 strip.",
+  "edit_history_post_ids": [
+   "2135760008243826975"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2135759985032491008",
+    "alt_text": "",
+    "width": 1024,
+    "height": 1536,
+    "source_url": "https://pbs.twimg.com/media/HaO-ZAFa8AAYcqr.jpg?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HaO-ZAFa8AAYcqr.jpg?format=jpg&name=orig",
+    "file": "media/2135760008243826975-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2135760008243826975-1.jpg",
+    "bytes": 334073,
+    "sha256": "4c33bfca32e6f3374202349d03ddd3131b181fddde29168d7147b615ff0a7dea"
+   }
+  ],
+  "part": "43"
  }
 }
