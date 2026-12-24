@@ -5,7 +5,7 @@
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
   "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, Yandere Malfoid, and BoringBattlecry's Malfoid Stories. Comics: HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, Yandere Malfoid, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post. HarryDraconia's Malfoid Comics, DaPacemDomine's Malfoid Comics, StarAI's Draconia/Potter Comics, and Gremfoid's Malfoid Comics are shown here as the author's panels, in story order, each page linking to the original post."
  },
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -9064,7 +9064,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2135760008243826975",
+   "newest_post_id": "2136156398824399075",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -9508,6 +9508,16 @@
      "title": "Deathly Hallows Part 43",
      "summary": "The 43rd Deathly Hallows post. 1 strip.",
      "date": "2026-12-23"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "44",
+     "post_ids": [
+      "2136154858977956096"
+     ],
+     "title": "Deathly Hallows Part 44",
+     "summary": "The 44th Deathly Hallows post. 1 strip.",
+     "date": "2026-12-24"
     }
    ],
    "skipped": {
@@ -9569,7 +9579,14 @@
     "2134542244820693439": "reply",
     "2134553572293726479": "reply",
     "2134663416350736712": "reply",
-    "2134663454023942340": "reply"
+    "2134663454023942340": "reply",
+    "2135760127051670000": "reply",
+    "2135781164657049961": "reply",
+    "2135794150557843583": "reply",
+    "2135806105800618449": "reply",
+    "2136014988443844943": "reply",
+    "2136155118605312083": "reply",
+    "2136156398824399075": "reply"
    },
    "posts_cache": {
     "2123136941143261634": {
@@ -9872,6 +9889,13 @@
      "arc": "deathly-hallows",
      "part": "43",
      "title": "Deathly Hallows Part 43"
+    },
+    "2136154858977956096": {
+     "created_at": "2026-12-24T17:39:40.000Z",
+     "caption": "The 44th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "44",
+     "title": "Deathly Hallows Part 44"
     }
    }
   },
