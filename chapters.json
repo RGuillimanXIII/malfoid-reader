@@ -10423,7 +10423,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2136510020380754425",
+   "newest_post_id": "2136526583045513317",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -11428,6 +11428,15 @@
      "title": "santa's most troublesome reindeer",
      "slug": "santa-s-most-troublesome-reindeer",
      "date": "2026-12-25"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2136526583045513317"
+     ],
+     "date": "2026-12-25",
+     "title": "the bow comes off when things get serious",
+     "slug": "the-bow-comes-off-when-things-get-serious"
     }
    ],
    "posts_cache": {
@@ -11759,6 +11768,11 @@
      "created_at": "2026-12-25T17:10:57.000Z",
      "caption": "santa's most troublesome reindeer",
      "title": "santa's most troublesome reindeer"
+    },
+    "2136526583045513317": {
+     "created_at": "2026-12-25T18:16:46.000Z",
+     "caption": "the bow comes off when things get serious",
+     "title": "the bow comes off when things get serious"
     }
    }
   }
