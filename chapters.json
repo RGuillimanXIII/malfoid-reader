@@ -8089,7 +8089,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2136251686008013275",
+   "newest_post_id": "2136597783066894635",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8566,6 +8566,16 @@
      "title": "Year 7, part 27",
      "summary": "A solution, delivered like the first worthwhile Christmas gift I was ever given. And it was almost late.",
      "part": "27"
+    },
+    {
+     "post_ids": [
+      "2136597783066894635"
+     ],
+     "date": "2026-12-25",
+     "arc": "year-7",
+     "title": "Year 7, part 28",
+     "summary": "It was time for I, Draconia Malfoid, to become useful once again. Enough tears had been shed, for now.",
+     "part": "28"
     }
    ],
    "excluded": {},
@@ -8842,7 +8852,8 @@
     "2134787862063468855": "reply",
     "2129668779106025621": "duplicate Year 7 compilation",
     "2131452624855568445": "duplicate Year 7 compilation",
-    "2134791403909624234": "duplicate Year 7 compilation"
+    "2134791403909624234": "duplicate Year 7 compilation",
+    "2136597495098511636": "earlier edit"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -9059,6 +9070,10 @@
     "2136251686008013275": {
      "created_at": "2026-12-25T00:04:26.000Z",
      "caption": "A solution, delivered like the first worthwhile Christmas gift I was ever given. And it was almost late."
+    },
+    "2136597783066894635": {
+     "created_at": "2026-12-25T22:59:42.000Z",
+     "caption": "It was time for I, Draconia Malfoid, to become useful once again. Enough tears had been shed, for now."
     }
    }
   },
