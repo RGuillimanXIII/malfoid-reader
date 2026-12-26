@@ -9093,7 +9093,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2136156398824399075",
+   "newest_post_id": "2136819602390921481",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -9547,6 +9547,16 @@
      "title": "Deathly Hallows Part 44",
      "summary": "The 44th Deathly Hallows post. 1 strip.",
      "date": "2026-12-24"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "45",
+     "post_ids": [
+      "2136819602390921481"
+     ],
+     "title": "Deathly Hallows Part 45",
+     "summary": "The 45th Deathly Hallows post. 1 strip.",
+     "date": "2026-12-26"
     }
    ],
    "skipped": {
@@ -9925,6 +9935,13 @@
      "arc": "deathly-hallows",
      "part": "44",
      "title": "Deathly Hallows Part 44"
+    },
+    "2136819602390921481": {
+     "created_at": "2026-12-26T13:41:08.000Z",
+     "caption": "The 45th Deathly Hallows post. 1 strip.",
+     "arc": "deathly-hallows",
+     "part": "45",
+     "title": "Deathly Hallows Part 45"
     }
    }
   },

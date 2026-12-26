@@ -8888,7 +8888,7 @@ def self_test(d):
         sys.exit('self-test: DaPacemDomine author handle is wrong')
     if pace.get('title') != "DaPacemDomine's Malfoid Comics":
         sys.exit('self-test: DaPacemDomine home card title is wrong')
-    if pace.get('newest_post_id') != '2136156398824399075':
+    if pace.get('newest_post_id') != '2136819602390921481':
         sys.exit('self-test: DaPacemDomine newest_post_id is wrong')
     if pace.get('source_query') != 'from:da_pacem -is:retweet':
         sys.exit('self-test: DaPacemDomine source_query is wrong')
@@ -8899,9 +8899,9 @@ def self_test(d):
         sys.exit('self-test: Deathly Hallows part heading is wrong')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in pace['chapters']):
         sys.exit('self-test: a Deathly Hallows page stores a body, needs review, or sits in the holding arc')
-    if len(pace['chapters']) != 44:
+    if len(pace['chapters']) != 45:
         sys.exit('self-test: Deathly Hallows part count is %d' % len(pace['chapters']))
-    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 45)]:
+    if [str(ch.get('part')) for ch in pace['chapters']] != [str(n) for n in range(1, 46)]:
         sys.exit('self-test: Deathly Hallows parts are out of order')
     if any(ch.get('arc') != 'deathly-hallows' or ch.get('title') != 'Deathly Hallows Part %s' % ch.get('part')
            for ch in pace['chapters']):
@@ -8930,13 +8930,13 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: Deathly Hallows sidecar stores a post body')
         pace_images.extend(rec.get('media') or [])
-    if len(pace_images) != 99:
+    if len(pace_images) != 100:
         sys.exit('self-test: Deathly Hallows panel count is %d' % len(pace_images))
     pace_ordered = ordered_entries(pace)
     pace_slugs = [slug for _ch, _label, slug in pace_ordered]
-    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-44':
+    if pace_slugs[0] != 'deathly-hallows/part-1' or pace_slugs[-1] != 'deathly-hallows/part-45':
         sys.exit('self-test: Deathly Hallows page paths are %s .. %s' % (pace_slugs[0], pace_slugs[-1]))
-    if len(pace_slugs) != 44 or len(set(pace_slugs)) != 44:
+    if len(pace_slugs) != 45 or len(set(pace_slugs)) != 45:
         sys.exit('self-test: Deathly Hallows page paths are not unique')
     harry_at = home_html.find('href="harrydraconias-malfoid-comics/"')
     pace_at = home_html.find('href="dapacemdomines-malfoid-comics/"')
@@ -9070,7 +9070,7 @@ def self_test(d):
         ROOT, 'dapacemdomines-malfoid-comics', 'deathly-hallows', 'part-1', 'index.html'))
     pace_ids = [c['id'] for c in pace_prog['chapters']]
     if (pace_prog.get('current') != 'deathly-hallowsp1'
-            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 45)]
+            or pace_ids != ['deathly-hallowsp%d' % n for n in range(1, 46)]
             or any(c['where'] != 'page' for c in pace_prog['chapters'])):
         sys.exit('self-test: Deathly Hallows progress order is wrong')
     if any(s.get('id') == 'cliffcosmics-malfoid-comics' for s in d['series']):
