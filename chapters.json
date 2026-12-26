@@ -10455,7 +10455,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2136526583045513317",
+   "newest_post_id": "2136859090181644567",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -11469,6 +11469,15 @@
      "date": "2026-12-25",
      "title": "the bow comes off when things get serious",
      "slug": "the-bow-comes-off-when-things-get-serious"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2136859090181644567"
+     ],
+     "date": "2026-12-26",
+     "title": "malfoid is still recovering from the christmas feast",
+     "slug": "malfoid-is-still-recovering-from-the-christmas-feast"
     }
    ],
    "posts_cache": {
@@ -11805,6 +11814,11 @@
      "created_at": "2026-12-25T18:16:46.000Z",
      "caption": "the bow comes off when things get serious",
      "title": "the bow comes off when things get serious"
+    },
+    "2136859090181644567": {
+     "created_at": "2026-12-26T16:18:02.000Z",
+     "caption": "malfoid is still recovering from the christmas feast",
+     "title": "malfoid is still recovering from the christmas feast"
     }
    }
   }
