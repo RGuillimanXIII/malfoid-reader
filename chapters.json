@@ -8089,7 +8089,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2136597783066894635",
+   "newest_post_id": "2136955078221148429",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8576,6 +8576,16 @@
      "title": "Year 7, part 28",
      "summary": "It was time for I, Draconia Malfoid, to become useful once again. Enough tears had been shed, for now.",
      "part": "28"
+    },
+    {
+     "post_ids": [
+      "2136955078221148429"
+     ],
+     "date": "2026-12-26",
+     "arc": "year-7",
+     "title": "Year 7, part 29",
+     "summary": "\"I was stunned at the firepower the Ministry could still bring to bare against its enemies.\"",
+     "part": "29"
     }
    ],
    "excluded": {},
@@ -9074,6 +9084,10 @@
     "2136597783066894635": {
      "created_at": "2026-12-25T22:59:42.000Z",
      "caption": "It was time for I, Draconia Malfoid, to become useful once again. Enough tears had been shed, for now."
+    },
+    "2136955078221148429": {
+     "created_at": "2026-12-26T22:39:28.000Z",
+     "caption": "\"I was stunned at the firepower the Ministry could still bring to bare against its enemies.\""
     }
    }
   },
