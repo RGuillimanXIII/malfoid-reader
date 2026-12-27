@@ -10486,7 +10486,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2136991169108402650",
+   "newest_post_id": "2137219672470683826",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -11518,6 +11518,15 @@
      "date": "2026-12-27",
      "title": "the ministry of magic may restrict malfoid’s movements, but not her influence",
      "slug": "the-ministry-of-magic-may-restrict-malfoid-s-movements-but-not-her-influ"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2137219672470683826"
+     ],
+     "date": "2026-12-27",
+     "title": "ginny weasley better start training too",
+     "slug": "ginny-weasley-better-start-training-too"
     }
    ],
    "posts_cache": {
@@ -11864,6 +11873,11 @@
      "created_at": "2026-12-27T01:02:52.000Z",
      "caption": "the ministry of magic may restrict malfoid’s movements, but not her influence",
      "title": "the ministry of magic may restrict malfoid’s movements, but not her influence"
+    },
+    "2137219672470683826": {
+     "created_at": "2026-12-27T16:10:52.000Z",
+     "caption": "ginny weasley better start training too",
+     "title": "ginny weasley better start training too"
     }
    }
   }
