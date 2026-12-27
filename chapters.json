@@ -8089,7 +8089,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2136955078221148429",
+   "newest_post_id": "2137329669678473420",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8586,6 +8586,16 @@
      "title": "Year 7, part 29",
      "summary": "\"I was stunned at the firepower the Ministry could still bring to bare against its enemies.\"",
      "part": "29"
+    },
+    {
+     "post_ids": [
+      "2137329669678473420"
+     ],
+     "date": "2026-12-27",
+     "arc": "year-7",
+     "title": "Year 7, part 30",
+     "summary": "\"The Aurors attacked at midnight.\"",
+     "part": "30"
     }
    ],
    "excluded": {},
@@ -9088,6 +9098,10 @@
     "2136955078221148429": {
      "created_at": "2026-12-26T22:39:28.000Z",
      "caption": "\"I was stunned at the firepower the Ministry could still bring to bare against its enemies.\""
+    },
+    "2137329669678473420": {
+     "created_at": "2026-12-27T23:27:57.000Z",
+     "caption": "\"The Aurors attacked at midnight.\""
     }
    }
   },
