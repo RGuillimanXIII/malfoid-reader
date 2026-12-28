@@ -5719,5 +5719,72 @@
   ],
   "year": 7,
   "part": "30"
+ },
+ "2137692274007970017": {
+  "caption": "I may not have witnessed the actions of Rufus Scrimgeour firsthand, but my doubts in his ability were few and far, between. No matter which Death Eaters escaped, were apprehended or killed, MY gift to Potter was in custody.",
+  "edit_history_post_ids": [
+   "2137691515799417303",
+   "2137692274007970017"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2137692274007970017-1.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2137692274007970017-1.jpg",
+    "alt_text": "",
+    "width": 1757,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaqbwU_XMAAbrKi?format=jpg&name=orig",
+    "media_key": "3_2137692227711217664",
+    "bytes": 433575,
+    "sha256": "426dc0285e8e70b284e53d0053117c9cc946aa5ffdcb1abfd88cd0028aaf0baf",
+    "downloaded_from": "https://pbs.twimg.com/media/HaqbwU_XMAAbrKi?format=jpg&name=orig"
+   },
+   {
+    "type": "photo",
+    "n": 2,
+    "file": "media/2137692274007970017-2.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2137692274007970017-2.jpg",
+    "alt_text": "",
+    "width": 1757,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/Haqbw0gXoAAP3QW?format=jpg&name=orig",
+    "media_key": "3_2137692236171157504",
+    "bytes": 435984,
+    "sha256": "b3c0c2b8111269f32c902717c84e6939279fa8ed70e85b9c637f9f66941aec00",
+    "downloaded_from": "https://pbs.twimg.com/media/Haqbw0gXoAAP3QW?format=jpg&name=orig"
+   },
+   {
+    "type": "photo",
+    "n": 3,
+    "file": "media/2137692274007970017-3.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2137692274007970017-3.jpg",
+    "alt_text": "",
+    "width": 1757,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaqbxZoXoAAipmR?format=jpg&name=orig",
+    "media_key": "3_2137692246136823808",
+    "bytes": 576888,
+    "sha256": "1d57bbea51e5939f081e44d100ffb4f9f2cf06547538b9091ec185216e336052",
+    "downloaded_from": "https://pbs.twimg.com/media/HaqbxZoXoAAipmR?format=jpg&name=orig"
+   },
+   {
+    "type": "photo",
+    "n": 4,
+    "file": "media/2137692274007970017-4.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2137692274007970017-4.jpg",
+    "alt_text": "",
+    "width": 1127,
+    "height": 1800,
+    "source_url": "https://pbs.twimg.com/media/HaqbyYLWkAAZZTv?format=jpg&name=orig",
+    "media_key": "3_2137692262926553088",
+    "bytes": 337034,
+    "sha256": "2df5b0b30fe56217f59b632a6f9c63b341a3a2d9a56885a9e729f29c06595109",
+    "downloaded_from": "https://pbs.twimg.com/media/HaqbyYLWkAAZZTv?format=jpg&name=orig"
+   }
+  ],
+  "year": 7,
+  "part": "31"
  }
 }

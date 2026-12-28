@@ -8457,7 +8457,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2137329669678473420",
+   "newest_post_id": "2137692274007970017",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8964,6 +8964,16 @@
      "title": "Year 7, part 30",
      "summary": "\"The Aurors attacked at midnight.\"",
      "part": "30"
+    },
+    {
+     "post_ids": [
+      "2137692274007970017"
+     ],
+     "date": "2026-12-28",
+     "arc": "year-7",
+     "title": "Year 7, part 31",
+     "summary": "I may not have witnessed the actions of Rufus Scrimgeour firsthand, but my doubts in his ability were few and far, between. No matter which Death Eaters escaped, were apprehended or killed, MY gift to Potter was in custody.",
+     "part": "31"
     }
    ],
    "excluded": {},
@@ -9241,7 +9251,8 @@
     "2129668779106025621": "duplicate Year 7 compilation",
     "2131452624855568445": "duplicate Year 7 compilation",
     "2134791403909624234": "duplicate Year 7 compilation",
-    "2136597495098511636": "earlier edit"
+    "2136597495098511636": "earlier edit",
+    "2137691515799417303": "earlier edit"
    },
    "posts_cache": {
     "2125758455105372604": {
@@ -9470,6 +9481,10 @@
     "2137329669678473420": {
      "created_at": "2026-12-27T23:27:57.000Z",
      "caption": "\"The Aurors attacked at midnight.\""
+    },
+    "2137692274007970017": {
+     "created_at": "2026-12-28T23:28:49.000Z",
+     "caption": "I may not have witnessed the actions of Rufus Scrimgeour firsthand, but my doubts in his ability were few and far, between. No matter which Death Eaters escaped, were apprehended or killed, MY gift to Potter was in custody."
     }
    }
   },
