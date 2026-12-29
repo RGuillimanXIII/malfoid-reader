@@ -9504,7 +9504,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2137575430505074748",
+   "newest_post_id": "2137954431098638488",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -9988,6 +9988,16 @@
      "title": "Deathly Hallows Part 47",
      "summary": "The 47th Deathly Hallows post. 3 strips. (A secret identity uncovered?)",
      "date": "2026-12-28"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "48",
+     "post_ids": [
+      "2137954431098638488"
+     ],
+     "title": "Deathly Hallows Part 48",
+     "summary": "The 48th Deathly Hallows post. 3 strips. (A secret identity uncovered? Continued and concluded)",
+     "date": "2026-12-29"
     }
    ],
    "skipped": {
@@ -10388,6 +10398,13 @@
      "arc": "deathly-hallows",
      "part": "47",
      "title": "Deathly Hallows Part 47"
+    },
+    "2137954431098638488": {
+     "created_at": "2026-12-29T16:50:32.000Z",
+     "caption": "The 48th Deathly Hallows post. 3 strips. (A secret identity uncovered? Continued and concluded)",
+     "arc": "deathly-hallows",
+     "part": "48",
+     "title": "Deathly Hallows Part 48"
     }
    }
   },

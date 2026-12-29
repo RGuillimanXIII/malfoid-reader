@@ -1882,5 +1882,56 @@
    }
   ],
   "part": "47"
+ },
+ "2137954431098638488": {
+  "caption": "The 48th Deathly Hallows post. 3 strips. (A secret identity uncovered? Continued and concluded)",
+  "edit_history_post_ids": [
+   "2137954431098638488"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2137954431098638488-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2137954431098638488-1.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HauKM_eaUAAKiCD.jpg?format=jpg&name=orig",
+    "media_key": "3_2137954403919482880",
+    "downloaded_from": "https://pbs.twimg.com/media/HauKM_eaUAAKiCD.jpg?format=jpg&name=orig",
+    "bytes": 372119,
+    "sha256": "201f1c7d8a6355c3bc50c8c32a8f566a8b72c422564282697a3958b7d6588568"
+   },
+   {
+    "type": "photo",
+    "n": 2,
+    "file": "media/2137954431098638488-2.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2137954431098638488-2.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HauKNhiasAAvjFE.jpg?format=jpg&name=orig",
+    "media_key": "3_2137954413063090176",
+    "downloaded_from": "https://pbs.twimg.com/media/HauKNhiasAAvjFE.jpg?format=jpg&name=orig",
+    "bytes": 326789,
+    "sha256": "7856efd5c3703374fdffbc54e990f3830f19dfdeff25209f232b717ecb5f86e2"
+   },
+   {
+    "type": "photo",
+    "n": 3,
+    "file": "media/2137954431098638488-3.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2137954431098638488-3.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HauKN_CbIAAcRFt.jpg?format=jpg&name=orig",
+    "media_key": "3_2137954420981964800",
+    "downloaded_from": "https://pbs.twimg.com/media/HauKN_CbIAAcRFt.jpg?format=jpg&name=orig",
+    "bytes": 364476,
+    "sha256": "69b5599ab31079e7795d096468f4c786844ac9b90b35e67db0e22f5480a900d4"
+   }
+  ],
+  "part": "48"
  }
 }
