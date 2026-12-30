@@ -1775,6 +1775,26 @@
    }
   ]
  },
+ "2138373843257327903": {
+  "caption": "recharging the smol gremlin’s batteries for 2027",
+  "edit_history_post_ids": [
+   "2138373843257327903"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2138373843257327903-1.jpg",
+    "repo_path": "gremfoids-malfoid-comics/media/2138373843257327903-1.jpg",
+    "alt_text": "",
+    "width": 1254,
+    "height": 1254,
+    "source_url": "https://pbs.twimg.com/media/Ha0HrOZXwAA4Lc3?format=jpg&name=orig",
+    "bytes": 325784,
+    "sha256": "c45fcf5dd7600924fb9ce3e0707fdce061380f5fb7055e912e032d53e2f6a393"
+   }
+  ]
+ },
  "404-01": {
   "caption": "This is Smolfoid",
   "edit_history_post_ids": [
