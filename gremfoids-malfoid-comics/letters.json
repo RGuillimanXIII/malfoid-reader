@@ -1795,6 +1795,26 @@
    }
   ]
  },
+ "2138404537413378084": {
+  "caption": "father said to be more realistic, not less ambitious",
+  "edit_history_post_ids": [
+   "2138404537413378084"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2138404537413378084-1.jpg",
+    "repo_path": "gremfoids-malfoid-comics/media/2138404537413378084-1.jpg",
+    "alt_text": "",
+    "width": 1199,
+    "height": 1306,
+    "source_url": "https://pbs.twimg.com/media/Ha0jl3RXUAAklBa?format=jpg&name=orig",
+    "bytes": 439308,
+    "sha256": "44e6be49e4cf2bd4cc8c2523c2fe2472f39cb107d0f3acf0183f140756135727"
+   }
+  ]
+ },
  "404-01": {
   "caption": "This is Smolfoid",
   "edit_history_post_ids": [

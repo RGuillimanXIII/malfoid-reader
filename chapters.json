@@ -10949,7 +10949,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2138373843257327903",
+   "newest_post_id": "2138404537413378084",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -12026,6 +12026,15 @@
      "date": "2026-12-30",
      "title": "recharging the smol gremlin’s batteries for 2027",
      "slug": "recharging-the-smol-gremlin-s-batteries-for-2027"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2138404537413378084"
+     ],
+     "date": "2026-12-30",
+     "title": "father said to be more realistic, not less ambitious",
+     "slug": "father-said-to-be-more-realistic-not-less-ambitious"
     }
    ],
    "posts_cache": {
@@ -12397,6 +12406,11 @@
      "created_at": "2026-12-30T20:37:07.000Z",
      "caption": "recharging the smol gremlin’s batteries for 2027",
      "title": "recharging the smol gremlin’s batteries for 2027"
+    },
+    "2138404537413378084": {
+     "created_at": "2026-12-30T22:39:06.000Z",
+     "caption": "father said to be more realistic, not less ambitious",
+     "title": "father said to be more realistic, not less ambitious"
     }
    }
   }
