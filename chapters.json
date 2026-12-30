@@ -8457,7 +8457,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2137692274007970017",
+   "newest_post_id": "2138339399167300003",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8974,6 +8974,16 @@
      "title": "Year 7, part 31",
      "summary": "I may not have witnessed the actions of Rufus Scrimgeour firsthand, but my doubts in his ability were few and far, between. No matter which Death Eaters escaped, were apprehended or killed, MY gift to Potter was in custody.",
      "part": "31"
+    },
+    {
+     "post_ids": [
+      "2138339399167300003"
+     ],
+     "date": "2026-12-30",
+     "arc": "year-7",
+     "title": "Year 7, part 32",
+     "summary": "Still ticking. The clock was still ticking. And if one understands the speed of Government bureaucracy, one would understand the worry I had, in that moment, for Potter.",
+     "part": "32"
     }
    ],
    "excluded": {},
@@ -9485,6 +9495,10 @@
     "2137692274007970017": {
      "created_at": "2026-12-28T23:28:49.000Z",
      "caption": "I may not have witnessed the actions of Rufus Scrimgeour firsthand, but my doubts in his ability were few and far, between. No matter which Death Eaters escaped, were apprehended or killed, MY gift to Potter was in custody."
+    },
+    "2138339399167300003": {
+     "created_at": "2026-12-30T18:20:15.000Z",
+     "caption": "Still ticking. The clock was still ticking. And if one understands the speed of Government bureaucracy, one would understand the worry I had, in that moment, for Potter."
     }
    }
   },
