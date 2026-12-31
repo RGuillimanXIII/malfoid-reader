@@ -1984,5 +1984,57 @@
    }
   ],
   "part": "49"
+ },
+ "2138660342154555473": {
+  "caption": "The 50th Deathly Hallows post. 5 3 strips. (A classroom confrontation continued)",
+  "edit_history_post_ids": [
+   "2138659959403634735",
+   "2138660342154555473"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2138660342154555473-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2138660342154555473-1.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/Ha4MMUgbYAAbNdJ.jpg?format=jpg&name=orig",
+    "media_key": "3_2138660278850248704",
+    "downloaded_from": "https://pbs.twimg.com/media/Ha4MMUgbYAAbNdJ.jpg?format=jpg&name=orig",
+    "bytes": 342105,
+    "sha256": "a762e9b2b8c4d0eda4ad2cb643ebe81cfafe97bf82d93129f41ffaa3e7230444"
+   },
+   {
+    "type": "photo",
+    "n": 2,
+    "file": "media/2138660342154555473-2.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2138660342154555473-2.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/Ha4MOFNb0AA50sg.jpg?format=jpg&name=orig",
+    "media_key": "3_2138660309103792128",
+    "downloaded_from": "https://pbs.twimg.com/media/Ha4MOFNb0AA50sg.jpg?format=jpg&name=orig",
+    "bytes": 343815,
+    "sha256": "ddf8a0d1058d44e993a5b461d9f396086cf12145e5275fba774fbc6b7ab7e49e"
+   },
+   {
+    "type": "photo",
+    "n": 3,
+    "file": "media/2138660342154555473-3.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2138660342154555473-3.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/Ha4MPQqb0AAkn2P.jpg?format=jpg&name=orig",
+    "media_key": "3_2138660329358086144",
+    "downloaded_from": "https://pbs.twimg.com/media/Ha4MPQqb0AAkn2P.jpg?format=jpg&name=orig",
+    "bytes": 325315,
+    "sha256": "0c14fa85abf1aba42808d019c2f8542829a1d53e6847850530b817b13c33146e"
+   }
+  ],
+  "part": "50"
  }
 }
