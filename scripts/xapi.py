@@ -212,7 +212,7 @@ class XClient(object):
         user_id = str(author.get('id') or '')
         username = author.get('username') or ''
         if update.post_is_removed({'author_id': user_id, 'username': username}):
-            raise XAPIError("Refusing to fetch @%s. Karla's Malfoid Shorts is not a series." % username)
+            raise XAPIError("Refusing to fetch @%s. That account is not a series." % username)
         if update.removed_series_reason(series):
             raise XAPIError('Refusing to fetch a removed series.')
         since_id = str(series.get('newest_post_id') or '')

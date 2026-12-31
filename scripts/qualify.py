@@ -351,14 +351,34 @@ def classify_starai_comic(series, post, media_map):
     return _add(latest, update.comic_headed_title(name, part), raw)
 
 
+def classify_numbered_comic(series, post, media_map):
+    """An original post with her own images is the next Comic N.
+
+    Replies, reposts, a leading @, a sorting-quiz screenshot, and posts with
+    no images of their own are skipped. A quote is kept when it has images
+    of its own. Post text is not used as the page title.
+    """
+    raw, latest, _edits = _ids(post)
+    why = update.karla_skip_reason(post)
+    if why:
+        return _skip(latest, why, raw)
+    if panel_count(series, post, media_map) <= 0:
+        return _skip(latest, 'not a comic page', raw)
+    n = update.next_numbered_comic(series)
+    return _add(latest, 'Comic %d' % n, raw)
+
+
 def classify_comic(series, post, media_map):
     """Year/part pages and multi-panel originals are added.
 
     A snippet series uses the #malfoid tag. StarAI uses issue labels.
     A series with part headings uses those headings instead.
+    A numbered series is Comic N, oldest first, with no caption stored.
     """
     if update.comic_snippets(series):
         return classify_snippet_comic(series, post, media_map)
+    if update.comic_numbered(series):
+        return classify_numbered_comic(series, post, media_map)
     if update.starai_series(series):
         return classify_starai_comic(series, post, media_map)
     if update.comic_part_headings(series):

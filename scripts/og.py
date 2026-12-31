@@ -32,10 +32,10 @@ OG_DIR = os.path.join(ROOT, 'og')
 W, H = 1200, 630
 
 SAFE_ID = re.compile(r'^[a-z0-9-]+$')
-# Karla's Malfoid Shorts and Cliff Cosmic's Malfoid Comics are not series.
-# Never write a card for them.
+# Cliff Cosmic's Malfoid Comics is not a series. Never write a card for it.
+# The old Karla shorts paths are redirects, not series ids.
 REMOVED_IDS = frozenset(('karlas-malfoid-shorts', 'malfoid-shorts', 'cliffcosmics-malfoid-comics'))
-REMOVED_USERNAMES = frozenset(('karlaboban97', 'cliffc27812'))
+REMOVED_USERNAMES = frozenset(('cliffc27812',))
 
 # A vendored photo, not a letter page. Silver and Mud does not use one:
 # its card is drawn, so a story photo is not the series image.
@@ -48,6 +48,8 @@ LOCAL_PHOTO = {
     'starais-malfoid-comics': 'starais-malfoid-comics/media/2120681694508257646-1.jpg',
     # Gremlinfoid Escapes Prison. The author's own art.
     'gremfoids-malfoid-comics': 'gremfoids-malfoid-comics/media/2132545814966788214-1.jpg',
+    # Comic 1, panel 1. The author's own art.
+    'karlas-malfoid-comics': 'karlas-malfoid-comics/media/2107404411480027444-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -113,6 +115,10 @@ PRESETS = {
         'muted': (176, 196, 164), 'veil': (8, 18, 12), 'photo_dark': 0.38, 'mark': 'bar',
         # Headline and the celebrating figure. The masthead sits above the crop.
         'keep_top': 0.82,
+    },
+    'karlas-malfoid-comics': {
+        'layout': 'bottom', 'title': (236, 220, 206), 'accent': (168, 132, 96), 'ink': CREAM,
+        'muted': (196, 176, 160), 'veil': (18, 12, 10), 'photo_dark': 0.40, 'mark': 'diamond',
     },
 }
 

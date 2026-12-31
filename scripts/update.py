@@ -32,9 +32,10 @@ The panels live under the series media_dir. The sidecar holds captions and
 media records, not a story body.
 No other series may store a post body.
 
-Karla's Malfoid Shorts (@KarlaBoban97, author id 2009643135618756609) is
-removed. Posts from that account are ignored. The script does not recreate
-karlas-malfoid-shorts or malfoid-shorts, and --build deletes those paths.
+Karla's Malfoid Comics (@KarlaBoban97, author id 2009643135618756609) is a
+numbered comic series. Original posts with her own images become the next
+Comic N. Post text is not stored. The old paths karlas-malfoid-shorts and
+malfoid-shorts redirect to karlas-malfoid-comics.
 Cliff Cosmic's Malfoid Comics (@CliffC27812, author id 1800248283430068224)
 is removed. Posts from that account are ignored. The script does not recreate
 cliffcosmics-malfoid-comics, and --build deletes that path. There is no redirect.
@@ -114,8 +115,11 @@ Usage:
       For the extracted series, the letter text and media are written to the
       sidecar (note_tweet when present, otherwise text). A later edit replaces
       that part's text and media. The quoted post is not stored as a letter.
-      @KarlaBoban97 posts are ignored. A saved response for that account does
-      not create a series, a page, or a redirect.
+      @KarlaBoban97 original posts with her own images are Karla's Malfoid
+      Comics. The next page is Comic N, oldest first. Replies, reposts,
+      quote posts with no images of their own, text-only posts, and
+      non-Malfoid posts are skipped. The page title is Comic N. Post text,
+      captions, and descriptions are not stored.
       @Aurondarklord posts are placed by the article title. An original post
       with an X Article whose title is not an exact non_fic_article_titles
       entry becomes an article card with no needs_review flag. Post
@@ -413,20 +417,17 @@ COMIC_YEAR_RE = re.compile(
     r'(?i)^\s*year\s+(\d+)\s*(?:,\s*part\s+(\d+(?:\.\d+)?)\s*)?:?\s*$'
 )
 
-# Karla's Malfoid Shorts was removed from the reader. Matching a saved X
-# response, or putting the series back into chapters.json, must not ingest
-# it or rebuild its pages.
+# Cliff Cosmic's Malfoid Comics was removed from the reader. Matching a saved
+# X response, or putting the series back into chapters.json, must not ingest
+# it or rebuild its pages. Karla's old shorts paths are former paths of
+# karlas-malfoid-comics and are not removed ids.
 REMOVED_SERIES_IDS = frozenset((
-    'karlas-malfoid-shorts',
-    'malfoid-shorts',
     'cliffcosmics-malfoid-comics',
 ))
 REMOVED_AUTHOR_IDS = frozenset((
-    '2009643135618756609',
     '1800248283430068224',
 ))
 REMOVED_USERNAMES = frozenset((
-    'karlaboban97',
     'cliffc27812',
 ))
 # This sentence matches assets/og-image.png. The picture is the site title
@@ -467,7 +468,7 @@ def assert_no_removed_series(d):
 
 
 def post_is_removed(p):
-    """True for @KarlaBoban97. A saved response must not recreate her series."""
+    """True for a removed author. Cliff Cosmic posts are not ingested."""
     aid = str(p.get('author_id') or '')
     if aid in REMOVED_AUTHOR_IDS:
         return True
@@ -1161,6 +1162,36 @@ def comic_snippets(series):
     return bool((series or {}).get('snippets'))
 
 
+# Karla's numbered comics. Titles are Comic N. Post text is not stored.
+KARLA_LABEL = 'karla'
+KARLA_SORTING_RE = re.compile(r'(?i)\bsorting\s+quiz\b')
+
+
+def comic_numbered(series):
+    """True for sequential Comic N pages. Captions and post text are not stored."""
+    return (series or {}).get('comic_label') == KARLA_LABEL
+
+
+def karla_skip_reason(post):
+    """Why an original Karla post is not a comic. None when it may be one.
+
+    Replies, reposts, and a leading @ are not pages. A quote is kept only
+    when the post has images of its own; the caller checks the images.
+    A sorting-quiz screenshot is not Malfoid comic art.
+    """
+    refs = ref_map(post)
+    if 'retweeted' in refs:
+        return 'repost'
+    if 'replied_to' in refs:
+        return 'reply'
+    text = (full_text(post) or '').lstrip()
+    if text.startswith('@'):
+        return 'reply'
+    if KARLA_SORTING_RE.search(text):
+        return 'not a malfoid comic'
+    return None
+
+
 def snippet_tagged(text):
     return SNIPPET_TAG_RE.search(text or '') is not None
 
@@ -1220,6 +1251,10 @@ def comic_place_key(series, ch):
     if comic_snippets(series):
         pid = str((ch.get('post_ids') or ['0'])[0])
         n = int(pid) if pid.isdigit() else 10 ** 30
+        return ((0, 0), 0, (n,))
+    if comic_numbered(series):
+        raw = str(ch.get('part') or '0')
+        n = int(raw) if raw.isdigit() else 10 ** 9
         return ((0, 0), 0, (n,))
     year = year_number_from_arc(ch.get('arc'))
     if year is not None:
@@ -1370,10 +1405,126 @@ def ingest_comics(series, rows, include_ids=None):
     if comic_snippets(series):
         ingest_snippet_comics(series, rows, include_ids)
         return
+    if comic_numbered(series):
+        ingest_numbered_comics(series, rows)
+        return
     if starai_series(series) or comic_part_headings(series):
         ingest_headed_comics(series, rows)
         return
     _ingest_year_comics(series, rows)
+
+
+def next_numbered_comic(series):
+    nums = []
+    for ch in series.get('chapters') or []:
+        raw = str(ch.get('part') or '')
+        if raw.isdigit():
+            nums.append(int(raw))
+    return (max(nums) + 1) if nums else 1
+
+
+def numbered_comic_record(series, p, media_map):
+    """Sidecar record: panels only. No caption and no post body."""
+    latest = latest_edit_id(p)
+    return {
+        'edit_history_post_ids': edit_ids_of(p),
+        'media': comic_media_from_post(series, p, media_map, latest),
+    }
+
+
+def ingest_numbered_comics(series, rows):
+    """Sequential Comic N pages. Oldest first. Images only, never post text.
+
+    An original post with her own images is the next Comic N. A quote is
+    kept when it has images of its own. Replies, reposts, quote posts with
+    no images of their own, text-only posts, and a sorting-quiz screenshot
+    are skipped. A later edit replaces the post id and keeps the Comic
+    number. Nothing is marked needs_review and nothing is placed in a
+    not-yet-placed arc.
+    """
+    seen = known_post_ids(series)
+    side = load_sidecar(series)
+    side_before = json.dumps(side, sort_keys=True)
+    added, skipped = [], []
+    arc_id = 'comics'
+    for arc in series.get('arcs') or []:
+        if arc.get('id') and arc['id'] != 'new':
+            arc_id = arc['id']
+            break
+    ensure_headed_arc(series, arc_id, 'Comics')
+    rows = sorted(rows, key=lambda row: (
+        row[0].get('created_at') or '',
+        int(latest_edit_id(row[0])) if str(latest_edit_id(row[0])).isdigit() else 0,
+    ))
+    for p, media in rows:
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            for ch in series['chapters']:
+                if not (set(ch.get('post_ids') or []) & set(edits)):
+                    continue
+                old = str(ch['post_ids'][0])
+                if latest not in seen and old.isdigit() and int(latest) > int(old):
+                    ch['post_ids'][0] = latest
+                    ch.pop('needs_review', None)
+                    ch.pop('text', None)
+                    ch.pop('summary', None)
+                    series.setdefault('skipped', {})[old] = 'earlier edit'
+                    seen.add(latest)
+                    prev = side.pop(old, None)
+                    rec = numbered_comic_record(series, p, media)
+                    if prev:
+                        carry_media_hashes(series, prev, rec)
+                    side[latest] = rec
+                    cache_post(series, latest, p, {})
+                    added.append((latest, 'latest edit', ch.get('title') or ''))
+                break
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            continue
+        why = karla_skip_reason(p)
+        if why:
+            remember_skipped(series, seen, latest, why)
+            skipped.append((latest, why))
+            continue
+        items = comic_media_from_post(series, p, media, latest)
+        if not items:
+            remember_skipped(series, seen, latest, 'not a comic page')
+            _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+            skipped.append((latest, 'not a comic page'))
+            continue
+        _skip_other_edits(series, seen, edits, latest, 'earlier edit')
+        n = next_numbered_comic(series)
+        date = (p.get('created_at') or '')[:10]
+        entry = {
+            'arc': arc_id,
+            'part': str(n),
+            'post_ids': [latest],
+            'title': 'Comic %d' % n,
+        }
+        if date:
+            entry['date'] = date
+        entry.pop('text', None)
+        entry.pop('summary', None)
+        entry.pop('needs_review', None)
+        cache_post(series, latest, p, {})
+        insert_comic_entry(series, entry)
+        side[latest] = numbered_comic_record(series, p, media)
+        seen.add(latest)
+        ADDED_THIS_RUN.add(latest)
+        added.append((latest, entry['arc'], entry['title']))
+    # Keep Comic N in date order after a mixed ingest.
+    series['chapters'].sort(key=lambda ch: comic_place_key(series, ch))
+    if json.dumps(side, sort_keys=True) != side_before:
+        save_sidecar(series, side)
+    print('[%s] Added %d new page(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
 def ingest_snippet_comics(series, rows, include_ids=None):
@@ -2731,24 +2882,30 @@ def cache_post(series, pid, p, extra):
                 rec['caption'] = caption[:CAPTION_LIMIT]
     elif mode == 'comic':
         # Caption only. The panels live in the sidecar. The post body is not cached.
-        caption = comic_caption(full_text(p))
+        # Numbered comics store the post date only.
+        caption = '' if comic_numbered(series) else comic_caption(full_text(p))
         if caption:
             rec['caption'] = caption[:CAPTION_LIMIT]
         if comic_snippets(series):
             title = snippet_title(caption)
             if title:
                 rec['title'] = title[:CAPTION_LIMIT]
-        year, part = comic_year_part(caption)
-        if year is not None:
-            rec['year'] = year
-            rec['part'] = part
-            rec['title'] = comic_part_title(year, part, caption)
-        headed = match_comic_part_heading(full_text(p), series)
-        if headed:
-            arc, part, name = headed
-            rec['arc'] = arc
-            rec['part'] = part
-            rec['title'] = comic_headed_title(name, part)
+        if comic_numbered(series):
+            # Numbered comics keep the post date only. No caption and no body.
+            rec.pop('caption', None)
+            rec.pop('title', None)
+        else:
+            year, part = comic_year_part(caption)
+            if year is not None:
+                rec['year'] = year
+                rec['part'] = part
+                rec['title'] = comic_part_title(year, part, caption)
+            headed = match_comic_part_heading(full_text(p), series)
+            if headed:
+                arc, part, name = headed
+                rec['arc'] = arc
+                rec['part'] = part
+                rec['title'] = comic_headed_title(name, part)
     else:
         rec['text'] = clean(full_text(p))
         rec['article_title'] = article_title(p) or None
@@ -2818,7 +2975,7 @@ def ingest(d, files, keep_text_ids=None):
         else:
             ingest_articles(series, rows)
     if removed:
-        print("Ignored %d post(s) from removed authors. Karla's Malfoid Shorts is not ingested or recreated. Cliff Cosmic's Malfoid Comics is not ingested or recreated." % removed)
+        print("Ignored %d post(s) from removed authors. Cliff Cosmic's Malfoid Comics is not ingested or recreated." % removed)
     if ignored:
         print('Ignored %d post(s) from other authors or with no series match.' % ignored)
 
@@ -2884,8 +3041,7 @@ def ingest_articles(series, rows):
 def ingest_shorts(series, rows):
     """An original Malfoid post with an image lands in the new arc.
 
-    The post body is not stored. @KarlaBoban97 never reaches this function:
-    those posts are ignored, and her series is refused before ingest.
+    The post body is not stored.
     """
     known = {pid for ch in series['chapters'] for pid in ch['post_ids']}
     seen = known_post_ids(series)
@@ -3926,6 +4082,8 @@ def chapter_anchor_label(series, ch, label):
     yn = year_number_from_arc(ch.get('arc'))
     if series.get('kind') == 'comic' and comic_snippets(series):
         return ch.get('slug') or label
+    if series.get('kind') == 'comic' and comic_numbered(series):
+        return str(ch.get('part') or label)
     if series.get('kind') == 'comic':
         kind = 'p' if ch.get('part') is not None else 'c'
         if yn is None:
@@ -4034,6 +4192,8 @@ def story_positions(series):
 def entry_label(series, ch, pos):
     if series.get('kind') == 'comic' and comic_snippets(series):
         return ch.get('slug') or slug_piece(ch.get('title') or 'page')
+    if series.get('kind') == 'comic' and comic_numbered(series):
+        return str(ch.get('part') or label_of(ch))
     if ingest_mode(series) == 'story' and ch.get('chapter') is not None:
         return label_of(ch)
     if ingest_mode(series) in ('short', 'fic', 'story', 'prefix'):
@@ -4122,6 +4282,11 @@ def entry_slug(series, ch, label):
         if not piece:
             sys.exit('snippet page has no slug')
         return piece
+    if mode == 'comic' and comic_numbered(series):
+        raw = str(ch.get('part') or piece)
+        if not raw.isdigit():
+            sys.exit('numbered comic page has no Comic number')
+        return 'comic-%s' % raw
     if mode == 'comic':
         yn = year_number_from_arc(ch.get('arc'))
         if yn is None:
@@ -4685,7 +4850,7 @@ def reader_footer(series, prof, handle, takedown, depth):
     return fill_template('html/footer-plain.html', keep_newline=False, **values)
 
 
-ENTRY_DIR_RE = re.compile(r'^(?:part|year|chapter|entry)-[a-z0-9-]+$')
+ENTRY_DIR_RE = re.compile(r'^(?:part|year|chapter|entry|comic)-[a-z0-9-]+$')
 
 
 def prune_entry_pages(series, slugs):
@@ -4765,7 +4930,7 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
     if linked:
         slug = entry_slug(series, ch, label)
         href = esc(slug + '/')
-        if comic_snippets(series) or str(ch.get('part')) == '0':
+        if comic_snippets(series) or comic_numbered(series) or str(ch.get('part')) == '0':
             inner.append(fill_template(
                 'listings/heading-linked-title.html', keep_newline=False,
                 href=href, title=esc(ch['title'])))
@@ -4777,7 +4942,7 @@ def append_listed_chapter(block, series, ch, pos, sid, handle, shorts, paged):
         inner.append(fill_template(
             'listings/heading-numbered.html', keep_newline=False,
             label=esc(label), title=esc(ch['title'])))
-    if ch.get('summary') and not (comic_snippets(series) and caption_repeats_title(ch.get('title'), ch.get('summary'))):
+    if ch.get('summary') and not comic_numbered(series) and not (comic_snippets(series) and caption_repeats_title(ch.get('title'), ch.get('summary'))):
         inner.append(fill_template(
             'listings/summary.html', keep_newline=False, summary=esc(ch['summary'])))
     if linked:
@@ -5090,6 +5255,8 @@ def progress_key(series, ch):
         if mode == 'comic' and comic_snippets(series):
             pids = ch.get('post_ids') or []
             key = ('s' + str(pids[0])) if pids else ''
+        elif mode == 'comic' and comic_numbered(series):
+            key = ('c' + str(ch.get('part'))) if ch.get('part') is not None else ''
         elif mode == 'comic':
             if year is not None:
                 prefix = 'y%d' % year
@@ -5549,7 +5716,7 @@ def build(d):
                 entry_title = '%s · %s by @%s' % (series['title'], ch['title'], handle)
                 entry_desc = '%s. %s' % (entry_title, blurb_count)
                 summary = ''
-                if ch.get('summary') and not (
+                if ch.get('summary') and not comic_numbered(series) and not (
                         comic and comic_snippets(series)
                         and caption_repeats_title(ch.get('title'), ch.get('summary'))):
                     summary = fill_template(
@@ -5799,7 +5966,7 @@ def embed_html(series, ch, pid=None):
 
 # Hash routes already written into HOME_SCRIPT. A new series, and a former path
 # that is not one of these, are appended so a rename does not need a hand edit.
-# Karla's ids are not routed. Those URLs are deleted and must not be targets.
+# The old Karla shorts paths are former paths of karlas-malfoid-comics.
 HOME_HASH_HANDLED = {
     'love-at-second-sight',
 }
@@ -5927,12 +6094,34 @@ def ensure_comic_media(series, record):
         return False
     if not url.startswith('https://'):
         sys.exit('refusing non-https media URL: %s' % url)
+    import urllib.error
     import urllib.request
-    print('Fetching %s' % url)
-    req = urllib.request.Request(url, headers={'User-Agent': 'malfoid-reader fetch-media'})
+    # Some panels are PNG. The jpg orig URL then 404s, and the PNG orig URL still works.
+    urls = [url]
+    if 'format=jpg&name=orig' in url:
+        for alt in (
+                url.replace('format=jpg&name=orig', 'format=png&name=orig'),
+                url.replace('format=jpg&name=orig', 'format=jpg&name=4096x4096')):
+            if alt not in urls:
+                urls.append(alt)
+    raw = None
+    last_error = None
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        raw = resp.read()
+    for candidate in urls:
+        if not candidate.startswith('https://'):
+            sys.exit('refusing non-https media URL: %s' % candidate)
+        print('Fetching %s' % candidate)
+        req = urllib.request.Request(candidate, headers={'User-Agent': 'malfoid-reader fetch-media'})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                raw = resp.read()
+            break
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code != 404 or candidate == urls[-1]:
+                raise
+    if raw is None:
+        raise last_error
     data, (width, height) = optimize_comic_jpeg(raw)
     with open(dest, 'wb') as f:
         f.write(data)
@@ -6260,8 +6449,8 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p26'
-            or comic_ids[-26:] != ['y7p%d' % n for n in range(1, 27)]
+    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p32'
+            or comic_ids[-32:] != ['y7p%d' % n for n in range(1, 33)]
             or any(i.startswith('y7c') for i in comic_ids)):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
@@ -6506,7 +6695,7 @@ def self_test(d):
         sys.exit('self-test: BoringBattlecry series is missing')
     battle_chapters_snap = json.dumps(battle_saved.get('chapters'), sort_keys=True)
     if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
-        sys.exit('self-test: Karla series is still registered')
+        sys.exit('self-test: a removed series is still registered')
     if love.get('kind') == 'extracted':
         sys.exit('self-test: a protected series is extracted')
 
@@ -6663,9 +6852,14 @@ def self_test(d):
     if classify_fic(master, auron)[0] == 'embed':
         sys.exit('self-test: a master list was embedded')
     script = home_hash_script(d['series'])
-    for banned in ('karlas-malfoid-shorts', 'malfoid-shorts', 'Karla', 'cliffcosmics-malfoid-comics', 'CliffC27812'):
+    for banned in ('cliffcosmics-malfoid-comics', 'CliffC27812'):
         if banned in script:
             sys.exit('self-test: home hash script still points at a removed series (%s)' % banned)
+    if "location.replace('karlas-malfoid-comics/' + h);" not in script:
+        sys.exit('self-test: home hash script lost Karla comics')
+    if ("h === '#karlas-malfoid-shorts'" not in script or "h === '#malfoid-shorts'" not in script
+            or "h = '#karlas-malfoid-comics'" not in script):
+        sys.exit('self-test: home hash script does not redirect the old Karla paths')
     if "location.replace('aurondarklords-malfoid-fics/' + h);" not in script:
         sys.exit('self-test: home hash script lost Aurondarklord')
     if 'karla' in FROZEN_SERIES_IMAGE_ALT.lower():
@@ -6695,27 +6889,6 @@ def self_test(d):
         sys.exit('self-test: accepted a removed series (%s)' % label)
 
     expect_removed({
-        'id': 'karlas-malfoid-shorts',
-        'former_paths': ['malfoid-shorts'],
-        'kind': 'embed', 'ingest': 'short',
-        'author': {'username': 'KarlaBoban97', 'id': '2009643135618756609', 'name': 'Karla'},
-        'chapters': [],
-    }, 'series id')
-    expect_removed({
-        'id': 'other-shorts',
-        'kind': 'embed', 'ingest': 'short',
-        'author': {'username': 'KarlaBoban97', 'id': '999'},
-        'chapters': [],
-    }, 'username')
-    expect_removed({
-        'id': 'redirect-only',
-        'former_paths': ['malfoid-shorts'],
-        'kind': 'article',
-        'author': {'username': 'Veydrick', 'id': '1'},
-        'chapters': [],
-    }, 'former path')
-
-    expect_removed({
         'id': 'cliffcosmics-malfoid-comics',
         'kind': 'comic', 'ingest': 'comic', 'snippets': True,
         'author': {'username': 'CliffC27812', 'id': '1800248283430068224', 'name': 'Cliff Cosmic'},
@@ -6738,29 +6911,29 @@ def self_test(d):
     sample = {
         'data': [
             {
-                'id': '2107406574935322845',
-                'author_id': '2009643135618756609',
-                'text': 'Poland, 1987\nMalfoid',
+                'id': '3107406574935322845',
+                'author_id': '1800248283430068224',
+                'text': 'Malfoid comic',
                 'attachments': {'media_keys': ['m1']},
                 'created_at': '2026-10-06T00:00:00.000Z',
             },
             {
-                'id': '2107406574935322846',
+                'id': '3107406574935322846',
                 'author_id': '555',
-                'username': 'KarlaBoban97',
+                'username': 'CliffC27812',
                 'text': 'Malfoid again',
                 'attachments': {'media_keys': ['m2']},
                 'created_at': '2026-10-06T00:00:01.000Z',
             },
             {
-                'id': '2107406574935322847',
+                'id': '3107406574935322847',
                 'author_id': '777',
                 'text': 'Malfoid via includes',
                 'attachments': {'media_keys': ['m3']},
                 'created_at': '2026-10-06T00:00:02.000Z',
             },
         ],
-        'includes': {'users': [{'id': '777', 'username': 'KarlaBoban97'}]},
+        'includes': {'users': [{'id': '777', 'username': 'CliffC27812'}]},
     }
     trial = copy.deepcopy(d)
     trial['series'].append({
@@ -6773,7 +6946,7 @@ def self_test(d):
     before = {s['id']: len(s.get('chapters') or []) for s in trial['series']}
     import io, tempfile
     from contextlib import redirect_stdout
-    fd, path = tempfile.mkstemp(prefix='resp_karla_', suffix='.json')
+    fd, path = tempfile.mkstemp(prefix='resp_cliff_', suffix='.json')
     buf = io.StringIO()
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
@@ -6783,16 +6956,16 @@ def self_test(d):
     finally:
         os.remove(path)
     if 'not ingested or recreated' not in buf.getvalue():
-        sys.exit('self-test: Karla posts were not reported as ignored')
+        sys.exit('self-test: Cliff Cosmic posts were not reported as ignored')
     after = {s['id']: len(s.get('chapters') or []) for s in trial['series']}
     if after != before:
-        sys.exit('self-test: a Karla response changed a series')
+        sys.exit('self-test: a Cliff Cosmic response changed a series')
     stored = {pid for s in trial['series'] for ch in s.get('chapters') or [] for pid in ch.get('post_ids') or []}
-    leaked = stored & {'2107406574935322845', '2107406574935322846', '2107406574935322847'}
+    leaked = stored & {'3107406574935322845', '3107406574935322846', '3107406574935322847'}
     if leaked:
-        sys.exit('self-test: a Karla post was stored')
+        sys.exit('self-test: a Cliff Cosmic post was stored')
     if any(s.get('id') in REMOVED_SERIES_IDS for s in trial['series']):
-        sys.exit('self-test: a Karla response recreated the series')
+        sys.exit('self-test: a Cliff Cosmic response recreated the series')
 
     if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
         sys.exit('self-test: Love at Second Sight chapters changed')
@@ -8692,7 +8865,7 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2135840259585851443':
+    if comic.get('newest_post_id') != '2138339399167300003':
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8700,7 +8873,7 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 43:
+    if len(comic['chapters']) != 49:
         sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
     comic_images = []
@@ -8708,17 +8881,17 @@ def self_test(d):
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 375:
+    if len(comic_images) != 403:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    expect_y7 = ['year-7/part-%d' % n for n in range(1, 27)]
+    expect_y7 = ['year-7/part-%d' % n for n in range(1, 33)]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
-            or comic_slugs[-26:] != expect_y7 or comic_slugs[-1] != 'year-7/part-26'
+            or comic_slugs[-32:] != expect_y7 or comic_slugs[-1] != 'year-7/part-32'
             or any(slug.startswith('year-7/chapter-') for slug in comic_slugs)):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
     y7 = [ch for ch in comic['chapters'] if ch.get('arc') == 'year-7']
-    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 27)]
+    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 33)]
             or any(ch.get('chapter') is not None or ch.get('part') != str(i)
                    for i, ch in enumerate(y7, start=1))):
         sys.exit('self-test: Year 7 titles are not Year 7, part N')
@@ -8756,7 +8929,7 @@ def self_test(d):
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
     if ('href="year-1/part-1/"' not in comic_toc
-            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 27))
+            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 33))
             or 'href="year-7/chapter-' in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
@@ -8847,17 +9020,24 @@ def self_test(d):
         sys.exit('self-test: Year 7 part 25 caption is missing')
     if 'href="../../year-7/part-24/"' not in part25 or 'href="../../year-7/part-26/"' not in part25:
         sys.exit('self-test: Year 7 part 25 is not between Year 7 part 24 and Year 7 part 26')
-    latest = comic_page('year-7/part-26')
-    if latest.count('<img ') != 6 or '2135840259585851443' not in latest:
+    part26 = comic_page('year-7/part-26')
+    if part26.count('<img ') != 6 or '2135840259585851443' not in part26:
+        sys.exit('self-test: Year 7 part 26 page is wrong')
+    if 'Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked.' not in part26:
+        sys.exit('self-test: Year 7 part 26 caption is missing')
+    if 'href="../../year-7/part-25/"' not in part26 or 'href="../../year-7/part-27/"' not in part26:
+        sys.exit('self-test: Year 7 part 26 is not between Year 7 part 25 and Year 7 part 27')
+    latest = comic_page('year-7/part-32')
+    if latest.count('<img ') != 2 or '2138339399167300003' not in latest:
         sys.exit('self-test: the newest Year 7 part page is wrong')
-    if 'Reflections in the Hospital Wing. Questions were answered that, for one reason or another, had never been asked.' not in latest:
+    if 'Still ticking. The clock was still ticking.' not in latest:
         sys.exit('self-test: the newest Year 7 caption is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
-    if 'href="../../year-7/part-25/"' not in latest:
-        sys.exit('self-test: Year 7 part 26 does not continue from Year 7 part 25')
+    if 'href="../../year-7/part-31/"' not in latest:
+        sys.exit('self-test: Year 7 part 32 does not continue from Year 7 part 31')
     part1 = comic_page('year-7/part-1')
     if part1.count('<img ') != 4 or '2127616442094825816' not in part1:
         sys.exit('self-test: Year 7 part 1 page is wrong')
@@ -9690,6 +9870,66 @@ def self_test(d):
         if banned in grem_toc:
             sys.exit('self-test: Gremfoid contents contain %s' % banned)
 
+    karla = next((s for s in d['series'] if s['id'] == 'karlas-malfoid-comics'), None)
+    if karla is None:
+        sys.exit('self-test: Karla comics series is missing')
+    if (karla.get('kind') != 'comic' or karla.get('ingest') != 'comic'
+            or karla.get('section') != 'comics' or karla.get('comic_label') != 'karla'):
+        sys.exit('self-test: Karla comics kind, ingest, section, or label is wrong')
+    if karla.get('title') != "Karla's Malfoid Comics":
+        sys.exit('self-test: Karla comics title is wrong')
+    if (karla.get('author') or {}).get('id') != '2009643135618756609':
+        sys.exit('self-test: Karla author id is wrong')
+    if (karla.get('author') or {}).get('username') != 'KarlaBoban97':
+        sys.exit('self-test: Karla author handle is wrong')
+    if karla.get('former_paths') != ['karlas-malfoid-shorts', 'malfoid-shorts']:
+        sys.exit('self-test: old Karla paths are missing from former_paths')
+    if karla.get('include_in_preview_alt') is not False:
+        sys.exit('self-test: Karla comics would change the frozen home preview alt')
+    if any(ch.get('text') or ch.get('summary') or ch.get('needs_review') or ch.get('arc') == 'new'
+           for ch in karla['chapters']):
+        sys.exit('self-test: a Karla comic stores text, needs review, or sits in the holding arc')
+    if not karla['chapters'] or karla['chapters'][0].get('title') != 'Comic 1':
+        sys.exit('self-test: Karla comics do not start at Comic 1')
+    if [ch.get('title') for ch in karla['chapters']] != ['Comic %d' % n for n in range(1, len(karla['chapters']) + 1)]:
+        sys.exit('self-test: Karla comic titles are not Comic N')
+    karla_side = load_sidecar(karla)
+    for rec in karla_side.values():
+        if rec.get('text') or rec.get('caption'):
+            sys.exit('self-test: Karla sidecar stores a post body or caption')
+        if not rec.get('media'):
+            sys.exit('self-test: a Karla sidecar record has no image')
+    for pid, cached in (karla.get('posts_cache') or {}).items():
+        if cached.get('caption') or cached.get('text') or cached.get('title'):
+            sys.exit('self-test: Karla posts_cache stores post text')
+    karla_ordered = ordered_entries(karla)
+    karla_slugs = [slug for _ch, _label, slug in karla_ordered]
+    if karla_slugs != ['comic-%d' % n for n in range(1, len(karla_slugs) + 1)]:
+        sys.exit('self-test: Karla comic paths are %s' % (karla_slugs[:3],))
+    home_html = open(INDEX, encoding='utf-8').read()
+    if 'href="karlas-malfoid-comics/"' not in home_html or "Karla" not in home_html:
+        sys.exit('self-test: home page does not list Karla comics')
+    karla_index = os.path.join(ROOT, 'karlas-malfoid-comics', 'index.html')
+    if not os.path.isfile(karla_index):
+        sys.exit('self-test: Karla comics page is missing; run --build')
+    karla_toc = open(karla_index, encoding='utf-8').read()
+    if 'href="comic-1/"' not in karla_toc or ('href="comic-%d/"' % len(karla_slugs)) not in karla_toc:
+        sys.exit('self-test: Karla contents links are missing')
+    for banned in ('<blockquote', 'platform.twitter.com/widgets.js', '<div class="letter">'):
+        if banned in karla_toc:
+            sys.exit('self-test: Karla contents page contains %s' % banned)
+    first_karla = open(os.path.join(ROOT, 'karlas-malfoid-comics', 'comic-1', 'index.html'), encoding='utf-8').read()
+    if 'Comic 1' not in first_karla or 'Original post on X' not in first_karla:
+        sys.exit('self-test: Karla Comic 1 page is wrong')
+    if '<div class="letter">' in first_karla or 'needs_review' in first_karla:
+        sys.exit('self-test: Karla Comic 1 copies prose or is marked for review')
+    for old in ('karlas-malfoid-shorts/index.html', 'malfoid-shorts/index.html'):
+        redir = open(os.path.join(ROOT, old), encoding='utf-8').read()
+        if 'karlas-malfoid-comics' not in redir:
+            sys.exit('self-test: %s does not redirect to Karla comics' % old)
+        if 'malfoid-progress' in redir or 'progress.js' in redir:
+            sys.exit('self-test: redirect %s carries reading progress' % old)
+
     check_series_previews(d)
     check_reading_progress(d)
     assert_comic_reader_pages(d)
@@ -9912,7 +10152,15 @@ def main():
                     entry.pop('part', None)
                     entry.pop('chapter', None)
                     entry['slug'] = snippet_slug(series, entry['title'], a.include)
-                if a.summary:
+                if comic_numbered(series):
+                    n = next_numbered_comic(series)
+                    entry['arc'] = (series.get('arcs') or [{'id': 'comics'}])[0].get('id') or 'comics'
+                    entry['part'] = str(n)
+                    entry['title'] = a.title or ('Comic %d' % n)
+                    entry.pop('summary', None)
+                    entry.pop('chapter', None)
+                    caption = ''
+                if a.summary and not comic_numbered(series):
                     entry['summary'] = a.summary
                 elif caption:
                     entry['summary'] = caption[:CAPTION_LIMIT]

@@ -119,6 +119,7 @@ Copy the matching JSON into the series `chapters[]` list, or into that series si
 | `data/starai-part.json` | StarAI issue or New Pages part. |
 | `data/starai-covers.json` | StarAI Covers (`part` 0). |
 | `data/gremfoid-snippet.json` | Gremfoid snippet page. |
+| `data/karla-comic.json` | Karla numbered comic page. Title is Comic N. No caption. |
 | `data/gremfoid-lost-post.json` | Gremfoid archived page whose original post id was not recovered. |
 | `data/embed-short.json` | Embed short, if a series uses embeds again. |
 | `data/sidecar-letter.json` | Silver and Mud sidecar record. Body stays in the sidecar. |
@@ -138,9 +139,9 @@ The contents page gets a `listings/paged.html` or `listings/extract.html` entry.
 
 ## Add a comic page
 
-1. Print the part template for that series (`harrydraconia-part`, `dapacemdomine-part`, `starai-part`, `starai-covers`, `gremfoid-snippet`, or `gremfoid-lost-post`).
+1. Print the part template for that series (`harrydraconia-part`, `dapacemdomine-part`, `starai-part`, `starai-covers`, `gremfoid-snippet`, `gremfoid-lost-post`, or `karla-comic`).
 2. Insert it into `chapters[]` in story order.
-3. Add a `sidecar-comic` record with the caption and media. Do not store a post body.
+3. Add a `sidecar-comic` record with the caption and media. For Karla's Malfoid Comics, store the media only and leave the caption off. Do not store a post body.
 4. Run `--fetch-media`, then `--build`.
 
 The contents page gets a `listings/paged.html` entry. The reader page uses `html/comic-page.html`. Desktop keeps the full-height reader without the top counter. Mobile keeps the floating bottom bar.

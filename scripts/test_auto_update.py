@@ -116,6 +116,7 @@ class QualificationTests(unittest.TestCase):
             'dapacemdomines-malfoid-comics': 'All parts',
             'starais-malfoid-comics': 'All parts',
             'gremfoids-malfoid-comics': 'All parts',
+            'karlas-malfoid-comics': 'All parts',
         }
         self.assertEqual(set(words), {series['id'] for series in self.data['series']})
         sha8 = SHA[-8:]
@@ -891,17 +892,27 @@ class QualificationTests(unittest.TestCase):
             if os.path.isdir(folder):
                 shutil.rmtree(folder)
 
-    def test_karla_is_never_a_chapter(self):
-        ids = [series['author']['id'] for series in self.data['series']]
-        self.assertNotIn('2009643135618756609', ids)
-        self.assertNotIn('karlas-malfoid-shorts', [series['id'] for series in self.data['series']])
-        love = fresh(series_by_id(self.data, 'love-at-second-sight'))
-        post = article_post('700', 'Love at Second Sight Chapter 2', '2009643135618756609')
-        post['username'] = 'KarlaBoban97'
-        decision = qualify.classify_post(love, post, {})
-        self.assertEqual(decision.action, 'skip')
-        self.assertTrue(decision.withhold)
+    def test_karla_comics_are_numbered_pages(self):
+        ids = [series['id'] for series in self.data['series']]
+        self.assertIn('karlas-malfoid-comics', ids)
+        self.assertNotIn('karlas-malfoid-shorts', ids)
+        karla = fresh(series_by_id(self.data, 'karlas-malfoid-comics'))
+        post = {
+            'id': '9001',
+            'author_id': '2009643135618756609',
+            'created_at': '2026-12-31T00:00:00.000Z',
+            'text': 'Malfoid',
+            'attachments': {'media_keys': ['m1']},
+        }
+        media = {'m1': dict(PHOTO, media_key='m1')}
+        decision = qualify.classify_post(karla, post, media)
+        self.assertEqual(decision.action, 'add')
+        self.assertTrue(decision.label.startswith('Comic '))
+        reply = dict(post, id='9002', referenced_tweets=[{'type': 'replied_to', 'id': '1'}])
+        skipped = qualify.classify_post(karla, reply, media)
+        self.assertEqual(skipped.action, 'skip')
         chosen = auto_update.select_series(self.data, [])
+        self.assertTrue(any(series['id'] == 'karlas-malfoid-comics' for series in chosen))
         self.assertTrue(all(not update.removed_series_reason(series) for series in chosen))
 
     def test_ingest_places_what_qualify_accepts(self):
@@ -1225,6 +1236,8 @@ class PlannerTests(unittest.TestCase):
 
     def test_unknown_series_is_an_error(self):
         code = auto_update.run(['--series', 'karlas-malfoid-shorts'], client=object(), isatty=False)
+        self.assertEqual(code, 1)
+        code = auto_update.run(['--series', 'cliffcosmics-malfoid-comics'], client=object(), isatty=False)
         self.assertEqual(code, 1)
 
 

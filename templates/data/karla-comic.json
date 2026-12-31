@@ -1,0 +1,9 @@
+{
+  "arc": "comics",
+  "part": "1",
+  "post_ids": [
+    "POST_ID"
+  ],
+  "date": "YYYY-MM-DD",
+  "title": "Comic 1"
+}
