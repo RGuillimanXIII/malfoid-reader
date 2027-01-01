@@ -8457,7 +8457,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2138339399167300003",
+   "newest_post_id": "2138811915841183868",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -8984,6 +8984,16 @@
      "title": "Year 7, part 32",
      "summary": "Still ticking. The clock was still ticking. And if one understands the speed of Government bureaucracy, one would understand the worry I had, in that moment, for Potter.",
      "part": "32"
+    },
+    {
+     "post_ids": [
+      "2138811915841183868"
+     ],
+     "date": "2026-12-31",
+     "arc": "year-7",
+     "title": "Year 7, part 33",
+     "summary": "I returned from the snatch, wielding no scars. Merely a present. A present for Potter.",
+     "part": "33"
     }
    ],
    "excluded": {},
@@ -9499,6 +9509,10 @@
     "2138339399167300003": {
      "created_at": "2026-12-30T18:20:15.000Z",
      "caption": "Still ticking. The clock was still ticking. And if one understands the speed of Government bureaucracy, one would understand the worry I had, in that moment, for Potter."
+    },
+    "2138811915841183868": {
+     "created_at": "2027-01-01T01:37:52.000Z",
+     "caption": "I returned from the snatch, wielding no scars. Merely a present. A present for Potter."
     }
    }
   },
