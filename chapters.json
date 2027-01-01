@@ -12467,8 +12467,8 @@
     "name": "Karla | Slytherin 🐍"
    },
    "source_query": "from:KarlaBoban97 -is:retweet",
-   "newest_post_id": "2138745787144122862",
-   "updated": "2026-12-31",
+   "newest_post_id": "2138795487050318047",
+   "updated": "2027-01-01",
    "arcs": [
     {
      "id": "comics",
@@ -15454,6 +15454,15 @@
      ],
      "title": "Comic 331",
      "date": "2026-12-31"
+    },
+    {
+     "arc": "comics",
+     "part": "332",
+     "post_ids": [
+      "2138795487050318047"
+     ],
+     "title": "Comic 332",
+     "date": "2027-01-01"
     }
    ],
    "skipped": {
@@ -17929,6 +17938,9 @@
     },
     "2138745787144122862": {
      "created_at": "2026-12-31T21:15:06.000Z"
+    },
+    "2138795487050318047": {
+     "created_at": "2027-01-01T00:32:35.000Z"
     }
    }
   }
