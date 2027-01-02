@@ -303,6 +303,21 @@
      "article_id": "2135633863309144064",
      "article_url": "https://x.com/i/article/2135633863309144064",
      "cover_url": "https://pbs.twimg.com/media/HaNLyGCXYAAdr94.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 19,
+     "post_ids": [
+      "2139181654086209538"
+     ],
+     "date": "2027-01-02",
+     "title": "Chapter 19",
+     "summary": "Happy New Year. I know I gotta get this posted on Ao3. I'm lazy. Remember kids, you'll know when I'm dead cause the account will be gone. Un",
+     "text": "Happy New Year. I know I gotta get this posted on Ao3. I'm lazy. Remember kids, you'll know when I'm dead cause the account will be gone. Until then I'm just taking extra long time between chapters. Cause I'm lazy.",
+     "article_title": "Love at Second Sight Chapter 19",
+     "article_id": "2139181415354798080",
+     "article_url": "https://x.com/i/article/2139181415354798080",
+     "cover_url": "https://pbs.twimg.com/media/Ha_mPALW8AIz1pw.jpg"
     }
    ],
    "excluded": {},
@@ -538,9 +553,15 @@
      "text": "",
      "article_title": null,
      "article_id": null
+    },
+    "2139181654086209538": {
+     "created_at": "2027-01-02T02:07:05.000Z",
+     "text": "Happy New Year. I know I gotta get this posted on Ao3. I'm lazy. Remember kids, you'll know when I'm dead cause the account will be gone. Until then I'm just taking extra long time between chapters. Cause I'm lazy.",
+     "article_title": "Love at Second Sight Chapter 19",
+     "article_id": "2139181415354798080"
     }
    },
-   "newest_post_id": "2135634251928551511",
+   "newest_post_id": "2139181654086209538",
    "updated": "2026-12-06"
   },
   {
