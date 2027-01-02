@@ -11016,7 +11016,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2139063927363555384",
+   "newest_post_id": "2139215647934382307",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -12120,6 +12120,15 @@
      "date": "2027-01-01",
      "title": "even pearl is not exempt from malfoid's jealousy",
      "slug": "even-pearl-is-not-exempt-from-malfoid-s-jealousy"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2139215647934382307"
+     ],
+     "date": "2027-01-02",
+     "title": "not even azkaban could prepare malfoid for such horrors",
+     "slug": "not-even-azkaban-could-prepare-malfoid-for-such-horrors"
     }
    ],
    "posts_cache": {
@@ -12506,6 +12515,11 @@
      "created_at": "2027-01-01T18:19:16.000Z",
      "caption": "even pearl is not exempt from malfoid's jealousy",
      "title": "even pearl is not exempt from malfoid's jealousy"
+    },
+    "2139215647934382307": {
+     "created_at": "2027-01-02T04:22:09.000Z",
+     "caption": "not even azkaban could prepare malfoid for such horrors",
+     "title": "not even azkaban could prepare malfoid for such horrors"
     }
    }
   },
