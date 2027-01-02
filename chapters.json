@@ -11016,7 +11016,7 @@
     "name": "gremfoid"
    },
    "source_query": "from:gremfoid -is:retweet",
-   "newest_post_id": "2139215647934382307",
+   "newest_post_id": "2139239768240394489",
    "updated": "2026-12-15",
    "arcs": [
     {
@@ -12129,6 +12129,15 @@
      "date": "2027-01-02",
      "title": "not even azkaban could prepare malfoid for such horrors",
      "slug": "not-even-azkaban-could-prepare-malfoid-for-such-horrors"
+    },
+    {
+     "arc": "pages",
+     "post_ids": [
+      "2139239768240394489"
+     ],
+     "date": "2027-01-02",
+     "title": "theory is nothing without practice, professor",
+     "slug": "theory-is-nothing-without-practice-professor"
     }
    ],
    "posts_cache": {
@@ -12520,6 +12529,11 @@
      "created_at": "2027-01-02T04:22:09.000Z",
      "caption": "not even azkaban could prepare malfoid for such horrors",
      "title": "not even azkaban could prepare malfoid for such horrors"
+    },
+    "2139239768240394489": {
+     "created_at": "2027-01-02T05:58:00.000Z",
+     "caption": "“theory is nothing without practice, professor” - malfoid",
+     "title": "theory is nothing without practice, professor"
     }
    }
   },
