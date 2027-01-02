@@ -2036,5 +2036,42 @@
    }
   ],
   "part": "50"
+ },
+ "2139380509658747154": {
+  "caption": "The 51st Deathly Hallows post. 2 strips. (A classroom confrontation concluded)",
+  "edit_history_post_ids": [
+   "2139380509658747154"
+  ],
+  "media": [
+   {
+    "type": "photo",
+    "n": 1,
+    "file": "media/2139380509658747154-1.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2139380509658747154-1.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HbCbNSqbsAADh0u.jpg?format=jpg&name=orig",
+    "media_key": "3_2139380475651403776",
+    "downloaded_from": "https://pbs.twimg.com/media/HbCbNSqbsAADh0u.jpg?format=jpg&name=orig",
+    "bytes": 347695,
+    "sha256": "a8fa9cdda325f0a6ca230fd3955a0b3f147fea51314e9e837a82872985720346"
+   },
+   {
+    "type": "photo",
+    "n": 2,
+    "file": "media/2139380509658747154-2.jpg",
+    "repo_path": "dapacemdomines-malfoid-comics/media/2139380509658747154-2.jpg",
+    "alt_text": "",
+    "width": 1152,
+    "height": 1728,
+    "source_url": "https://pbs.twimg.com/media/HbCbNw7bwAAI6jZ.jpg?format=jpg&name=orig",
+    "media_key": "3_2139380483775774720",
+    "downloaded_from": "https://pbs.twimg.com/media/HbCbNw7bwAAI6jZ.jpg?format=jpg&name=orig",
+    "bytes": 329702,
+    "sha256": "1dd2515b3d6423a12f5bd4e36e5f82b607d8128f6e808c579e7d8dc75b62e800"
+   }
+  ],
+  "part": "51"
  }
 }

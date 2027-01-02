@@ -9567,7 +9567,7 @@
     "name": "DaPacemDomine"
    },
    "source_query": "from:da_pacem -is:retweet",
-   "newest_post_id": "2138660342154555473",
+   "newest_post_id": "2139380509658747154",
    "updated": "2026-12-16",
    "part_headings": [
     {
@@ -10081,6 +10081,16 @@
      "title": "Deathly Hallows Part 50",
      "summary": "The 50th Deathly Hallows post. 5 3 strips. (A classroom confrontation continued)",
      "date": "2026-12-31"
+    },
+    {
+     "arc": "deathly-hallows",
+     "part": "51",
+     "post_ids": [
+      "2139380509658747154"
+     ],
+     "title": "Deathly Hallows Part 51",
+     "summary": "The 51st Deathly Hallows post. 2 strips. (A classroom confrontation concluded)",
+     "date": "2027-01-02"
     }
    ],
    "skipped": {
@@ -10503,6 +10513,13 @@
      "arc": "deathly-hallows",
      "part": "50",
      "title": "Deathly Hallows Part 50"
+    },
+    "2139380509658747154": {
+     "created_at": "2027-01-02T15:17:15.000Z",
+     "caption": "The 51st Deathly Hallows post. 2 strips. (A classroom confrontation concluded)",
+     "arc": "deathly-hallows",
+     "part": "51",
+     "title": "Deathly Hallows Part 51"
     }
    }
   },
