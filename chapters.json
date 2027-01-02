@@ -8478,7 +8478,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2139064643028918325",
+   "newest_post_id": "2139406591996674190",
    "updated": "2026-12-17",
    "arcs": [
     {
@@ -9025,6 +9025,16 @@
      "title": "Year 7, part 34",
      "summary": "My reminder to Potter of everything he'd leave behind. And my reminder to myself how little time we had, left.",
      "part": "34"
+    },
+    {
+     "post_ids": [
+      "2139406591996674190"
+     ],
+     "date": "2027-01-02",
+     "arc": "year-7",
+     "title": "Year 7, part 35",
+     "summary": "\"2 years. It had been 2 years since I had even touched my broom, let alone taken it out for a competition in any form. Potter was infuriatingly adequate at knowing exactly what I needed for my 18th birthday. Even if I didn't.\"",
+     "part": "35"
     }
    ],
    "excluded": {},
@@ -9548,6 +9558,10 @@
     "2139064643028918325": {
      "created_at": "2027-01-01T18:22:07.000Z",
      "caption": "My reminder to Potter of everything he'd leave behind. And my reminder to myself how little time we had, left."
+    },
+    "2139406591996674190": {
+     "created_at": "2027-01-02T17:00:54.000Z",
+     "caption": "\"2 years. It had been 2 years since I had even touched my broom, let alone taken it out for a competition in any form. Potter was infuriatingly adequate at knowing exactly what I needed for my 18th birthday. Even if I didn't.\""
     }
    }
   },
