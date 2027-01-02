@@ -94,7 +94,8 @@ Usage:
       around the JSON is fine). Posts are routed by author id.
       Newly ingested entries are never marked needs_review.
       @Veydrick posts whose X Article title is "Love at Second Sight Chapter N"
-      are added in chapter order. needs_review is not set.
+      are added in chapter order. needs_review is not set. The announcement
+      caption is not copied into summary or text.
       @jardiniernormie posts whose text starts with "Letters to my cousin - Part N"
       (any case, hyphen or en/em dash or colon, flexible spacing, decimals
       such as 4.5) are added to Silver and Mud in part order without needs_review, using the
@@ -3004,12 +3005,14 @@ def ingest_articles(series, rows):
             t = clean(full_text(p))
             aid = article_id_of(p)
             cover = cover_url_of(p, media)
+            # Announcement captions are author notes, not story descriptions.
+            # Leave summary and text empty; do not invent a story summary.
             entry = {
                 'arc': default_arc(series, n), 'chapter': n, 'post_ids': [pid],
                 'date': (p.get('created_at') or '')[:10],
                 'title': 'Chapter %d' % n,
-                'summary': t.replace('\n', ' ')[:140],
-                'text': t, 'article_title': article_title(p)}
+                'summary': '',
+                'text': '', 'article_title': article_title(p)}
             if aid:
                 entry['article_id'] = aid
                 entry['article_url'] = 'https://x.com/i/article/%s' % aid
@@ -3017,14 +3020,14 @@ def ingest_articles(series, rows):
                 entry['cover_url'] = cover
             insert_entry(series, entry)
             known.add(pid)
-            added.append((pid, 'Chapter %d' % n, t[:90].replace('\n', ' ')))
+            added.append((pid, 'Chapter %d' % n, (article_title(p) or t[:90]).replace('\n', ' ')))
         elif ok:
             t = clean(full_text(p))
             series['chapters'].append({
                 'arc': 'new', 'post_ids': [pid],
                 'date': (p.get('created_at') or '')[:10],
-                'title': t.split('\n')[0][:60], 'summary': t.replace('\n', ' ')[:140],
-                'text': t})
+                'title': 'Chapter continuation', 'summary': '',
+                'text': ''})
             added.append((pid, why, t[:90].replace('\n', ' ')))
         else:
             series.setdefault('skipped', {})[pid] = why
@@ -6423,6 +6426,17 @@ def check_reading_progress(d):
         sys.exit('self-test: an announcement post is tracked as reading')
     if 'data-for="love-at-second-sight"' not in love_text:
         sys.exit('self-test: Love at Second Sight has no continue slot')
+    love19 = next((ch for ch in love['chapters'] if ch.get('chapter') == 19), None)
+    if (love19 is None or love19.get('arc') != 'book2'
+            or love19.get('post_ids') != ['2139181654086209538']
+            or love19.get('article_id') != '2139181415354798080'
+            or love19.get('summary') or love19.get('text')):
+        sys.exit('self-test: Love at Second Sight Chapter 19 still carries an author note')
+    if ('Happy New Year' in love_text or "I'm lazy" in love_text
+            or 'gotta get this posted on Ao3' in love_text):
+        sys.exit('self-test: Love at Second Sight Chapter 19 page still shows the author note')
+    if 'id="love-at-second-sight-c-19"' not in love_text:
+        sys.exit('self-test: Love at Second Sight Chapter 19 card is missing')
     silver_rows = blocks['silver-and-mud']
     ids = [c['id'] for c in silver_rows]
     i = ids.index('p4')
@@ -6449,8 +6463,11 @@ def check_reading_progress(d):
     _comic_text, comic = embedded_progress(os.path.join(
         ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
     comic_ids = [c['id'] for c in comic['chapters']]
-    if (comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7p33'
-            or comic_ids[-33:] != ['y7p%d' % n for n in range(1, 34)]
+    comic_series = next(s for s in d['series'] if s['id'] == 'harrydraconias-malfoid-comics')
+    y7_n = sum(1 for ch in comic_series['chapters'] if ch.get('arc') == 'year-7')
+    if (comic.get('current') != 'y1p1' or y7_n < 1
+            or comic['chapters'][-1]['id'] != 'y7p%d' % y7_n
+            or comic_ids[-y7_n:] != ['y7p%d' % n for n in range(1, y7_n + 1)]
             or any(i.startswith('y7c') for i in comic_ids)):
         sys.exit('self-test: comic progress ids are wrong')
     if any(c['where'] != 'page' for c in comic['chapters']):
@@ -8582,6 +8599,11 @@ def self_test(d):
         sys.exit('self-test: a new Love at Second Sight chapter was marked needs_review')
     if chapter_by_post(love_fresh, '8001') is None or chapter_by_post(love_fresh, '8002') is None:
         sys.exit('self-test: a new Love at Second Sight chapter was not inserted')
+    love_added = chapter_by_post(love_fresh, '8001')
+    if (love_added.get('summary') or love_added.get('text')
+            or 'Chapter 16 is up.' in (love_added.get('summary') or '')
+            or 'Chapter 16 is up.' in (love_added.get('text') or '')):
+        sys.exit('self-test: a Love at Second Sight ingest copied announcement text')
 
     short_fresh = {
         'id': 'short-review-trial',
@@ -8865,7 +8887,15 @@ def self_test(d):
         sys.exit('self-test: comics author id is wrong')
     if (comic.get('author') or {}).get('username') != 'HarryDraconia':
         sys.exit('self-test: comics author handle is wrong')
-    if comic.get('newest_post_id') != '2138811915841183868':
+    comic_seen = set()
+    for ch in comic['chapters']:
+        comic_seen.update(str(pid) for pid in (ch.get('post_ids') or []))
+    comic_seen.update(str(pid) for pid in (comic.get('skipped') or {}))
+    comic_seen.update(str(pid) for pid in (comic.get('excluded') or {}))
+    comic_seen.update(str(pid) for pid in (comic.get('posts_cache') or {}))
+    comic_seen_ids = [int(pid) for pid in comic_seen if pid.isdigit()]
+    if (not comic_seen_ids or not str(comic.get('newest_post_id') or '').isdigit()
+            or int(comic.get('newest_post_id')) != max(comic_seen_ids)):
         sys.exit('self-test: comics newest_post_id is wrong')
     if comic.get('source_query') != 'from:HarryDraconia -is:retweet':
         sys.exit('self-test: comics source_query is wrong')
@@ -8873,25 +8903,29 @@ def self_test(d):
         sys.exit('self-test: comics series would change the frozen home preview alt')
     if any(ch.get('text') or ch.get('needs_review') or ch.get('arc') == 'new' for ch in comic['chapters']):
         sys.exit('self-test: a comic page stores a body, needs review, or sits in the holding arc')
-    if len(comic['chapters']) != 50:
-        sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_side = load_sidecar(comic)
+    if len(comic['chapters']) != len(comic_side):
+        sys.exit('self-test: comics page count is %d' % len(comic['chapters']))
     comic_images = []
     for rec in comic_side.values():
         if rec.get('text'):
             sys.exit('self-test: comic sidecar stores a post body')
         comic_images.extend(rec.get('media') or [])
-    if len(comic_images) != 406:
+    comic_media_dir = os.path.join(ROOT, 'harrydraconias-malfoid-comics', 'media')
+    comic_media_files = [name for name in os.listdir(comic_media_dir) if name.endswith('.jpg')]
+    if len(comic_images) != len(comic_media_files) or not comic_images:
         sys.exit('self-test: comic panel count is %d' % len(comic_images))
     comic_ordered = ordered_entries(comic)
     comic_slugs = [slug for _ch, _label, slug in comic_ordered]
-    expect_y7 = ['year-7/part-%d' % n for n in range(1, 34)]
+    y7 = [ch for ch in comic['chapters'] if ch.get('arc') == 'year-7']
+    y7_n = len(y7)
+    expect_y7 = ['year-7/part-%d' % n for n in range(1, y7_n + 1)]
     if (comic_slugs[0] != 'year-1/part-1' or 'year-4/part-2' not in comic_slugs
-            or comic_slugs[-33:] != expect_y7 or comic_slugs[-1] != 'year-7/part-33'
+            or y7_n < 1 or comic_slugs[-y7_n:] != expect_y7
+            or comic_slugs[-1] != 'year-7/part-%d' % y7_n
             or any(slug.startswith('year-7/chapter-') for slug in comic_slugs)):
         sys.exit('self-test: comic page paths are %s' % (comic_slugs,))
-    y7 = [ch for ch in comic['chapters'] if ch.get('arc') == 'year-7']
-    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, 34)]
+    if ([ch.get('title') for ch in y7] != ['Year 7, part %d' % n for n in range(1, y7_n + 1)]
             or any(ch.get('chapter') is not None or ch.get('part') != str(i)
                    for i, ch in enumerate(y7, start=1))):
         sys.exit('self-test: Year 7 titles are not Year 7, part N')
@@ -8929,7 +8963,7 @@ def self_test(d):
     if 'platform.twitter.com/widgets.js' in comic_toc or '<blockquote' in comic_toc or '<div class="letter">' in comic_toc:
         sys.exit('self-test: comics contents page embeds a post or carries prose')
     if ('href="year-1/part-1/"' not in comic_toc
-            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, 34))
+            or any(('href="year-7/part-%d/"' % n) not in comic_toc for n in range(1, y7_n + 1))
             or 'href="year-7/chapter-' in comic_toc):
         sys.exit('self-test: comics contents links are missing')
     def comic_page(slug):
@@ -9027,17 +9061,28 @@ def self_test(d):
         sys.exit('self-test: Year 7 part 26 caption is missing')
     if 'href="../../year-7/part-25/"' not in part26 or 'href="../../year-7/part-27/"' not in part26:
         sys.exit('self-test: Year 7 part 26 is not between Year 7 part 25 and Year 7 part 27')
-    latest = comic_page('year-7/part-33')
-    if latest.count('<img ') != 3 or '2138811915841183868' not in latest:
+    part33 = comic_page('year-7/part-33')
+    if part33.count('<img ') != 3 or '2138811915841183868' not in part33:
+        sys.exit('self-test: Year 7 part 33 page is wrong')
+    if 'I returned from the snatch, wielding no scars.' not in part33:
+        sys.exit('self-test: Year 7 part 33 caption is missing')
+    if 'href="../../year-7/part-32/"' not in part33 or 'href="../../year-7/part-34/"' not in part33:
+        sys.exit('self-test: Year 7 part 33 is not between Year 7 part 32 and Year 7 part 34')
+    latest_ch = y7[-1]
+    latest_pid = str((latest_ch.get('post_ids') or [''])[0])
+    latest = comic_page('year-7/part-%d' % y7_n)
+    latest_media = (comic_side.get(latest_pid) or {}).get('media') or []
+    if latest.count('<img ') != len(latest_media) or latest_pid not in latest:
         sys.exit('self-test: the newest Year 7 part page is wrong')
-    if 'I returned from the snatch, wielding no scars.' not in latest:
+    latest_caption = latest_ch.get('summary') or ''
+    if latest_caption and esc(latest_caption) not in latest:
         sys.exit('self-test: the newest Year 7 caption is missing')
     if '<div class="letter">' in latest:
         sys.exit('self-test: the newest comic page copies prose')
     if 'needs_review' in latest or 'not yet placed' in latest.lower():
         sys.exit('self-test: the newest comic page is marked for review or held aside')
-    if 'href="../../year-7/part-32/"' not in latest:
-        sys.exit('self-test: Year 7 part 33 does not continue from Year 7 part 32')
+    if y7_n > 1 and ('href="../../year-7/part-%d/"' % (y7_n - 1)) not in latest:
+        sys.exit('self-test: the newest Year 7 part does not continue from the previous part')
     part32 = comic_page('year-7/part-32')
     if part32.count('<img ') != 2 or '2138339399167300003' not in part32:
         sys.exit('self-test: Year 7 part 32 page is wrong')
@@ -10196,7 +10241,10 @@ def main():
                 if caption:
                     entry['summary'] = a.summary or caption[:140]
             else:
-                entry['text'] = caption
+                # Love at Second Sight cards do not take the announcement caption.
+                if not a.summary:
+                    entry['summary'] = ''
+                entry['text'] = ''
                 if c.get('article_id'):
                     entry['article_id'] = c['article_id']
                     entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
